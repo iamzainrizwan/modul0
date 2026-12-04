@@ -433,7 +433,7 @@ function Cells({ kind, onEnd }: { kind: CellKind; onEnd: () => void }) {
     step();
     return () => clearTimeout(t);
   }, []);
-  return <canvas className="ot-cells" ref={ref} />;
+  return <canvas className="ot-cells" ref={ref} aria-hidden="true" />;
 }
 
 // ---- 60fps outros: driven by requestAnimationFrame, a new frame every paint ----
@@ -543,7 +543,7 @@ function Flow({ kind, phase, onEnd }: { kind: 'sweep60' | 'front60'; phase: 'wip
   // front60 is one pass, in the wipe
   const ms = kind === 'front60' ? 650 : phase === 'wipe' ? 320 : 420;
   useTween(ms, (p) => draw.current(p), onEnd);
-  return <canvas className="ot-cells" ref={ref} />;
+  return <canvas className="ot-cells" ref={ref} aria-hidden="true" />;
 }
 
 // ---- from the name: fronts that spread out of the rail's name ----
@@ -637,5 +637,5 @@ function NameFlow({ shape, phase, onEnd }: { shape: NameShape; phase: 'wipe' | '
   }, []);
   const ms = shape === 'name-box' ? (phase === 'wipe' ? 340 : 440) : NAME_MS[shape] ?? 650;
   useTween(ms, (p) => draw.current(p), onEnd);
-  return <canvas className="ot-cells" ref={ref} />;
+  return <canvas className="ot-cells" ref={ref} aria-hidden="true" />;
 }
