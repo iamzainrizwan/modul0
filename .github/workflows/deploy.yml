@@ -12,6 +12,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read # notify: finds the last deploy that went live
 
 concurrency:
   group: pages
@@ -58,3 +59,43 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # a discord ping once a push that changed posts or site content is live
+  # (deploys take a few minutes), or if it failed. DISCORD_WEBHOOK is a repo
+  # secret, the same channel the guestbook worker pings; unset, this does nothing
+  notify:
+    needs: [build, deploy]
+    if: ${{ always() && github.event_name == 'push' && needs.deploy.result != 'cancelled' && needs.build.result != 'cancelled' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          GH_TOKEN: ${{ github.token }}
+          OK: ${{ needs.deploy.result == 'success' }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -n "$WEBHOOK" ] || exit 0
+          send() { jq -n --arg c "$1" '{username: "modul0 deploy", content: $c, allowed_mentions: {parse: []}}' | curl -sf -H 'content-type: application/json' -d @- "$WEBHOOK"; }
+          if [ "$OK" != true ]; then send "**deploy failed** at \`${GITHUB_SHA::7}\` ($RUN)"; exit 0; fi
+          # everything since the last deploy that went live: a cancelled run's
+          # push (quick saves cancel each other) is reported by the next one
+          last=$(gh run list -R "$GITHUB_REPOSITORY" --workflow deploy.yml --status success -L 1 --json headSha -q '.[0].headSha')
+          git cat-file -e "$last^{commit}" 2>/dev/null || last="${{ github.event.before }}"
+          git cat-file -e "$last^{commit}" 2>/dev/null || last="$GITHUB_SHA~1"
+          lines=""
+          while IFS=$'\t' read -r st path; do
+            case "$path" in
+              src/content/blog/drafts/*) ;;
+              src/content/blog/*.md)
+                slug=$(basename "$path" .md)
+                title=$(sed -n 's/^title: *//p' "$path" | head -1 | sed -E 's/^["'"'"'](.*)["'"'"']$/\1/')
+                [ "$st" = A ] && what="new post" || what="updated"
+                lines+=$'\n'"$what: **${title:-$slug}** <https://modul0.dev/blog/$slug/>" ;;
+              src/data/content/*.json) lines+=$'\n'"content: $(basename "$path")" ;;
+            esac
+          done < <(git diff --name-status --diff-filter=AM "$last" "$GITHUB_SHA")
+          [ -n "$lines" ] || exit 0
+          send "**live on modul0.dev**$lines"
