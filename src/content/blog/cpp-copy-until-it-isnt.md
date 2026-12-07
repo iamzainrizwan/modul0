@@ -1,7 +1,7 @@
 ---
 title: In C++, everything is a copy until it isn't
 date: 2026-11-18
-description: "Coming to C++ from Java and C#, the biggest surprise wasn't pointers. It was that assigning an object copies it, and the rest of the language is built around controlling exactly when that happens."
+description: "\"wait what does ctor mean im confused\" - a real sentence i said to myself"
 ---
 
 I came into Practical Experiences of Programming knowing Java, C#, and Python. C++ had always idly interested me, but I had never had a reason to go deep on it. That was, until PEP made me do 5 weeks of it, and I initially expected the hardest thing to understand to be pointers, pointer reassingment, and stuff like that. Turns out, it kinda was? Here, I'll sum it up in one line:
