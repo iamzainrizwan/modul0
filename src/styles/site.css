@@ -872,6 +872,26 @@ html:not(.js) .js-only { display: none; }
 .article pre code { padding: 0; border: none; }
 .article blockquote { padding-left: 1rem; border-left: 4px solid var(--purple); }
 .article img { max-width: 100%; height: auto; border: var(--rule); }
+.article table { display: block; max-width: 100%; overflow-x: auto; margin: 0 0 1.75rem; border-collapse: collapse; font-size: 1rem; line-height: 1.45; }
+.article thead th { padding: 0.55rem 1.25rem 0.5rem 0; border-top: var(--rule); border-bottom: var(--rule); font-family: var(--mono); font-size: 0.74rem; font-weight: 400; text-align: left; vertical-align: bottom; color: var(--muted); white-space: nowrap; }
+.article td { padding: 0.6rem 1.25rem 0.6rem 0; border-bottom: 1px solid var(--line-strong); vertical-align: top; color: var(--soft); }
+.article tbody tr:last-child td { border-bottom: var(--rule); }
+.article :is(th, td):last-child { padding-right: 0; }
+.article td:not(:last-child) { font-variant-numeric: tabular-nums; }
+/* phones: the short columns share a line and the last (wordy) column runs full width under them */
+@media (max-width: 560px) {
+  .article table { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 1rem; overflow: visible; border-top: var(--rule); }
+  .article table:has(tr > :nth-child(3):last-child) { grid-template-columns: max-content minmax(0, 1fr); }
+  .article table:has(tr > :nth-child(4):last-child) { grid-template-columns: repeat(2, max-content) minmax(0, 1fr); }
+  .article table:has(tr > :nth-child(5):last-child) { grid-template-columns: repeat(3, max-content) minmax(0, 1fr); }
+  .article :is(thead, tbody, tr) { display: contents; }
+  .article :is(th, td) { padding: 0.6rem 0 0; border: none; }
+  .article thead th, .article tbody tr:last-child td { border: none; white-space: normal; }
+  .article :is(th, td):last-child { grid-column: 1 / -1; padding: 0.15rem 0 0.6rem; border-bottom: 1px solid var(--line-strong); }
+  .article thead th:last-child, .article tbody tr:last-child td:last-child { border-bottom: var(--rule); }
+  .article tr > :only-child { padding-top: 0.6rem; }
+  .article td:not(:last-child) { font-family: var(--mono); font-size: 0.82rem; color: var(--text); }
+}
 /* a project's own page (src/pages/projects/[slug].astro) */
 .proj { max-width: 52rem; }
 .proj-back { margin: 2.5rem 0 0; font-family: var(--mono); font-size: 0.8rem; }
