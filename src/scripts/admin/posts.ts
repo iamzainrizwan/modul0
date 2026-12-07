@@ -157,7 +157,9 @@ function draw() {
   const d = field('date').value;
   form.querySelector('[data-pv-date]')!.textContent = d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
   const src = area.value;
-  const tokens = marked.lexer(src, { gfm: true });
+  // options replace marked.defaults, which hold the maths extension: spread them
+  const opts = { ...marked.defaults, gfm: true, async: false as const };
+  const tokens = marked.lexer(src, opts);
   const frag = document.createDocumentFragment();
   const t = document.createElement('template');
   let cursor = 0;
@@ -166,7 +168,7 @@ function draw() {
     const start = found < 0 ? cursor : found;
     cursor = start + tok.raw.length;
     if (tok.type === 'space' || tok.type === 'def') continue;
-    t.innerHTML = marked.parser(Object.assign([tok], { links: tokens.links }), { gfm: true, async: false }) as string;
+    t.innerHTML = marked.parser(Object.assign([tok], { links: tokens.links }), opts) as string;
     const first = t.content.firstElementChild as HTMLElement | null;
     if (first) first.dataset.at = String(start);
     frag.append(t.content);
