@@ -1,6 +1,6 @@
 ---
 title: In C++, everything is a copy until it isn't
-date: 2026-11-18
+date: 2026-11-11
 description: "\"wait what does ctor mean im confused\" - a real sentence i said to myself"
 ---
 
