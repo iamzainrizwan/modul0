@@ -6,7 +6,7 @@ const OPENS = /[\s([{—–-]$/;
 
 export function smarten(root: HTMLElement) {
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-    acceptNode: (n) => (n.parentElement?.closest('code, pre, kbd, script, style') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    acceptNode: (n) => (n.parentElement?.closest('code, pre, kbd, script, style, math') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
   });
   let before = ' '; // the character before this text node, across inline tags
   let block: Element | null = null;

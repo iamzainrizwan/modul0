@@ -947,6 +947,11 @@ html:not(.js) .js-only { display: none; }
 .article .figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 1rem; align-items: start; margin: 0 0 1.5rem; }
 .article .figs figure { margin: 0; max-width: none; }
 .article hr { border: none; border-top: var(--rule); margin: 2.5rem 0; }
+/* latex (src/data/math.mjs): the browser draws the MathML; this only picks the font and the spacing */
+.article math { font-family: var(--math); font-size: 1.05em; color: var(--text); }
+.article .math { margin: 0 0 1.5rem; padding: 0.5rem 0; overflow-x: auto; overflow-y: hidden; }
+.article .math math { font-size: 1.2rem; }
+.article .temml-error { color: var(--red) !important; font-family: var(--mono); font-size: 0.8em; }
 .back, .article .back { font-family: var(--mono); font-size: 0.8rem; }
 
 /* ---------- 404: the path leaves a remainder, the % lets the snake out ---------- */

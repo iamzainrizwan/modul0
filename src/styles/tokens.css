@@ -3,6 +3,10 @@
    everyone, whatever the browser prefers; light is opt-in (the rail toggle or
    `theme light` in the terminal, saved per browser, set before paint).
    --void is the paper and --white the ink, in both themes. */
+/* latex in posts (src/data/math.mjs) is MathML, drawn in Latin Modern Math
+   (GUST font licence, from TeX Live, as woff2). it's only fetched by a page
+   that has maths on it; without it phones fall back to a sans maths font. */
+@font-face { font-family: 'Latin Modern Math'; src: local('Latin Modern Math'), url('/fonts/latinmodern-math.woff2') format('woff2'); font-display: swap; }
 :root {
   --void: #000;
   --raised: #000;
@@ -20,6 +24,7 @@
   --rule: 2px solid var(--white);
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
   --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --math: 'Latin Modern Math', 'STIX Two Math', math;
   color-scheme: dark;
 }
 

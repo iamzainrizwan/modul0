@@ -79,6 +79,9 @@
 .terminal .post h1 { font-size: 1.2em; margin: 0; color: var(--purple); }
 .terminal .post header p { margin: 0.2em 0 0; }
 .terminal .post h2, .terminal .post h3 { font-size: 1em; margin: 1.5em 0 0.5em; }
+.terminal .post math { font-family: var(--math); }
+.terminal .post .math { margin: 0.75em 0; overflow-x: auto; overflow-y: hidden; }
+.terminal .post .temml-error { color: var(--red) !important; }
 .terminal .post h2::before { content: '## '; color: var(--muted); }
 .terminal .post h3::before { content: '### '; color: var(--muted); }
 .terminal .post p, .terminal .post ul, .terminal .post ol { margin: 0 0 1em; }

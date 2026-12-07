@@ -17,6 +17,7 @@ import { images as imagesIn, imageMd, toFigures, codeRanges, type Img } from './
 import { colour } from './editor/highlight';
 import { tops } from './editor/mirror';
 import { smarten } from './editor/smart';
+import { math } from './editor/math';
 import { publish } from './publish';
 
 export let posts: RepoFile[] = []; // live, on github
@@ -34,6 +35,8 @@ const base = document.querySelector<HTMLElement>('[data-login]')!.dataset.base ?
 const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
 const split = form.querySelector<HTMLElement>('.md-split')!;
 const pvBody = form.querySelector<HTMLElement>('[data-pv-body]')!;
+marked.use(math); // $latex$ like the built post (src/data/math.mjs)
+
 const origin = (() => { try { return new URL(import.meta.env.SITE).origin; } catch { return ''; } })();
 
 let current: RepoFile | null = null; // the live post open in the editor
