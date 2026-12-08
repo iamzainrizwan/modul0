@@ -7,7 +7,7 @@
 // reduced motion goes straight to the flag page.
 // sources: vault applications/amazon-sde-intern-2027.md + its helm timeline
 // (dates, start date 21 jun 2027); offer accepted and "probably" on the team
-// per Zain. no pay, no interviewer names. the scoreboard is a joke, not a claim.
+// per Zain. no pay, no interviewer names.
 import Site from '../../layouts/Site.astro';
 import HomeBody from '../../components/HomeBody.astro';
 import ModMark from '../../components/ModMark.astro';
@@ -25,15 +25,6 @@ const log = [
   ['08 dec', 'offer', 'sde intern · london · summer 2027 · accepted'],
 ];
 
-// the joke scoreboard: zain starts last and passes one per solve
-const rivals: [string, number][] = [
-  ['leetcode_hards', 450],
-  ['the_oa_q1', 350],
-  ['imposter_syndrome', 250],
-  ['rejection_emails', 150],
-  ['sleep_schedule', 50],
-];
-const board = [['zain', 500] as [string, number], ...rivals];
 
 // ---------- the edge map: a 72x27 world, 5 degrees a cell (lat 80 to -55) ----------
 const W = 72;
@@ -149,17 +140,6 @@ const WAVES = 8;
         <p class="map-note">from us-east-1 (the big square) outwards. the dots are a sample of cities with edge locations, not all of them.</p>
       </figure>
 
-      <p class="ln" data-s><span class="ps">$</span>cat scoreboard</p>
-      <ol class="board" data-s data-board style={`--rows: ${board.length}`}>
-        {board.map(([name, pts], i) => (
-          <li class={name === 'zain' ? 'me' : ''} data-name={name} data-pts={pts} style={`--rank: ${i}`}>
-            <span class="rk">{String(i + 1).padStart(2, '0')}</span>
-            <span class="nm">{name}</span>
-            <span class="pt">{pts}</span>
-          </li>
-        ))}
-      </ol>
-
       <p class="ln head" data-s><span class="ps">$</span>cat solves.log</p>
       <ol class="log">
         {log.map(([when, what, note], i) => (
@@ -264,7 +244,7 @@ const WAVES = 8;
 
   .flag {
     position: relative; margin: 2.75rem 0 1.75rem; overflow-wrap: normal;
-    font-family: var(--mono); font-size: clamp(1.9rem, 7.5vw, 4.25rem); font-weight: 700; line-height: 1; letter-spacing: -0.05em;
+    font-family: var(--mono); font-size: clamp(1.5rem, 7.5vw, 4.25rem); font-weight: 700; line-height: 1; letter-spacing: -0.05em;
     padding: 0.15em 0; border-top: var(--rule); border-bottom: var(--rule);
   }
   .flag .br { color: var(--purple); }
@@ -287,19 +267,6 @@ const WAVES = 8;
   :global(html.fl-play) .map[data-run] .map-st b { color: var(--amber, #ffc34d); }
   :global(html.fl-play) .map[data-run].deployed .map-st b { color: var(--green); }
 
-  /* the scoreboard: rows sit by --rank and jump between places in steps */
-  .board { position: relative; list-style: none; margin: 0.6rem 0 2.25rem; padding: 0; height: calc(var(--rows) * 2.4rem); border-top: var(--rule); border-bottom: var(--rule); }
-  .board li {
-    position: absolute; left: 0; right: 0; top: calc(var(--rank) * 2.4rem); height: 2.4rem;
-    display: grid; grid-template-columns: 2.5rem 1fr auto; align-items: center; gap: 0.75rem; padding: 0 0.5rem;
-    box-sizing: border-box; border-bottom: 2px solid var(--line);
-    transition: top 0.24s steps(3);
-  }
-  .board li:last-child { border-bottom: none; }
-  .board .rk { color: var(--muted); }
-  .board .pt { color: var(--muted); }
-  .board .me { background: var(--purple); color: var(--void); font-weight: 700; z-index: 1; }
-  .board .me .rk, .board .me .pt { color: var(--void); }
 
   .head { font-size: inherit; font-weight: 400; font-family: var(--mono); }
   .log { list-style: none; margin: 0.6rem 0 2.25rem; padding: 0; border-top: var(--rule); }
@@ -474,7 +441,6 @@ const WAVES = 8;
     const scr = [...stage.querySelectorAll<HTMLElement>('[data-scramble]')].map((el) => ({ el, t: el.textContent ?? '' }));
     const flagEl = stage.querySelector<HTMLElement>('.flag');
     const map = stage.querySelector<HTMLElement>('[data-map]');
-    const board = stage.querySelector<HTMLElement>('[data-board]');
     const shakers = [...document.querySelectorAll<HTMLElement>('.rail, .fl-site')];
     const canvas = document.querySelector<HTMLCanvasElement>('.fl-confetti');
     const fb = document.querySelector<HTMLElement>('.fl-fb-bar');
@@ -484,24 +450,7 @@ const WAVES = 8;
     let phase: 'boot' | 'site' | 'fb' | 'out' | 'play' | 'done' = 'boot';
     let stopConfetti = () => {};
 
-    // the scoreboard: zain starts last; each solve passes one more
-    const rows = board ? [...board.querySelectorAll<HTMLElement>('li')] : [];
-    const me = rows.find((r) => r.classList.contains('me'));
-    const others = rows.filter((r) => r !== me);
-    const place = (solves: number) => {
-      if (!me) return;
-      const myRank = others.length - solves; // 5 rivals: 0 solves = last
-      me.style.setProperty('--rank', String(myRank));
-      me.querySelector('.pt')!.textContent = String(solves * 100);
-      me.querySelector('.rk')!.textContent = String(myRank + 1).padStart(2, '0');
-      others.forEach((r, i) => {
-        const rank = i < myRank ? i : i + 1;
-        r.style.setProperty('--rank', String(rank));
-        r.querySelector('.rk')!.textContent = String(rank + 1).padStart(2, '0');
-      });
-    };
-
-    // the map: dark until the rollout, then lit wave by wave from us-east-1
+: dark until the rollout, then lit wave by wave from us-east-1
     const edges = map ? [...map.querySelectorAll<SVGRectElement>('.e')] : [];
     const status = map?.querySelector<HTMLElement>('[data-map-status]');
     const bar = map?.querySelector<HTMLElement>('[data-map-bar]');
@@ -544,7 +493,6 @@ const WAVES = 8;
       flagEl?.classList.add('done');
       map?.removeAttribute('data-run');
       mapAt(edges.length);
-      place(5);
       solo();
     };
 
@@ -595,12 +543,10 @@ const WAVES = 8;
         map.setAttribute('data-run', '');
         mapAt(0);
       }
-      place(0);
       root.classList.add('fl-play');
       solo();
       phase = 'play';
       await sleep(250);
-      let solves = 0;
       for (const el of steps) {
         el.classList.add('on');
         if (el.offsetTop > stage.scrollTop + stage.clientHeight - 80) stage.scrollTo({ top: el.offsetTop - stage.clientHeight * 0.35 });
@@ -620,11 +566,8 @@ const WAVES = 8;
             await sleep(170);
           }
           await sleep(500);
-        } else if (el === board) {
-          await sleep(300);
         } else if (el.hasAttribute('data-solve')) {
-          place(++solves);
-          await sleep(320);
+          await sleep(200);
         } else await sleep(240);
       }
       finish();
