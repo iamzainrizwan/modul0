@@ -19,8 +19,9 @@ import { ClientRouter } from 'astro:transitions';
 interface Props {
   title?: string;
   description?: string;
-  // only the home page plays the boot animation
-  boot?: boolean;
+  // only the home page plays the boot animation, once a session; 'always'
+  // plays it on every real load
+  boot?: boolean | 'always';
   // keep the page out of search results (the guestbook admin, 404)
   noindex?: boolean;
   // schema.org structured data for this page (src/data/seo.ts)
@@ -113,7 +114,7 @@ const tree = await navTree(base);
       try {
         // the test site replays the boot on every load (a real load: not when
         // the router swaps home in, which sets __modul0Nav)
-        if (boot && !window.__modul0Nav && (testSite || !sessionStorage.getItem('modul0-booted')) && !reduced) {
+        if (boot && !window.__modul0Nav && (testSite || boot === 'always' || !sessionStorage.getItem('modul0-booted')) && !reduced) {
           root.dataset.boot = 'pending';
           setTimeout(function () {
             if (root.dataset.boot === 'pending') delete root.dataset.boot;
