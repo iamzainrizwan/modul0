@@ -13,6 +13,7 @@ const PAGES: Card[] = [
   { slug: 'cv', path: 'cv/', title: 'CV', prompt: 'cat cv.txt', description: `${person.name}: experience, education, leadership, awards and skills.` },
   { slug: 'productions', path: 'productions/', title: 'Productions', prompt: 'cat productions.log', description: `Theatre productions ${person.name} has run lighting and sound for.` },
   { slug: 'writing', path: 'blog/', title: 'Writing', prompt: 'ls blog/', description: `Posts by ${person.name}.` },
+  { slug: 'fl4g', path: 'fl4g_cl0udfr0n7_0ff3r/', title: 'aws{cl0udfr0n7_0ff3r}', prompt: 'submit aws{cl0udfr0n7_0ff3r}', description: 'First blood. You decoded it: a peek, before the proper post.' },
   { slug: 'guestbook', path: 'guestbook/', title: 'Guestbook', prompt: 'echo hello', description: "Say hello, leave a review, or tell me what's broken. And a pixel wall." },
 ];
 

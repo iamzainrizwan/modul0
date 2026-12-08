@@ -11,6 +11,7 @@
 //   GET    /views                  the count
 //   POST   /views                  count this visit (once per visitor per day)
 //   POST   /hit                    log a page load: {path, ref} (kept HITS_DAYS)
+//   GET    /fl4g                   how many people have found the fl4g page
 //   GET    /admin/stats?days=n     visits by day, top pages, referrers,     } admin
 //                                  countries and the latest page loads     }
 //   GET    /admin/posts            every blog post's markdown, with its sha }
@@ -63,6 +64,7 @@ const WALL_SITE_DAY = 1000; // placements a day for everyone, so a botnet can't 
 const HISTORY_MAX = 20000; // placements the replay gets (the newest, if there are more)
 const PLACE_MAX = 256; // bytes: a placement is {x, y, color}
 const HITS_DAYS = 90; // page loads kept for the stats
+const FL4G_PATH = '/fl4g_cl0udfr0n7_0ff3r/'; // the unlisted flag page: its finders are its hits
 const HIT_MAX = 512; // bytes: a hit is {path, ref}
 const TOP_MAX = 15; // rows in each stats top list
 const FILE_MAX = 6_000_000; // bytes in one saved file (an image, after the page shrinks it)
@@ -126,6 +128,12 @@ async function route(request, env, url, ctx) {
     if (!(await allow(env.VIEW_LIMIT, ip))) return json({ error: 'slow-down' }, 429);
     if (method === 'GET') return json({ views: await views(env) });
     if (method === 'POST') return json({ views: await countVisit(env, ip) });
+  }
+
+  if (pathname === '/fl4g' && method === 'GET') {
+    if (!(await allow(env.VIEW_LIMIT, ip))) return json({ error: 'slow-down' }, 429);
+    const row = await env.DB.prepare('SELECT COUNT(DISTINCT visitor) AS n FROM hits WHERE path = ?').bind(FL4G_PATH).first();
+    return json({ finders: row?.n ?? 0 });
   }
 
   if (pathname === '/hit' && method === 'POST') {

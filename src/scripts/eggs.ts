@@ -34,6 +34,7 @@ export const EGGS: [id: string, name: string][] = [
   ['man-man', 'man man'],
   ['coffee', 'brew coffee'],
   ['weather', 'weather'],
+  ['flag', 'submit the flag'],
   ['modulo', '%'],
   ['mod', 'mod n'],
   ['yes', 'yes'],
@@ -202,6 +203,11 @@ export function quick(line: string, command: string, args: string[], esc: Esc, e
       return ['coffee', error("418 I'm a teapot.")];
     case 'weather':
       return ['weather', "london: raining, probably. it's london."];
+    case 'submit':
+      if (!rest) return ['', error('usage: submit &lt;flag&gt;')];
+      if (rest === 'aws{cl0udfr0n7_0ff3r}')
+        return ['flag', `<span class="op">+1</span> correct. first blood. <a href="${import.meta.env.BASE_URL}fl4g_cl0udfr0n7_0ff3r/" data-astro-reload>see what it unlocked</a>`];
+      return ['', error('incorrect. no points for guessing.')];
     default:
       return null;
   }

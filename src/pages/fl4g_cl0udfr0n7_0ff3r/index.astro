@@ -1,18 +1,22 @@
 ---
 // a throwaway peek, reached from a base64 string on socials, before the
-// proper post. unlisted: noindex, not in nav, the sitemap, og cards or the fs.
-// on load it looks like any page: the boot, the rail, a heading. then the
-// site's own pieces slide off the screen and leave the flag page on its own,
-// which types itself out. without js it's ordinary page content.
-// sources: vault applications/amazon-sde-intern-2027.md + its helm timeline;
-// offer accepted and "probably" on the team per Zain. no pay, no interviewer names.
+// proper post. unlisted: noindex, not in nav or the sitemap (it has a share
+// card, og.ts). on load it is home: the boot, the rail, the real home page.
+// then FIRST BLOOD smashes in, the site's pieces slide off the screen, and
+// the flag page plays out on its own. without js it's ordinary page content;
+// reduced motion goes straight to the flag page.
+// sources: vault applications/amazon-sde-intern-2027.md + its helm timeline
+// (dates, start date 21 jun 2027); offer accepted and "probably" on the team
+// per Zain. no pay, no interviewer names. the scoreboard is a joke, not a claim.
 import Site from '../../layouts/Site.astro';
+import HomeBody from '../../components/HomeBody.astro';
 import ModMark from '../../components/ModMark.astro';
-
 const base = import.meta.env.BASE_URL;
 const b64 = 'aHR0cHM6Ly9tb2R1bDAuZGV2L2ZsNGdfY2wwdWRmcjBuN18wZmYzci8=';
 const url = 'https://modul0.dev/fl4g_cl0udfr0n7_0ff3r/';
 const flag = 'aws{cl0udfr0n7_0ff3r}';
+const START = '2027-06-20T23:00:00Z'; // 21 jun 2027, 00:00 in london
+
 const log = [
   ['03 oct', 'applied', 'cold apply, cv only'],
   ['13 oct', 'online assessment', 'one algorithm question, a repo task, a work sim'],
@@ -20,21 +24,93 @@ const log = [
   ['03 dec', 'final loop 2/2', 'leadership principles + live coding'],
   ['08 dec', 'offer', 'sde intern · london · summer 2027 · accepted'],
 ];
+
+// the joke scoreboard: zain starts last and passes one per solve
+const rivals: [string, number][] = [
+  ['leetcode_hards', 450],
+  ['the_oa_q1', 350],
+  ['imposter_syndrome', 250],
+  ['rejection_emails', 150],
+  ['sleep_schedule', 50],
+];
+const board = [['zain', 500] as [string, number], ...rivals];
+
+// ---------- the edge map: a 72x27 world, 5 degrees a cell (lat 80 to -55) ----------
+const W = 72;
+const H = 27;
+const LAND: [number, number][][] = [
+  [[15, 19], [21, 32], [39, 39], [46, 46], [56, 57]],
+  [[3, 7], [11, 19], [25, 32], [40, 41], [47, 47], [48, 71]],
+  [[3, 23], [26, 29], [31, 33], [38, 71]],
+  [[3, 16], [20, 23], [26, 27], [37, 71]],
+  [[4, 16], [20, 23], [35, 35], [37, 63], [67, 68]],
+  [[10, 24], [34, 63], [64, 64], [67, 67]],
+  [[11, 25], [35, 44], [46, 62], [64, 64]],
+  [[11, 21], [34, 36], [38, 40], [44, 45], [47, 61], [63, 64]],
+  [[11, 20], [34, 35], [36, 37], [39, 44], [45, 59], [61, 61], [63, 63]],
+  [[12, 19], [34, 46], [47, 59], [62, 62]],
+  [[13, 16], [19, 19], [33, 42], [43, 47], [48, 59], [60, 60]],
+  [[3, 3], [14, 16], [19, 20], [32, 42], [43, 47], [49, 53], [54, 59]],
+  [[16, 18], [21, 22], [32, 43], [44, 46], [50, 52], [55, 57], [60, 60]],
+  [[18, 19], [21, 23], [32, 46], [51, 51], [55, 57], [60, 61]],
+  [[20, 25], [33, 45], [52, 52], [56, 56], [61, 61]],
+  [[20, 26], [37, 44], [55, 56], [57, 59], [60, 60]],
+  [[20, 27], [37, 43], [56, 59], [60, 60], [62, 65]],
+  [[20, 28], [38, 43], [57, 58], [64, 65]],
+  [[20, 28], [38, 43], [45, 45], [62, 64]],
+  [[21, 28], [38, 43], [45, 45], [60, 65]],
+  [[22, 27], [38, 43], [45, 45], [58, 66]],
+  [[21, 26], [39, 42], [58, 66]],
+  [[21, 25], [39, 41], [59, 60], [63, 66]],
+  [[21, 24], [64, 65], [70, 71]],
+  [[21, 23], [65, 65], [70, 70]],
+  [[21, 22], [69, 69]],
+  [[21, 22]],
+];
+const cell = (lat: number, lon: number) => [Math.floor((lon + 180) / 5), Math.floor((80 - lat) / 5)] as const;
+// roughly where some of cloudfront's edge locations are: a sample, not the map
+const EDGES: [number, number][] = [
+  [51.5, -0.1], [40.7, -74], [34, -118], [35.7, 139.7], [-33.9, 151], [-23.5, -46.6], [-34, 18.4],
+  [19, 72.8], [1.3, 103.8], [6.5, 3.4], [-26, 28], [-34.6, -58.4], [19.4, -99], [47.6, -122],
+  [41.9, -87.6], [32.8, -96.8], [25.8, -80.2], [43.7, -79.4], [4.7, -74], [-12, -77], [-33.4, -70.6],
+  [48.9, 2.3], [50.1, 8.7], [40.4, -3.7], [59.3, 18], [45.5, 9.2], [25.2, 55.3], [-1.3, 36.8],
+  [28.6, 77.2], [13, 80.3], [22.3, 114.2], [37.6, 127], [-6.2, 106.8], [14.6, 121], [-31.9, 115.9],
+  [-37.8, 145], [-36.8, 174.8], [21.3, -157.9], [61, -150], [53.3, -6.3], [52.2, 21], [38, 23.7],
+];
+const ORIGIN = cell(39, -77.5); // us-east-1, where cloudfront's control plane lives
+const land: [number, number][] = LAND.flatMap((row, y) => row.flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => [a + i, y] as [number, number])));
+const seen = new Set<string>();
+const edges = EDGES.map(([la, lo]) => cell(la, lo))
+  .filter(([x, y]) => !seen.has(`${x},${y}`) && seen.add(`${x},${y}`))
+  .map(([x, y]) => {
+    const dx = Math.min(Math.abs(x - ORIGIN[0]), W - Math.abs(x - ORIGIN[0]));
+    return { x, y, d: Math.hypot(dx, y - ORIGIN[1]) };
+  })
+  .sort((a, b) => a.d - b.d);
+const maxD = edges[edges.length - 1].d;
+const WAVES = 8;
 ---
 
-<Site title={flag} description="You decoded it. A peek, before the proper post." noindex boot="always">
+<Site title={flag} description="First blood. You decoded it: a peek, before the proper post." noindex boot="always">
   <script is:inline>
     // before paint. reduced motion: straight to the flag page, no show
     var r = document.documentElement;
     r.classList.add(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fl-solo' : 'fl-on');
   </script>
 
-  <!-- what the boot reveals: an ordinary-looking page, about to leave -->
-  <div class="fl-site" aria-hidden="true">
-    <p class="hero-kicker"><span class="prompt-sym">$</span>cat fl4g.txt</p>
-    <h1 class="page-title">fl4g</h1>
-    <p class="fl-site-p">decoding<span class="fl-dots">...</span></p>
+  <!-- what the boot reveals: home, as it always is. then it isn't -->
+  <div class="fl-site" aria-hidden="true" inert>
+    <HomeBody />
   </div>
+
+  <div class="fl-fb" aria-hidden="true">
+    <div class="fl-fb-bar">
+      <p class="fl-fb-k">[ solve ] challenge cleared</p>
+      <p class="fl-fb-h">first blood</p>
+      <p class="fl-fb-s">zain rizwan solved <span>{flag}</span></p>
+    </div>
+  </div>
+  <canvas class="fl-confetti" aria-hidden="true"></canvas>
 
   <div class="fl-stage">
     <div class="fl">
@@ -47,7 +123,7 @@ const log = [
       <p class="ln out" data-s><span data-scramble>{url}</span></p>
 
       <p class="ln" data-s><span class="ps">$</span>submit <span data-type>{flag}</span></p>
-      <p class="ln out" data-s><span class="op">+1</span> correct. that's one solve already.</p>
+      <p class="ln out" data-s><span class="op">+1</span> correct. first blood. that's one solve already.</p>
 
       <h1 class="flag" data-s data-wipe>aws<span class="br">{'{'}</span>cl0udfr0n7_<wbr />0ff3r<span class="br">{'}'}</span></h1>
 
@@ -57,10 +133,37 @@ const log = [
         pushes it out to every edge location without breaking the internet.
       </p>
 
-      <h2 class="ln head" data-s><span class="ps">$</span>cat solves.log</h2>
+      <!-- the offer, rolled out like a config change -->
+      <p class="ln" data-s><span class="ps">$</span>aws cloudfront update-distribution --id ZR2027 --offer accepted</p>
+      <figure class="map" data-s data-map>
+        <svg viewBox={`0 0 ${W} ${H}`} width="720" height="270" role="img" aria-label="a pixel world map: the offer deploys from us-east-1 out to edge locations around the world" shape-rendering="crispEdges">
+          {land.map(([x, y]) => <rect class="l" x={x + 0.1} y={y + 0.1} width="0.8" height="0.8" />)}
+          {edges.map((e) => <rect class="e" data-w={Math.min(WAVES - 1, Math.floor((e.d / maxD) * WAVES))} x={e.x} y={e.y} width="1" height="1" />)}
+          <rect class="o" x={ORIGIN[0] - 0.25} y={ORIGIN[1] - 0.25} width="1.5" height="1.5" />
+        </svg>
+        <figcaption>
+          <span class="map-st">Status: <b data-map-status>Deployed</b></span>
+          <span class="map-bar" data-map-bar>[{'#'.repeat(20)}]</span>
+          <span><span data-map-n>{edges.length}</span>/{edges.length} edges</span>
+        </figcaption>
+        <p class="map-note">from us-east-1 (the big square) outwards. the dots are a sample of cities with edge locations, not all of them.</p>
+      </figure>
+
+      <p class="ln" data-s><span class="ps">$</span>cat scoreboard</p>
+      <ol class="board" data-s data-board style={`--rows: ${board.length}`}>
+        {board.map(([name, pts], i) => (
+          <li class={name === 'zain' ? 'me' : ''} data-name={name} data-pts={pts} style={`--rank: ${i}`}>
+            <span class="rk">{String(i + 1).padStart(2, '0')}</span>
+            <span class="nm">{name}</span>
+            <span class="pt">{pts}</span>
+          </li>
+        ))}
+      </ol>
+
+      <p class="ln head" data-s><span class="ps">$</span>cat solves.log</p>
       <ol class="log">
         {log.map(([when, what, note], i) => (
-          <li data-s class={i === log.length - 1 ? 'last' : ''}>
+          <li data-s data-solve class={i === log.length - 1 ? 'last' : ''}>
             <span class="n">{String(i + 1).padStart(2, '0')}</span>
             <time>{when}</time>
             <span class="what">{what}</span>
@@ -72,6 +175,14 @@ const log = [
 
       <p class="ln" data-s><span class="ps">$</span>uptime -p applications/amazon</p>
       <p class="ln out" data-s>applied to offer in <span class="op">66</span> days. 66 % 7 = 3, which means nothing, but i checked.</p>
+
+      <p class="ln" data-s><span class="ps">$</span>until [ "$(date)" = "21 jun 2027" ]; do wait; done</p>
+      <p class="ln out" data-s>day one <span data-cd-pre>is</span> <span class="op" data-countdown={START}>21 jun 2027</span></p>
+
+      <p class="ln" data-s><span class="ps">$</span>wc -l finders.txt</p>
+      <p class="ln out" data-s data-finders hidden>
+        <span class="op" data-finders-n>?</span> <span data-finders-label>people have decoded this, you included.</span>
+      </p>
 
       <p class="ln" data-s><span class="ps">$</span>cat writeup.md</p>
       <p class="ln out" data-s><span class="r1">r1</span> still in progress. the proper post (the prep, the loop, what i'd do differently) lands next week.<span class="cur" aria-hidden="true"></span></p>
@@ -85,31 +196,54 @@ const log = [
 </Site>
 
 <style>
-  /* ---------- the fake-out and the exit ---------- */
+  /* ---------- the fake-out ---------- */
   .fl-site { display: none; }
   :global(html.fl-on) .fl-site { display: block; }
   :global(html.fl-on), :global(html.fl-solo) { overflow: hidden; }
-  .fl-site-p { font-family: var(--mono); font-size: 0.85rem; color: var(--muted); }
-
-  /* the site's pieces leave in turn, in hard steps: rail to the left, the
-     rest to the right */
   :global(html.fl-on .rail) { overflow: visible; }
+
+  /* first blood: a one-frame purple cut, then the bar slams in */
+  .fl-fb { display: none; }
+  :global(html.fl-fb-on) .fl-fb {
+    display: flex; position: fixed; inset: 0; z-index: 960; align-items: center; justify-content: center; pointer-events: none;
+  }
+  :global(html.fl-flash) .fl-fb { background: var(--purple); }
+  .fl-fb-bar {
+    width: 100%; padding: 1.25rem 1.5rem 1.5rem; box-sizing: border-box; text-align: center;
+    background: var(--purple); color: var(--void);
+    border-top: 6px solid var(--white); border-bottom: 6px solid var(--white);
+    box-shadow: 0 10px 0 var(--white);
+  }
+  :global(html.fl-fb-on) .fl-fb-bar:not(.fl-out-r) { animation: fl-slam 0.2s steps(3, jump-end) both; }
+  @keyframes fl-slam { from { transform: scale(2.6) rotate(-4deg); } to { transform: none; } }
+  .fl-fb-k, .fl-fb-s { margin: 0; font-family: var(--mono); font-size: clamp(0.75rem, 1.6vw, 0.95rem); font-weight: 700; }
+  .fl-fb-s span { background: var(--void); color: var(--purple); padding: 0 0.3em; overflow-wrap: anywhere; }
+  .fl-fb-h {
+    margin: 0.15em 0 0.2em; font-family: var(--serif); font-weight: 800; text-transform: uppercase;
+    font-size: clamp(3rem, 13vw, 10rem); line-height: 0.85; letter-spacing: -0.05em;
+  }
+  :global(.fl-shake) { animation: fl-shake 0.32s steps(1) both; }
+  @keyframes fl-shake {
+    0% { transform: translate(14px, -10px); }
+    25% { transform: translate(-12px, 8px); }
+    50% { transform: translate(8px, 10px); }
+    75% { transform: translate(-6px, -4px); }
+    100% { transform: none; }
+  }
+  .fl-confetti { display: none; }
+  :global(html.fl-confetti-on) .fl-confetti { display: block; position: fixed; inset: 0; z-index: 970; width: 100vw; height: 100vh; pointer-events: none; }
+
+  /* the site's pieces leave in turn, in hard steps */
   :global(.fl-out-l) { animation: fl-out-l 0.36s steps(6) forwards; }
   :global(.fl-out-r) { animation: fl-out-r 0.36s steps(6) forwards; }
-  @keyframes fl-out-l { to { transform: translateX(-110vw); } }
-  @keyframes fl-out-r { to { transform: translateX(110vw); } }
-  :global(html.fl-gone .shell) { border-color: transparent; }
+  @keyframes fl-out-l { to { transform: translateX(-120vw); } }
+  @keyframes fl-out-r { to { transform: translateX(120vw); } }
 
   /* the flag page: in the page's flow without js; with js, its own screen
      over the site (under the boot and the quake terminal) */
   :global(html.fl-on) .fl-stage { display: none; }
   :global(html.fl-solo) .fl-stage {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 880;
-    overflow-y: auto;
-    background: var(--void);
+    display: block; position: fixed; inset: 0; z-index: 880; overflow-y: auto; background: var(--void);
   }
 
   /* ---------- the flag page ---------- */
@@ -138,6 +272,35 @@ const log = [
   .lede { font-family: var(--serif); font-size: clamp(1.2rem, 3.2vw, 1.5rem); line-height: 1.45; margin: 0 0 2.5rem; max-width: 40rem; }
   .lede em { -webkit-box-decoration-break: clone; box-decoration-break: clone; font-style: italic; background: var(--purple); color: var(--void); padding: 0 0.2em; }
 
+  /* the map */
+  .map { margin: 0.75rem 0 2.25rem; padding: 0.75rem; border: var(--rule); box-shadow: 6px 6px 0 var(--purple); }
+  .map svg { display: block; width: 100%; height: auto; }
+  .map .l { fill: var(--line-strong); }
+  .map .e { fill: var(--purple); }
+  .map .o { fill: var(--white); }
+  .map figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; margin-top: 0.75rem; padding-top: 0.5rem; border-top: 2px solid var(--line); font-size: 0.85rem; }
+  .map-st b { color: var(--green); }
+  .map-bar { color: var(--purple); white-space: pre; }
+  .map-note { margin: 0.4rem 0 0; color: var(--muted); font-size: 0.75rem; }
+  :global(html.fl-play) .map[data-run] .e { fill: var(--line-strong); }
+  :global(html.fl-play) .map[data-run] .e.lit { fill: var(--purple); }
+  :global(html.fl-play) .map[data-run] .map-st b { color: var(--amber, #ffc34d); }
+  :global(html.fl-play) .map[data-run].deployed .map-st b { color: var(--green); }
+
+  /* the scoreboard: rows sit by --rank and jump between places in steps */
+  .board { position: relative; list-style: none; margin: 0.6rem 0 2.25rem; padding: 0; height: calc(var(--rows) * 2.4rem); border-top: var(--rule); border-bottom: var(--rule); }
+  .board li {
+    position: absolute; left: 0; right: 0; top: calc(var(--rank) * 2.4rem); height: 2.4rem;
+    display: grid; grid-template-columns: 2.5rem 1fr auto; align-items: center; gap: 0.75rem; padding: 0 0.5rem;
+    box-sizing: border-box; border-bottom: 2px solid var(--line);
+    transition: top 0.24s steps(3);
+  }
+  .board li:last-child { border-bottom: none; }
+  .board .rk { color: var(--muted); }
+  .board .pt { color: var(--muted); }
+  .board .me { background: var(--purple); color: var(--void); font-weight: 700; z-index: 1; }
+  .board .me .rk, .board .me .pt { color: var(--void); }
+
   .head { font-size: inherit; font-weight: 400; font-family: var(--mono); }
   .log { list-style: none; margin: 0.6rem 0 2.25rem; padding: 0; border-top: var(--rule); }
   .log li { display: grid; grid-template-columns: 2rem 4.25rem 1fr auto; gap: 0 0.75rem; padding: 0.6rem 0; border-bottom: 2px solid var(--line); }
@@ -149,6 +312,7 @@ const log = [
   .log .last { border-bottom: var(--rule); }
   .log .last .what { justify-self: start; background: var(--purple); color: var(--void); padding: 0 0.35em; }
   .r1 { color: var(--void); background: var(--white); padding: 0 0.3em; margin-right: 0.6em; font-weight: 700; }
+  [data-countdown] { white-space: nowrap; }
 
   .cur { display: inline-block; width: 0.6em; height: 1.1em; margin-left: 0.25em; vertical-align: -0.2em; background: var(--purple); }
   .fl-foot { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 3rem; padding-top: 0.75rem; border-top: var(--rule); font-size: 0.85rem; }
@@ -161,6 +325,8 @@ const log = [
     .fl { font-size: 13.5px; }
     .log li { grid-template-columns: 1.6rem 3.6rem 1fr auto; gap: 0 0.5rem; }
     .fl-bar-r { display: none; }
+    .map { padding: 0.4rem; box-shadow: 4px 4px 0 var(--purple); }
+    .map-bar { display: none; }
   }
 
   /* typing it out: only while html.fl-play. hidden with opacity, so it's
@@ -181,47 +347,205 @@ const log = [
 </style>
 
 <script>
+  import { api } from '../../data/api';
+
+  const FL4G = '/fl4g_cl0udfr0n7_0ff3r/';
+  const TEST = !!import.meta.env.PUBLIC_TEST;
+
+  // counts this find (the site's hit logger skips noindex pages) and shows
+  // how many people have found it. the test site has no api: a labelled sample
+  async function finders(root: HTMLElement) {
+    const box = root.querySelector<HTMLElement>('[data-finders]');
+    const n = root.querySelector<HTMLElement>('[data-finders-n]');
+    const label = root.querySelector<HTMLElement>('[data-finders-label]');
+    if (!box || !n || !label) return;
+    if (!api) {
+      if (!TEST) return;
+      n.textContent = '42';
+      label.textContent = 'people have decoded this (a sample: the test site has no counter).';
+      box.hidden = false;
+      return;
+    }
+    const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
+    try {
+      if (!nav.globalPrivacyControl && nav.doNotTrack !== '1') {
+        await fetch(`${api}/hit`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ path: FL4G, ref: document.referrer }),
+        });
+      }
+      const res = await fetch(`${api}/fl4g`);
+      if (!res.ok) return;
+      const { finders: count } = await res.json();
+      if (typeof count !== 'number' || count < 1) return;
+      n.textContent = String(count);
+      label.textContent = count === 1 ? 'person has decoded this. you, first.' : 'people have decoded this, you included.';
+      box.hidden = false;
+    } catch {}
+  }
+
+  // day one, counting down a second at a time (like the rail's uptime)
+  function countdown(root: HTMLElement) {
+    const el = root.querySelector<HTMLElement>('[data-countdown]');
+    if (!el) return () => {};
+    const at = Date.parse(el.dataset.countdown!);
+    const pad = (x: number) => String(x).padStart(2, '0');
+    const tick = () => {
+      let s = Math.max(0, Math.floor((at - Date.now()) / 1000));
+      if (!s) return (el.textContent = 'today');
+      const d = Math.floor(s / 86400);
+      s %= 86400;
+      el.textContent = `${d}d ${pad(Math.floor(s / 3600))}h ${pad(Math.floor((s % 3600) / 60))}m ${pad(s % 60)}s`;
+    };
+    const pre = root.querySelector<HTMLElement>('[data-cd-pre]');
+    if (pre) pre.textContent = 'in';
+    tick();
+    const t = window.setInterval(tick, 1000);
+    return () => clearInterval(t);
+  }
+
+  // one burst of square confetti (and the odd %), drawn at a stepped frame
+  // rate, then the canvas clears and goes
+  function confetti(canvas: HTMLCanvasElement, done: () => void) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return done();
+    const dpr = Math.max(1, Math.round(window.devicePixelRatio || 1));
+    const w = innerWidth;
+    const h = innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.scale(dpr, dpr);
+    const css = getComputedStyle(document.documentElement);
+    const cols = ['--purple', '--white', '--purple-deep', '--green'].map((v) => css.getPropertyValue(v).trim() || '#a769ff');
+    const parts = Array.from({ length: 150 }, () => {
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
+      const v = 9 + Math.random() * 13;
+      return {
+        x: w / 2 + (Math.random() - 0.5) * w * 0.5,
+        y: h / 2,
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v,
+        s: 5 + Math.floor(Math.random() * 3) * 4,
+        c: cols[(Math.random() * cols.length) | 0],
+        pct: Math.random() < 0.12,
+      };
+    });
+    let frame = 0;
+    const FRAMES = 40; // at 15fps: under three seconds
+    const step = () => {
+      ctx.clearRect(0, 0, w, h);
+      for (const p of parts) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 1.6;
+        p.vx *= 0.97;
+        ctx.fillStyle = p.c;
+        if (p.pct) {
+          ctx.font = `700 ${p.s * 3}px "IBM Plex Mono", monospace`;
+          ctx.fillText('%', Math.round(p.x), Math.round(p.y));
+        } else ctx.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s);
+      }
+      if (++frame < FRAMES) timer = window.setTimeout(step, 1000 / 15);
+      else {
+        ctx.clearRect(0, 0, w, h);
+        done();
+      }
+    };
+    let timer = window.setTimeout(step, 0);
+    return () => clearTimeout(timer);
+  }
+
   // page scripts run once per session under the router: set up per page load
   function setupFlag() {
     const root = document.documentElement;
     const stage = document.querySelector<HTMLElement>('.fl-stage');
     if (!stage || stage.dataset.ready) return;
     stage.dataset.ready = '1';
-    if (!root.classList.contains('fl-on')) return;
+    finders(stage);
+    const stopCount = countdown(stage);
+    if (!root.classList.contains('fl-on')) {
+      document.addEventListener('astro:before-swap', () => { stopCount(); root.classList.remove('fl-solo'); }, { once: true });
+      return;
+    }
 
     const steps = [...stage.querySelectorAll<HTMLElement>('[data-s]')];
     const typed = [...stage.querySelectorAll<HTMLElement>('[data-type]')].map((el) => ({ el, t: el.textContent ?? '' }));
     const scr = [...stage.querySelectorAll<HTMLElement>('[data-scramble]')].map((el) => ({ el, t: el.textContent ?? '' }));
     const flagEl = stage.querySelector<HTMLElement>('.flag');
+    const map = stage.querySelector<HTMLElement>('[data-map]');
+    const board = stage.querySelector<HTMLElement>('[data-board]');
+    const shakers = [...document.querySelectorAll<HTMLElement>('.rail, .fl-site')];
+    const canvas = document.querySelector<HTMLCanvasElement>('.fl-confetti');
+    const fb = document.querySelector<HTMLElement>('.fl-fb-bar');
     const GLYPHS = '%/#$&01{}<>_=+';
     const timers: number[] = [];
     const sleep = (ms: number) => new Promise<void>((r) => timers.push(window.setTimeout(r, ms)));
-    let phase: 'boot' | 'site' | 'out' | 'play' | 'done' = 'boot';
+    let phase: 'boot' | 'site' | 'fb' | 'out' | 'play' | 'done' = 'boot';
+    let stopConfetti = () => {};
 
-    // the site's pieces, in the order they leave
+    // the scoreboard: zain starts last; each solve passes one more
+    const rows = board ? [...board.querySelectorAll<HTMLElement>('li')] : [];
+    const me = rows.find((r) => r.classList.contains('me'));
+    const others = rows.filter((r) => r !== me);
+    const place = (solves: number) => {
+      if (!me) return;
+      const myRank = others.length - solves; // 5 rivals: 0 solves = last
+      me.style.setProperty('--rank', String(myRank));
+      me.querySelector('.pt')!.textContent = String(solves * 100);
+      me.querySelector('.rk')!.textContent = String(myRank + 1).padStart(2, '0');
+      others.forEach((r, i) => {
+        const rank = i < myRank ? i : i + 1;
+        r.style.setProperty('--rank', String(rank));
+        r.querySelector('.rk')!.textContent = String(rank + 1).padStart(2, '0');
+      });
+    };
+
+    // the map: dark until the rollout, then lit wave by wave from us-east-1
+    const edges = map ? [...map.querySelectorAll<SVGRectElement>('.e')] : [];
+    const status = map?.querySelector<HTMLElement>('[data-map-status]');
+    const bar = map?.querySelector<HTMLElement>('[data-map-bar]');
+    const count = map?.querySelector<HTMLElement>('[data-map-n]');
+    const mapAt = (lit: number) => {
+      edges.forEach((e, i) => e.classList.toggle('lit', i < lit));
+      if (count) count.textContent = String(lit);
+      const f = Math.round((lit / edges.length) * 20);
+      if (bar) bar.textContent = `[${'#'.repeat(f)}${'.'.repeat(20 - f)}]`;
+      if (status) status.textContent = lit < edges.length ? 'InProgress' : 'Deployed';
+      map?.classList.toggle('deployed', lit === edges.length);
+    };
+
     const pieces = (): [HTMLElement, 'l' | 'r'][] => {
       const q = (s: string) => [...document.querySelectorAll<HTMLElement>(s)];
+      const L = (s: string) => q(s).map((e) => [e, 'l'] as [HTMLElement, 'l']);
+      const R = (s: string) => q(s).map((e) => [e, 'r'] as [HTMLElement, 'r']);
       return [
-        ...q('.rail-name, .theme-toggle, .rail-study, .rail .tree, .rail-facts, .rail-links, .rail-terminal').map((e) => [e, 'l'] as [HTMLElement, 'l']),
-        ...q('.fl-site > *, .site-footer, .mbar').map((e) => [e, 'r'] as [HTMLElement, 'r']),
-        ...q('.rail').map((e) => [e, 'l'] as [HTMLElement, 'l']),
+        ...L('.rail-name, .theme-toggle, .rail-study, .rail .tree, .rail-facts, .rail-links, .rail-terminal'),
+        ...R('.fl-site > section, .site-footer, .mbar'),
+        ...R('.fl-fb-bar'),
+        ...L('.rail'),
       ];
     };
 
     const solo = () => {
-      root.classList.add('fl-gone', 'fl-solo');
-      root.classList.remove('fl-on');
+      root.classList.add('fl-solo');
+      root.classList.remove('fl-on', 'fl-fb-on', 'fl-flash');
+      shakers.forEach((e) => e.classList.remove('fl-shake'));
     };
 
     const finish = () => {
       phase = 'done';
       timers.forEach(clearTimeout);
+      stopConfetti();
+      root.classList.remove('fl-confetti-on', 'fl-play');
       typed.forEach(({ el, t }) => (el.textContent = t));
       scr.forEach(({ el, t }) => (el.textContent = t));
       steps.forEach((s) => s.classList.add('on'));
       flagEl?.classList.add('done');
+      map?.removeAttribute('data-run');
+      mapAt(edges.length);
+      place(5);
       solo();
-      root.classList.remove('fl-play');
     };
 
     const type = async (el: HTMLElement, t: string) => {
@@ -241,20 +565,45 @@ const log = [
     };
 
     const run = async () => {
+      // home, for a moment
       phase = 'site';
-      await sleep(900);
+      scrollTo(0, 0);
+      await sleep(1400);
+
+      // first blood
+      phase = 'fb';
+      root.classList.add('fl-fb-on', 'fl-flash');
+      await sleep(70);
+      root.classList.remove('fl-flash');
+      shakers.forEach((e) => e.classList.add('fl-shake'));
+      if (canvas) {
+        root.classList.add('fl-confetti-on');
+        stopConfetti = confetti(canvas, () => root.classList.remove('fl-confetti-on')) ?? (() => {});
+      }
+      await sleep(2300);
+
+      // the site comes apart
       phase = 'out';
+      shakers.forEach((e) => e.classList.remove('fl-shake'));
       const ps = pieces();
       ps.forEach(([el, dir], i) => timers.push(window.setTimeout(() => el.classList.add(dir === 'l' ? 'fl-out-l' : 'fl-out-r'), i * 75)));
       await sleep(ps.length * 75 + 380);
-      // empty the stage before it shows, then type it out
+
+      // the flag page, typed out
       typed.forEach(({ el }) => (el.textContent = ''));
+      if (map) {
+        map.setAttribute('data-run', '');
+        mapAt(0);
+      }
+      place(0);
       root.classList.add('fl-play');
       solo();
       phase = 'play';
       await sleep(250);
+      let solves = 0;
       for (const el of steps) {
         el.classList.add('on');
+        if (el.offsetTop > stage.scrollTop + stage.clientHeight - 80) stage.scrollTo({ top: el.offsetTop - stage.clientHeight * 0.35 });
         const t = typed.find((x) => el.contains(x.el));
         const s = scr.find((x) => el.contains(x.el));
         if (t) await type(t.el, t.t);
@@ -263,7 +612,20 @@ const log = [
           await sleep(250);
           el.classList.add('done');
           await sleep(350);
-        } else await sleep(el.tagName === 'LI' ? 140 : 260);
+        } else if (el === map) {
+          // wave by wave, outwards from the origin
+          for (let w = 0; w < 8; w++) {
+            const lit = edges.filter((e) => Number(e.dataset.w) <= w).length;
+            mapAt(lit);
+            await sleep(170);
+          }
+          await sleep(500);
+        } else if (el === board) {
+          await sleep(300);
+        } else if (el.hasAttribute('data-solve')) {
+          place(++solves);
+          await sleep(320);
+        } else await sleep(240);
       }
       finish();
     };
@@ -292,9 +654,12 @@ const log = [
     // leaving by the router (the quake terminal's cd): put the site back
     document.addEventListener('astro:before-swap', () => {
       timers.forEach(clearTimeout);
+      stopConfetti();
+      stopCount();
       removeEventListener('keydown', skip);
       removeEventListener('pointerdown', skip);
-      root.classList.remove('fl-on', 'fl-solo', 'fl-gone', 'fl-play');
+      root.classList.remove('fl-on', 'fl-solo', 'fl-play', 'fl-fb-on', 'fl-flash', 'fl-confetti-on');
+      shakers.forEach((e) => e.classList.remove('fl-shake'));
       document.querySelectorAll('.fl-out-l, .fl-out-r').forEach((e) => e.classList.remove('fl-out-l', 'fl-out-r'));
     }, { once: true });
   }
