@@ -1,0 +1,66 @@
+---
+// where the instagram story's link sticker goes: the fl4g string and a copy
+// button, nothing else (no rail, no router), so the decoding stays theirs.
+// unlisted: noindex, not in nav or the sitemap.
+import '../../styles/tokens.css';
+
+const base = import.meta.env.BASE_URL;
+const b64 = 'aHR0cHM6Ly9tb2R1bDAuZGV2L2ZsNGdfY2wwdWRmcjBuN18wZmYzci8=';
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="robots" content="noindex" />
+    <title>copy the flag</title>
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=Newsreader:opsz,wght@6..72,800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <main>
+      <p class="k"><span class="ps">$</span>cat flag.txt</p>
+      <h1>decode me.</h1>
+      <p class="b64" id="b64">{b64}</p>
+      <button type="button" id="copy" hidden>copy</button>
+      <p class="hint">it's base64. any decoder works, or <code>echo ... | base64 -d</code>.</p>
+    </main>
+    <style is:global>
+      * { border-radius: 0 !important; box-sizing: border-box; }
+      html, body { margin: 0; background: var(--void); color: var(--white); }
+      body { font-family: var(--mono); min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; }
+      main { width: min(36rem, 100%); margin: 0 auto; padding: 2rem 1.25rem; }
+      .k { margin: 0; color: var(--muted); font-size: 0.85rem; }
+      .ps { color: var(--purple); font-weight: 700; margin-right: 0.6em; }
+      h1 { margin: 0.5rem 0 1.5rem; font-family: var(--serif); font-weight: 800; font-size: clamp(2.6rem, 11vw, 4rem); line-height: 0.95; letter-spacing: -0.045em; }
+      .b64 { margin: 0 0 1.25rem; padding: 1rem; border: var(--rule); box-shadow: 6px 6px 0 var(--purple); font-size: 1.05rem; line-height: 1.5; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+      button { width: 100%; padding: 0.9rem; border: 0; background: var(--purple); color: var(--void); font: 700 1rem var(--mono); cursor: pointer; box-shadow: 6px 6px 0 var(--white); }
+      button:active { transform: translate(6px, 6px); box-shadow: none; }
+      button:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
+      .hint { margin: 1.5rem 0 0; color: var(--muted); font-size: 0.8rem; line-height: 1.6; }
+      code { color: var(--white); }
+    </style>
+    <script>
+      const btn = document.getElementById('copy') as HTMLButtonElement;
+      const text = document.getElementById('b64')!.textContent!.trim();
+      btn.hidden = false;
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = 'copied. now decode it.';
+        } catch {
+          // no clipboard api (some in-app browsers): select it for a manual copy
+          const r = document.createRange();
+          r.selectNodeContents(document.getElementById('b64')!);
+          getSelection()?.removeAllRanges();
+          getSelection()?.addRange(r);
+          btn.textContent = 'selected: long-press to copy';
+        }
+      });
+    </script>
+  </body>
+</html>
