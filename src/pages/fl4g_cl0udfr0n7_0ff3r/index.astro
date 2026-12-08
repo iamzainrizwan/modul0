@@ -1,220 +1,238 @@
 ---
 // a throwaway peek, reached from a base64 string on socials, before the
 // proper post. unlisted: noindex, not in nav, the sitemap, og cards or the fs.
-// on load: the site's boot, then a terminal intro (decode the link, submit
-// the flag) whose lines slide off the screen to reveal the page.
+// on load it looks like any page: the boot, the rail, a heading. then the
+// site's own pieces slide off the screen and leave the flag page on its own,
+// which types itself out. without js it's ordinary page content.
 // sources: vault applications/amazon-sde-intern-2027.md + its helm timeline;
 // offer accepted and "probably" on the team per Zain. no pay, no interviewer names.
 import Site from '../../layouts/Site.astro';
+import ModMark from '../../components/ModMark.astro';
 
 const base = import.meta.env.BASE_URL;
 const b64 = 'aHR0cHM6Ly9tb2R1bDAuZGV2L2ZsNGdfY2wwdWRmcjBuN18wZmYzci8=';
 const url = 'https://modul0.dev/fl4g_cl0udfr0n7_0ff3r/';
 const flag = 'aws{cl0udfr0n7_0ff3r}';
 const log = [
-  ['03 oct', 'Applied', 'cold apply, cv only'],
-  ['13 oct', 'Online assessment', 'one algorithm question, a repo task, a work simulation'],
-  ['02 dec', 'Final loop 1/2', 'leadership principles + live coding'],
-  ['03 dec', 'Final loop 2/2', 'leadership principles + live coding'],
-  ['08 dec', 'Offer', 'sde intern · london · summer 2027 · accepted'],
+  ['03 oct', 'applied', 'cold apply, cv only'],
+  ['13 oct', 'online assessment', 'one algorithm question, a repo task, a work sim'],
+  ['02 dec', 'final loop 1/2', 'leadership principles + live coding'],
+  ['03 dec', 'final loop 2/2', 'leadership principles + live coding'],
+  ['08 dec', 'offer', 'sde intern · london · summer 2027 · accepted'],
 ];
 ---
 
 <Site title={flag} description="You decoded it. A peek, before the proper post." noindex boot="always">
   <script is:inline>
-    // before paint: the intro only runs when the boot does (not for reduced motion)
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('fl-skip');
-    else document.documentElement.classList.add('fl-on');
+    // before paint. reduced motion: straight to the flag page, no show
+    var r = document.documentElement;
+    r.classList.add(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'fl-solo' : 'fl-on');
   </script>
 
-  <div class="fl-intro" aria-hidden="true">
-    <div class="fl-term">
-      <p class="fl-l fl-bar"><span>modul0</span><span>~/fl4g</span></p>
-      <p class="fl-l"><span class="ps">$</span>echo <span class="dim" data-type>{b64}</span> | base64 -d</p>
-      <p class="fl-l dim"><span data-scramble>{url}</span></p>
-      <p class="fl-l"><span class="ps">$</span>submit <span data-type>{flag}</span></p>
-      <p class="fl-l"><span class="ok">[  r0  ]</span> flag accepted <span class="op">+1</span> solve</p>
-      <p class="fl-l fl-flag" data-wipe>aws<span class="br">{'{'}</span>cl0udfr0n7_<wbr />0ff3r<span class="br">{'}'}</span></p>
-    </div>
+  <!-- what the boot reveals: an ordinary-looking page, about to leave -->
+  <div class="fl-site" aria-hidden="true">
+    <p class="hero-kicker"><span class="prompt-sym">$</span>cat fl4g.txt</p>
+    <h1 class="page-title">fl4g</h1>
+    <p class="fl-site-p">decoding<span class="fl-dots">...</span></p>
   </div>
 
-  <section class="hero fl-hero" aria-labelledby="fl-h">
-    <p class="hero-kicker"><span class="prompt-sym" aria-hidden="true">$</span>cat fl4g.txt</p>
-    <h1 id="fl-h" class="page-title">I'm interning at Amazon.</h1>
-    <p class="fl-lede">
-      Summer 2027, software development engineer intern, in London. Most likely on the
-      <strong>CloudFront control plane</strong> team: the part of AWS's CDN that takes a customer's config and pushes
-      it out to every edge location, without breaking the internet.
-    </p>
-    <p class="fl-captured"><span class="op">{flag}</span><span class="dim">captured · offer accepted</span></p>
-  </section>
+  <div class="fl-stage">
+    <div class="fl">
+      <header class="fl-bar" data-s>
+        <span><ModMark /> modul0</span>
+        <span class="fl-bar-r">~/fl4g · noindex</span>
+      </header>
 
-  <section aria-labelledby="fl-log-h">
-    <header class="section-head">
-      <h2 id="fl-log-h" class="section-h">Solve log</h2>
-      <span class="section-meta">{log.length} solves · 66 days</span>
-    </header>
-    <ol class="fl-log">
-      {log.map(([when, what, note], i) => (
-        <li class={i === log.length - 1 ? 'last' : ''}>
-          <span class="n">{String(i + 1).padStart(2, '0')}</span>
-          <time>{when}</time>
-          <span class="what">{what}</span>
-          <span class="r">r0</span>
-          <span class="note">{note}</span>
-        </li>
-      ))}
-    </ol>
-    <p class="fl-mod"><span class="prompt-sym" aria-hidden="true">$</span>expr 66 % 7 <span class="dim">→ 3. means nothing. i checked anyway.</span></p>
-  </section>
+      <p class="ln" data-s><span class="ps">$</span>echo <span class="dim" data-type>{b64}</span> | base64 -d</p>
+      <p class="ln out" data-s><span data-scramble>{url}</span></p>
 
-  <section aria-labelledby="fl-next-h">
-    <header class="section-head">
-      <h2 id="fl-next-h" class="section-h">What's next</h2>
-      <span class="section-meta">r1, still in progress</span>
-    </header>
-    <p class="fl-lede">
-      The proper write-up goes up next week: the prep, the loop, and what I'd do differently. Until then, you found the
-      flag, so you're ahead of most people.
-    </p>
-    <p><a class="btn" href={base}>cd ~</a></p>
-  </section>
+      <p class="ln" data-s><span class="ps">$</span>submit <span data-type>{flag}</span></p>
+      <p class="ln out" data-s><span class="op">+1</span> correct. that's one solve already.</p>
+
+      <h1 class="flag" data-s data-wipe>aws<span class="br">{'{'}</span>cl0udfr0n7_<wbr />0ff3r<span class="br">{'}'}</span></h1>
+
+      <p class="lede" data-s>
+        short version: i'm spending summer 2027 as a <em>software dev engineer intern at amazon</em>, in london.
+        probably on the cloudfront control plane team: the part of aws's cdn that takes a customer's config and
+        pushes it out to every edge location without breaking the internet.
+      </p>
+
+      <h2 class="ln head" data-s><span class="ps">$</span>cat solves.log</h2>
+      <ol class="log">
+        {log.map(([when, what, note], i) => (
+          <li data-s class={i === log.length - 1 ? 'last' : ''}>
+            <span class="n">{String(i + 1).padStart(2, '0')}</span>
+            <time>{when}</time>
+            <span class="what">{what}</span>
+            <span class="r">r0</span>
+            <span class="note">{note}</span>
+          </li>
+        ))}
+      </ol>
+
+      <p class="ln" data-s><span class="ps">$</span>uptime -p applications/amazon</p>
+      <p class="ln out" data-s>applied to offer in <span class="op">66</span> days. 66 % 7 = 3, which means nothing, but i checked.</p>
+
+      <p class="ln" data-s><span class="ps">$</span>cat writeup.md</p>
+      <p class="ln out" data-s><span class="r1">r1</span> still in progress. the proper post (the prep, the loop, what i'd do differently) lands next week.<span class="cur" aria-hidden="true"></span></p>
+
+      <footer class="fl-foot" data-s>
+        <a href={base} data-astro-reload>cd ~</a>
+        <span class="dim fl-hint">any key skips</span>
+      </footer>
+    </div>
+  </div>
 </Site>
 
 <style>
-  /* the intro: only with js, under the boot (z 1000), over the rail and quake */
-  .fl-intro { display: none; }
-  :global(html.js.fl-on) .fl-intro {
-    display: flex;
+  /* ---------- the fake-out and the exit ---------- */
+  .fl-site { display: none; }
+  :global(html.fl-on) .fl-site { display: block; }
+  :global(html.fl-on), :global(html.fl-solo) { overflow: hidden; }
+  .fl-site-p { font-family: var(--mono); font-size: 0.85rem; color: var(--muted); }
+
+  /* the site's pieces leave in turn, in hard steps: rail to the left, the
+     rest to the right */
+  :global(html.fl-on .rail) { overflow: visible; }
+  :global(.fl-out-l) { animation: fl-out-l 0.36s steps(6) forwards; }
+  :global(.fl-out-r) { animation: fl-out-r 0.36s steps(6) forwards; }
+  @keyframes fl-out-l { to { transform: translateX(-110vw); } }
+  @keyframes fl-out-r { to { transform: translateX(110vw); } }
+  :global(html.fl-gone .shell) { border-color: transparent; }
+
+  /* the flag page: in the page's flow without js; with js, its own screen
+     over the site (under the boot and the quake terminal) */
+  :global(html.fl-on) .fl-stage { display: none; }
+  :global(html.fl-solo) .fl-stage {
+    display: block;
     position: fixed;
     inset: 0;
-    z-index: 950;
-    align-items: center;
-    justify-content: center;
-    padding: 1.25rem;
+    z-index: 880;
+    overflow-y: auto;
     background: var(--void);
-    overflow: hidden;
   }
-  :global(html.js.fl-on) { overflow: hidden; }
-  .fl-term { width: min(52rem, 100%); font-family: var(--mono); font-size: 0.95rem; line-height: 1.6; overflow-wrap: anywhere; }
-  .fl-l { margin: 0 0 0.35rem; opacity: 0; }
-  .fl-l.on { opacity: 1; }
+
+  /* ---------- the flag page ---------- */
+  .fl { max-width: 52rem; margin: 0 auto; padding: 1.25rem 1.25rem 4rem; box-sizing: border-box; font-family: var(--mono); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
   .fl-bar {
-    display: flex; justify-content: space-between; gap: 1rem;
-    margin-bottom: 1.75rem; padding: 0.3rem 0.6rem;
+    display: flex; justify-content: space-between; gap: 1rem; align-items: center;
+    padding: 0.35rem 0.6rem; margin-bottom: 2.5rem;
     background: var(--purple); color: var(--void); font-weight: 700; font-size: 0.8rem;
   }
+  .fl-bar :global(.mod-mark) { width: 0.8rem; height: 0.8rem; vertical-align: -0.08em; margin-right: 0.3rem; --mark-sq: var(--void); }
+  .fl-bar-r { font-weight: 400; }
+
+  .ln { margin: 0.2rem 0; }
+  .out { color: var(--muted); margin-bottom: 1.1rem; }
   .ps { color: var(--purple); font-weight: 700; margin-right: 0.6em; }
   .dim { color: var(--muted); }
-  .ok { color: var(--green); font-weight: 700; margin-right: 0.4em; white-space: pre; }
-  .op { padding: 0 0.3em; margin: 0 0.15em; background: var(--purple); color: var(--void); font-weight: 700; }
-  .fl-flag {
-    position: relative;
-    margin-top: 1.75rem;
-    padding: 0.15em 0;
-    border-top: var(--rule);
-    border-bottom: var(--rule);
-    font-size: clamp(1.8rem, 7.5vw, 4.25rem);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.05em;
-    overflow-wrap: normal;
-    color: transparent;
+  .op { padding: 0 0.3em; margin: 0 0.1em; background: var(--purple); color: var(--void); font-weight: 700; }
+
+  .flag {
+    position: relative; margin: 2.75rem 0 1.75rem; overflow-wrap: normal;
+    font-family: var(--mono); font-size: clamp(1.9rem, 7.5vw, 4.25rem); font-weight: 700; line-height: 1; letter-spacing: -0.05em;
+    padding: 0.15em 0; border-top: var(--rule); border-bottom: var(--rule);
   }
-  .fl-flag .br { color: transparent; }
-  .fl-flag.done { color: var(--white); }
-  .fl-flag.done .br { color: var(--purple); }
-  .fl-flag::after { content: ''; position: absolute; inset: -2px 100% -2px 0; background: var(--purple); }
-  .fl-flag.on::after { animation: fl-wipe 0.5s steps(5, jump-none) forwards; }
+  .flag .br { color: var(--purple); }
+
+  .lede { font-family: var(--serif); font-size: clamp(1.2rem, 3.2vw, 1.5rem); line-height: 1.45; margin: 0 0 2.5rem; max-width: 40rem; }
+  .lede em { -webkit-box-decoration-break: clone; box-decoration-break: clone; font-style: italic; background: var(--purple); color: var(--void); padding: 0 0.2em; }
+
+  .head { font-size: inherit; font-weight: 400; font-family: var(--mono); }
+  .log { list-style: none; margin: 0.6rem 0 2.25rem; padding: 0; border-top: var(--rule); }
+  .log li { display: grid; grid-template-columns: 2rem 4.25rem 1fr auto; gap: 0 0.75rem; padding: 0.6rem 0; border-bottom: 2px solid var(--line); }
+  .log .n { color: var(--purple); font-weight: 700; }
+  .log time { color: var(--muted); }
+  .log .what { font-weight: 700; }
+  .log .r { color: var(--green); }
+  .log .note { grid-column: 3 / 5; color: var(--muted); font-size: 0.9em; }
+  .log .last { border-bottom: var(--rule); }
+  .log .last .what { justify-self: start; background: var(--purple); color: var(--void); padding: 0 0.35em; }
+  .r1 { color: var(--void); background: var(--white); padding: 0 0.3em; margin-right: 0.6em; font-weight: 700; }
+
+  .cur { display: inline-block; width: 0.6em; height: 1.1em; margin-left: 0.25em; vertical-align: -0.2em; background: var(--purple); }
+  .fl-foot { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 3rem; padding-top: 0.75rem; border-top: var(--rule); font-size: 0.85rem; }
+  .fl-foot a { color: var(--white); text-decoration: none; box-shadow: inset 0 -2px var(--purple); }
+  .fl-foot a:hover, .fl-foot a:focus-visible { background: var(--purple); color: var(--void); outline: none; }
+  .fl-hint { display: none; }
+  :global(html.fl-play) .fl-hint { display: inline; }
+
+  @media (max-width: 480px) {
+    .fl { font-size: 13.5px; }
+    .log li { grid-template-columns: 1.6rem 3.6rem 1fr auto; gap: 0 0.5rem; }
+    .fl-bar-r { display: none; }
+  }
+
+  /* typing it out: only while html.fl-play. hidden with opacity, so it's
+     all still there to read and focus */
+  :global(html.fl-play) [data-s] { opacity: 0; }
+  :global(html.fl-play) [data-s].on { opacity: 1; }
+  :global(html.fl-play) .flag:not(.done), :global(html.fl-play) .flag:not(.done) .br { color: transparent; }
+  .flag::after { content: ''; position: absolute; inset: -2px 100% -2px 0; background: var(--purple); display: none; }
+  :global(html.fl-play) .flag::after { display: block; }
+  :global(html.fl-play) .flag.on::after { animation: fl-wipe 0.5s steps(5, jump-none) forwards; }
   @keyframes fl-wipe {
     0% { inset: -2px 100% -2px 0; }
     50% { inset: -2px 0 -2px 0; }
     100% { inset: -2px 0 -2px 100%; }
   }
-
-  /* the exit: lines leave in turn, alternate sides, in hard steps; then the
-     black panel lifts off the page */
-  .fl-l.out-l { animation: fl-out-l 0.36s steps(6) forwards; }
-  .fl-l.out-r { animation: fl-out-r 0.36s steps(6) forwards; }
-  @keyframes fl-out-l { to { transform: translateX(-110vw); } }
-  @keyframes fl-out-r { to { transform: translateX(110vw); } }
-  .fl-intro.lift { animation: fl-lift 0.3s steps(5) forwards; }
-  @keyframes fl-lift { to { transform: translateY(-100%); } }
-
-  /* the page */
-  .fl-hero .page-title { margin-bottom: 1.5rem; }
-  .fl-lede { max-width: 40rem; font-size: clamp(1.15rem, 2.4vw, 1.4rem); line-height: 1.5; }
-  .fl-lede strong { background: var(--purple); color: var(--void); padding: 0 0.2em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-  .fl-captured { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 0.75rem; margin-top: 1.75rem; font-family: var(--mono); font-size: 0.85rem; overflow-wrap: anywhere; }
-  .fl-captured .op { margin: 0; }
-
-  .fl-log { list-style: none; margin: 0; padding: 0; border-top: var(--rule); font-family: var(--mono); font-size: 0.85rem; }
-  .fl-log li { display: grid; grid-template-columns: 2rem 4.25rem 1fr auto; gap: 0 0.75rem; padding: 0.65rem 0; border-bottom: 2px solid var(--line); }
-  .fl-log .n { color: var(--purple); font-weight: 700; }
-  .fl-log time { color: var(--muted); }
-  .fl-log .what { font-weight: 700; }
-  .fl-log .r { color: var(--green); }
-  .fl-log .note { grid-column: 3 / 5; color: var(--muted); font-size: 0.9em; }
-  .fl-log .last { border-bottom: var(--rule); }
-  .fl-log .last .what { justify-self: start; background: var(--purple); color: var(--void); padding: 0 0.35em; }
-  .fl-mod { margin-top: 1.25rem; font-family: var(--mono); font-size: 0.85rem; }
-
-  @media (max-width: 480px) {
-    .fl-term { font-size: 0.82rem; }
-    .fl-log li { grid-template-columns: 1.6rem 3.6rem 1fr auto; gap: 0 0.5rem; }
-  }
+  :global(html.fl-play) [data-s].on .cur { animation: fl-blink 1s steps(1) 6 forwards; }
+  @keyframes fl-blink { 50% { opacity: 0; } }
 </style>
 
 <script>
-  // a page script runs once per session under the router: set up per page load
+  // page scripts run once per session under the router: set up per page load
   function setupFlag() {
     const root = document.documentElement;
-    const intro = document.querySelector<HTMLElement>('.fl-intro');
-    if (!intro || intro.dataset.ready) return;
-    intro.dataset.ready = '1';
+    const stage = document.querySelector<HTMLElement>('.fl-stage');
+    if (!stage || stage.dataset.ready) return;
+    stage.dataset.ready = '1';
     if (!root.classList.contains('fl-on')) return;
 
-    const lines = [...intro.querySelectorAll<HTMLElement>('.fl-l')];
-    const typed = [...intro.querySelectorAll<HTMLElement>('[data-type]')].map((el) => ({ el, t: el.textContent ?? '' }));
-    const scr = [...intro.querySelectorAll<HTMLElement>('[data-scramble]')].map((el) => ({ el, t: el.textContent ?? '' }));
-    typed.forEach(({ el }) => (el.textContent = ''));
-    const flagEl = intro.querySelector<HTMLElement>('.fl-flag');
+    const steps = [...stage.querySelectorAll<HTMLElement>('[data-s]')];
+    const typed = [...stage.querySelectorAll<HTMLElement>('[data-type]')].map((el) => ({ el, t: el.textContent ?? '' }));
+    const scr = [...stage.querySelectorAll<HTMLElement>('[data-scramble]')].map((el) => ({ el, t: el.textContent ?? '' }));
+    const flagEl = stage.querySelector<HTMLElement>('.flag');
     const GLYPHS = '%/#$&01{}<>_=+';
     const timers: number[] = [];
     const sleep = (ms: number) => new Promise<void>((r) => timers.push(window.setTimeout(r, ms)));
-    let started = false;
-    let leaving = false;
+    let phase: 'boot' | 'site' | 'out' | 'play' | 'done' = 'boot';
 
-    const done = () => {
-      root.classList.remove('fl-on');
-      intro.remove();
-      removeEventListener('keydown', skip);
-      removeEventListener('pointerdown', skip);
+    // the site's pieces, in the order they leave
+    const pieces = (): [HTMLElement, 'l' | 'r'][] => {
+      const q = (s: string) => [...document.querySelectorAll<HTMLElement>(s)];
+      return [
+        ...q('.rail-name, .theme-toggle, .rail-study, .rail .tree, .rail-facts, .rail-links, .rail-terminal').map((e) => [e, 'l'] as [HTMLElement, 'l']),
+        ...q('.fl-site > *, .site-footer, .mbar').map((e) => [e, 'r'] as [HTMLElement, 'r']),
+        ...q('.rail').map((e) => [e, 'l'] as [HTMLElement, 'l']),
+      ];
     };
 
-    const leave = async () => {
-      if (leaving) return;
-      leaving = true;
+    const solo = () => {
+      root.classList.add('fl-gone', 'fl-solo');
+      root.classList.remove('fl-on');
+    };
+
+    const finish = () => {
+      phase = 'done';
+      timers.forEach(clearTimeout);
       typed.forEach(({ el, t }) => (el.textContent = t));
       scr.forEach(({ el, t }) => (el.textContent = t));
-      lines.forEach((l) => l.classList.add('on'));
+      steps.forEach((s) => s.classList.add('on'));
       flagEl?.classList.add('done');
-      await sleep(80);
-      lines.forEach((l, i) => window.setTimeout(() => l.classList.add(i % 2 ? 'out-r' : 'out-l'), i * 70));
-      await sleep(lines.length * 70 + 360);
-      intro.classList.add('lift');
-      await sleep(320);
-      done();
+      solo();
+      root.classList.remove('fl-play');
     };
 
     const type = async (el: HTMLElement, t: string) => {
-      for (let i = 0; i <= t.length && !leaving; i += 2) {
+      for (let i = 0; i <= t.length; i += 2) {
         el.textContent = t.slice(0, i);
         await sleep(16);
       }
+      el.textContent = t;
     };
     const scramble = async (el: HTMLElement, t: string) => {
-      for (let f = 0; f <= 14 && !leaving; f++) {
+      for (let f = 0; f <= 14; f++) {
         const fixed = Math.floor((t.length * f) / 14);
         el.textContent = t.slice(0, fixed) + [...t.slice(fixed)].map((c) => (c === '/' || c === '.' ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('');
         await sleep(45);
@@ -223,31 +241,40 @@ const log = [
     };
 
     const run = async () => {
-      started = true;
-      await sleep(350);
-      for (const l of lines) {
-        if (leaving) return;
-        l.classList.add('on');
-        const t = typed.find((x) => l.contains(x.el));
-        const s = scr.find((x) => l.contains(x.el));
+      phase = 'site';
+      await sleep(900);
+      phase = 'out';
+      const ps = pieces();
+      ps.forEach(([el, dir], i) => timers.push(window.setTimeout(() => el.classList.add(dir === 'l' ? 'fl-out-l' : 'fl-out-r'), i * 75)));
+      await sleep(ps.length * 75 + 380);
+      // empty the stage before it shows, then type it out
+      typed.forEach(({ el }) => (el.textContent = ''));
+      root.classList.add('fl-play');
+      solo();
+      phase = 'play';
+      await sleep(250);
+      for (const el of steps) {
+        el.classList.add('on');
+        const t = typed.find((x) => el.contains(x.el));
+        const s = scr.find((x) => el.contains(x.el));
         if (t) await type(t.el, t.t);
         else if (s) await scramble(s.el, s.t);
-        else if (l === flagEl) {
+        else if (el === flagEl) {
           await sleep(250);
-          l.classList.add('done');
-          await sleep(250);
-        } else await sleep(280);
+          el.classList.add('done');
+          await sleep(350);
+        } else await sleep(el.tagName === 'LI' ? 140 : 260);
       }
-      await sleep(1100);
-      leave();
+      finish();
     };
 
-    // any key or tap skips, once the intro (not the boot) is playing
-    function skip(e: Event) {
-      if (!started) return;
+    // any key or tap skips to the end, once the boot has handed over
+    const skip = (e: Event) => {
+      if (phase === 'boot' || phase === 'done') return;
       if (e instanceof KeyboardEvent && ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
-      leave();
-    }
+      if ((e.target as HTMLElement).closest?.('a')) return;
+      finish();
+    };
     addEventListener('keydown', skip);
     addEventListener('pointerdown', skip);
 
@@ -262,10 +289,13 @@ const log = [
       mo.observe(root, { attributes: true, attributeFilter: ['data-boot'] });
     }
 
-    // leaving the page mid-intro: tidy up
+    // leaving by the router (the quake terminal's cd): put the site back
     document.addEventListener('astro:before-swap', () => {
       timers.forEach(clearTimeout);
-      root.classList.remove('fl-on');
+      removeEventListener('keydown', skip);
+      removeEventListener('pointerdown', skip);
+      root.classList.remove('fl-on', 'fl-solo', 'fl-gone', 'fl-play');
+      document.querySelectorAll('.fl-out-l, .fl-out-r').forEach((e) => e.classList.remove('fl-out-l', 'fl-out-r'));
     }, { once: true });
   }
   setupFlag();
