@@ -13,7 +13,6 @@ import { build } from '../data/build';
 import { cardFor } from '../data/og';
 import { ldJson } from '../data/seo';
 import { defaults as motion, testSite } from '../data/motion';
-import MotionPanel from '../components/MotionPanel.astro';
 import { ClientRouter } from 'astro:transitions';
 
 interface Props {
@@ -102,8 +101,8 @@ const sections = [
     <link rel="alternate" type="application/rss+xml" title={person.name} href={`${base}rss.xml`} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- page changes swap the content in place: the rail, the terminal (and its
-         session) and the motion panel stay alive, nothing reloads. no
+    <!-- page changes swap the content in place: the rail and the terminal (and
+         its session) stay alive, nothing reloads. no
          animation (transition:animate on <html>) -->
     <ClientRouter />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,300..800&display=swap" rel="stylesheet" />
@@ -114,9 +113,7 @@ const sections = [
       // stylesheets have loaded. in head it ran first, and firefox, asked
       // for matchMedia before the css arrived, painted one frame of the page
       // unstyled (a screen-wide % slash). still before any content paints:
-      // how the site moves (data-motion, data-mx-*; the
-      // test site's panel overrides the defaults per browser), and whether the
-      // boot animation runs, so the page never flashes underneath either.
+      // how the site moves (data-mx-*), and whether the boot animation runs, so the page never flashes underneath either.
       // both fail open after a few seconds if the scripts never load.
       var root = document.documentElement;
       // js is here: things that collapse (project details) may start collapsed
@@ -133,14 +130,8 @@ const sections = [
         }
       } catch (e) {}
       var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var m = Object.assign({}, motion);
-      try {
-        if (testSite) Object.assign(m, JSON.parse(localStorage.getItem('modul0-motion') || '{}'));
-      } catch (e) {}
-      root.dataset.motion = m.style;
-      root.dataset.outro = m.outro;
-      ['reveal', 'cursor', 'decode', 'pointer'].forEach(function (x) {
-        if (m[x]) root.setAttribute('data-mx-' + x, '');
+      Object.keys(motion).forEach(function (x) {
+        if (motion[x]) root.setAttribute('data-mx-' + x, '');
       });
       try {
         // the test site replays the boot on every load (a real load: not when
@@ -155,7 +146,7 @@ const sections = [
     </script>
     <a class="skip" href="#main">Skip to content</a>
     {boot && <div class="boot-cover" aria-hidden="true" />}
-    {boot && <BootSequence client:load birth={person.birth} featured={featured.length} archived={archive.length} />}
+    {boot && <BootSequence client:load featured={featured.length} archived={archive.length} />}
 
     <div class="shell">
       <aside class="rail" transition:persist="rail">
@@ -224,7 +215,6 @@ const sections = [
       <p class="keys-toggle"><button type="button" class="text-btn" data-keys-toggle>turn page keys off</button> <span>(single-letter keys can clash with screen readers and your own shortcuts)</span></p>
       <p class="keys-more">In the terminal, <code>help</code> lists the commands. Not all of them: try what you'd try on a real one, and <code>eggs</code> keeps score.</p>
     </dialog>
-    {testSite && <MotionPanel />}
     <script is:inline define:vars={{ api, testSite }}>
       // the view counter: one visit per browser session, shown in the rail and
       // footer. the rail's also has it as a remainder: mod today's date (the
@@ -290,7 +280,7 @@ const sections = [
       document.addEventListener('astro:before-swap', (e: any) => {
         const next = e.newDocument.documentElement as HTMLElement;
         for (const a of [...document.documentElement.attributes]) {
-          if (a.name === 'data-motion' || a.name === 'data-theme' || a.name === 'data-keys' || a.name === 'class' || a.name.startsWith('data-mx-')) next.setAttribute(a.name, a.value);
+          if (a.name === 'data-theme' || a.name === 'data-keys' || a.name === 'class' || a.name.startsWith('data-mx-')) next.setAttribute(a.name, a.value);
         }
         // and the browser bar's colour: the new page's head says black
         e.newDocument.querySelector('meta[name="theme-color"]')?.setAttribute('content', getTheme() === 'light' ? '#ffffff' : '#000000');

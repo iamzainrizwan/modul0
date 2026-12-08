@@ -1025,134 +1025,12 @@ html[data-boot='pending'] .boot-cover { display: block; position: fixed; inset: 
 }
 .boot-skip { position: absolute; right: 1.25rem; bottom: 1rem; font-size: 0.74rem; color: var(--muted); }
 
-/* ---------- boot outros: how the boot hands over to the page ----------
-   picked by .bootseq[data-outro] (motion.ts). each has a wipe phase (covers
-   or takes down the boot screen) and a reveal phase (shows the page); the
-   element with data-end finishing moves it on. hard steps only. */
-.ot-panel, .ot-bands, .ot-bar, .ot-mod, .ot-tear, .ot-crt { position: absolute; inset: 0; }
-.ot-panel { background: var(--purple); }
-
-/* wipe (the original): the motion style's surface animation, in and out */
-.bootseq[data-outro='wipe'] .ot-in { animation: var(--boot-in, var(--sf-in)) var(--sf-dur) var(--boot-ease-in, var(--sf-ease)) both; }
-.bootseq[data-outro='wipe'] .ot-out { animation: var(--boot-out, var(--sf-out)) calc(var(--sf-dur) * 1.3) var(--boot-ease-out, var(--sf-ease)) both; }
-
-/* cut: one frame of purple, then the page */
-.bootseq[data-outro='cut'] .ot-in { animation: cut-in 70ms linear both; }
-.bootseq[data-outro='cut'] .ot-out { animation: cut-out 20ms linear both; }
-
-/* % slash: a slanted purple bar sweeps in from the left, covering the
-   screen, then carries on off the right edge, the page behind it */
-.bootseq[data-outro='slash'] .ot-in { animation: ot-slash-in 0.26s steps(7, end) both; }
-.bootseq[data-outro='slash'] .ot-out { animation: ot-slash-out 0.3s steps(8, end) both; }
-@keyframes ot-slash-in {
-  from { clip-path: polygon(0 0, 0 0, -40% 100%, -40% 100%); }
-  to { clip-path: polygon(0 0, 140% 0, 100% 100%, -40% 100%); }
-}
-@keyframes ot-slash-out {
-  from { clip-path: polygon(0 0, 140% 0, 100% 100%, -40% 100%); }
-  to { clip-path: polygon(140% 0, 140% 0, 100% 100%, 100% 100%); }
-}
-
-/* shutter: eight bands drop shut top to bottom, then lift bottom to top */
-.ot-bands { display: flex; flex-direction: column; }
-.ot-bands span { flex: 1; background: var(--purple); margin-bottom: -1px; }
-.bootseq[data-phase='wipe'] .ot-bands span { transform-origin: top; animation: ot-sy-in 90ms steps(3, end) both; animation-delay: calc(var(--i) * 24ms); }
-.bootseq[data-phase='reveal'] .ot-bands span { transform-origin: bottom; animation: ot-sy-out 90ms steps(3, end) both; animation-delay: calc(var(--i) * 28ms); }
-@keyframes ot-sy-in { from { transform: scaleY(0); } to { transform: none; } }
-@keyframes ot-sy-out { from { transform: none; } to { transform: scaleY(0); } }
-
-/* progress bar: the bar's 16 squares, screen high: fill left to right like
-   the bar did, then empty left to right */
-.ot-bar { display: grid; grid-template-columns: repeat(16, 1fr); }
-.ot-bar span { background: var(--purple); margin-right: -1px; }
-.bootseq[data-phase='wipe'] .ot-bar span { animation: ot-on 1ms step-end both; animation-delay: calc(var(--i) * 18ms); }
-.bootseq[data-phase='reveal'] .ot-bar span { animation: ot-off 1ms step-end both; animation-delay: calc(var(--i) * 22ms + 60ms); }
-@keyframes ot-on { from { opacity: 0; } to { opacity: 1; } }
-@keyframes ot-off { from { opacity: 1; } to { opacity: 0; } }
-
-/* mod grid: 48px cells, filled in four passes (i mod 4), cleared in five
-   (i mod 5), the same arithmetic as the terminal's mod n */
-.ot-mod { display: grid; grid-template-columns: repeat(var(--cols), 48px); grid-auto-rows: 48px; overflow: hidden; }
-.ot-mod span { background: var(--purple); }
-.bootseq[data-phase='wipe'] .ot-mod span { animation: ot-on 1ms step-end both; animation-delay: calc(var(--i) * 55ms); }
-.bootseq[data-phase='reveal'] .ot-mod span { animation: ot-off 1ms step-end both; animation-delay: calc(var(--i) * 55ms + 40ms); }
-
-/* tear: a purple panel cuts in, then rips into ten bands that jerk off
-   sideways, alternate ones each way (the rm -rf look) */
-.ot-tear { display: flex; flex-direction: column; overflow: hidden; }
-.ot-tear span { flex: 1; background: var(--purple); margin-bottom: -1px; animation: ot-tear-r 0.14s steps(3, end) both; animation-delay: calc(var(--i) * 30ms); }
-.ot-tear span:nth-child(2n) { animation-name: ot-tear-l; }
-@keyframes ot-tear-r { from { transform: none; } 34% { transform: translateX(6%); } to { transform: translateX(101%); } }
-@keyframes ot-tear-l { from { transform: none; } 34% { transform: translateX(-6%); } to { transform: translateX(-101%); } }
-.bootseq[data-outro='tear'][data-phase='wipe'] .ot-panel { animation: cut-in 90ms linear both; }
-
-/* collapse to rail: the boot screen squashes, in hard steps, into the
-   rail's name (the page around it showing as it goes), goes purple there,
-   then that block cuts out: the boot becomes the site's name */
-.bootseq[data-outro='rail'][data-phase='wipe'] .boot-screen {
-  transform-origin: 0 0;
-  border: 2px solid var(--purple);
-  animation: ot-rail 0.32s steps(6, end) both;
-}
-.bootseq[data-outro='rail'][data-phase='wipe'] .boot-screen > * { animation: ot-off 1ms step-end both; animation-delay: 0.1s; }
-@keyframes ot-rail {
-  from { transform: none; }
-  to { transform: translate(var(--rx), var(--ry)) scale(var(--sx), var(--sy)); background: var(--purple); }
-}
-.ot-rail { position: absolute; left: var(--rx); top: var(--ry); width: var(--rw); height: var(--rh); background: var(--purple); animation: cut-out 0.16s linear both; }
-
-/* crt: the picture collapses to a 2px purple line across the middle, then
-   the line opens up into the page */
-.bootseq[data-outro='crt'][data-phase='wipe'] { background: var(--void); }
-.bootseq[data-outro='crt'][data-phase='wipe'] .boot-screen { animation: ot-crt-off 0.22s steps(5, end) both; }
-.bootseq[data-outro='crt'][data-phase='wipe'] .boot-screen > * { animation: ot-off 1ms step-end both; animation-delay: 0.13s; }
-@keyframes ot-crt-off {
-  from { clip-path: inset(0 0 0 0); }
-  to { clip-path: inset(calc(50% - 1px) 0 calc(50% - 1px) 0); background: var(--purple); }
-}
-.ot-crt span { position: absolute; left: 0; right: 0; height: 50%; background: var(--void); animation: ot-crt-up 0.26s steps(6, end) both; }
-.ot-crt span:first-child { top: 0; border-bottom: 1px solid var(--purple); }
-.ot-crt span:last-child { bottom: 0; border-top: 1px solid var(--purple); animation-name: ot-crt-down; }
-@keyframes ot-crt-up { from { transform: none; } to { transform: translateY(-101%); } }
-@keyframes ot-crt-down { from { transform: none; } to { transform: translateY(101%); } }
-
-/* ---------- dither outros: the boot screen itself breaks up over the page,
-   text and all (it carries data-end). masks: a 2px bayer matrix (ordered
-   dither), the png interlace passes (adam7), 2px scanlines dropped in
-   bit-reversed order, a shrinking halftone square. one frame a step */
-.bootseq[data-outro='bayer'][data-phase='wipe'] .boot-screen { animation: ot-bayer 0.36s step-end both; }
-.bootseq[data-outro='adam7'][data-phase='wipe'] .boot-screen { animation: ot-adam7 0.5s step-end both; }
-.bootseq[data-outro='scan'][data-phase='wipe'] .boot-screen { animation: ot-scan 0.32s step-end both; }
-.bootseq[data-outro='halftone'][data-phase='wipe'] .boot-screen { animation: ot-halftone 0.3s step-end both; }
-/* afterglow: the black goes at once; the text hangs over the page as a
-   dithered ghost, then thins out */
-.bootseq[data-outro='afterglow'][data-phase='wipe'] .boot-screen { background: transparent; animation: ot-glow 0.6s step-end both; }
-/* front, static, life: a canvas of cells over the page (Cells in
-   BootSequence.tsx); the boot screen goes at once beneath it */
-.bootseq:is([data-outro='front'], [data-outro='static'], [data-outro='life'], [data-outro='front60'], [data-outro^='name-']:not([data-outro='name-box']))[data-phase='wipe'] .boot-screen { visibility: hidden; }
-.ot-cells { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* slide: a purple panel glides up over the boot and on off the top, eased,
-   with a dithered fringe on both edges (the fringe image is drawn in
-   --purple's dark-theme value; its light value is close enough to pass) */
-.ot-slide60 { position: absolute; left: 0; right: 0; top: 0; height: 100%; background: var(--purple); }
-.ot-slide60::before, .ot-slide60::after { content: ''; position: absolute; left: 0; right: 0; height: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='24' shape-rendering='crispEdges'%3E%3Cpath fill='%23a769ff' d='M4 2h2v2h-2zM12 2h2v2h-2zM0 6h2v2h-2zM4 6h2v2h-2zM8 6h2v2h-2zM12 6h2v2h-2zM6 8h2v2h-2zM14 8h2v2h-2zM0 10h2v2h-2zM4 10h2v2h-2zM8 10h2v2h-2zM12 10h2v2h-2zM2 12h2v2h-2zM6 12h2v2h-2zM10 12h2v2h-2zM14 12h2v2h-2zM0 14h2v2h-2zM2 14h2v2h-2zM4 14h2v2h-2zM8 14h2v2h-2zM10 14h2v2h-2zM12 14h2v2h-2zM2 16h2v2h-2zM6 16h2v2h-2zM10 16h2v2h-2zM14 16h2v2h-2zM0 18h2v2h-2zM2 18h2v2h-2zM4 18h2v2h-2zM6 18h2v2h-2zM8 18h2v2h-2zM10 18h2v2h-2zM12 18h2v2h-2zM14 18h2v2h-2zM0 20h2v2h-2zM2 20h2v2h-2zM6 20h2v2h-2zM8 20h2v2h-2zM10 20h2v2h-2zM14 20h2v2h-2zM0 22h2v2h-2zM2 22h2v2h-2zM4 22h2v2h-2zM6 22h2v2h-2zM8 22h2v2h-2zM10 22h2v2h-2zM12 22h2v2h-2zM14 22h2v2h-2z'/%3E%3C/svg%3E") 0 0 / 16px 24px; }
-.ot-slide60::before { bottom: 100%; }
-.ot-slide60::after { top: 100%; transform: scaleY(-1); }
-.ot-slide60.ot-in { animation: ot-slide-in 0.34s cubic-bezier(0.6, 0, 0.3, 1) both; }
-.ot-slide60.ot-out { animation: ot-slide-out 0.42s cubic-bezier(0.6, 0, 0.3, 1) both; }
-@keyframes ot-slide-in { from { transform: translateY(calc(100% + 24px)); } to { transform: none; } }
-@keyframes ot-slide-out { from { transform: none; } to { transform: translateY(calc(-100% - 24px)); } }
-/* grow: the purple rectangle grows out of the rail's name to the whole
-   screen, then shrinks back into it (rail's measurements, --rx...) */
-.ot-grow60 { position: absolute; inset: 0; background: var(--purple); }
-.ot-grow60.ot-in { animation: ot-grow 0.36s cubic-bezier(0.7, 0, 0.3, 1) both; }
-.ot-grow60.ot-out { animation: ot-grow 0.44s cubic-bezier(0.7, 0, 0.3, 1) reverse both; }
-@keyframes ot-grow {
-  from { clip-path: inset(var(--ry) calc(100% - var(--rx) - var(--rw)) calc(100% - var(--ry) - var(--rh)) var(--rx)); }
-  to { clip-path: inset(0); }
-}
-/* the reveal for outros that finish in the wipe: nothing to show, just the end */
+/* ---------- boot outro: the boot screen breaks up over the page, text and
+   all, through a 2px 8x8 bayer matrix (ordered dither), one frame a step.
+   it carries data-end in the wipe; the reveal has nothing to show, just the end */
+.bootseq[data-phase='wipe'] .boot-screen { animation: ot-bayer 0.36s step-end both; }
 .ot-done { animation: ot-off 1ms step-end both; }
+@keyframes ot-off { from { opacity: 1; } to { opacity: 0; } }
 @keyframes ot-bayer {
   0% { mask: none; }
   12.5% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h2v2h-2zM4 0h2v2h-2zM6 0h2v2h-2zM0 2h2v2h-2zM2 2h2v2h-2zM4 2h2v2h-2zM6 2h2v2h-2zM0 4h2v2h-2zM2 4h2v2h-2zM6 4h2v2h-2zM0 6h2v2h-2zM2 6h2v2h-2zM4 6h2v2h-2zM6 6h2v2h-2z'/%3E%3C/svg%3E") 0 0 / 8px 8px; }
@@ -1162,44 +1040,6 @@ html[data-boot='pending'] .boot-cover { display: block; position: fixed; inset: 
   62.5% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Cpath d='M6 0h2v2h-2zM0 2h2v2h-2zM4 2h2v2h-2zM2 4h2v2h-2zM0 6h2v2h-2zM4 6h2v2h-2z'/%3E%3C/svg%3E") 0 0 / 8px 8px; }
   75% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Cpath d='M0 2h2v2h-2zM4 2h2v2h-2zM0 6h2v2h-2zM4 6h2v2h-2z'/%3E%3C/svg%3E") 0 0 / 8px 8px; }
   87.5% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Cpath d='M4 2h2v2h-2zM0 6h2v2h-2z'/%3E%3C/svg%3E") 0 0 / 8px 8px; }
-  100% { mask: linear-gradient(#0000, #0000); }
-}
-@keyframes ot-adam7 {
-  0% { mask: none; }
-  14.29% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h4v4h-4zM8 0h4v4h-4zM12 0h4v4h-4zM16 0h4v4h-4zM20 0h4v4h-4zM24 0h4v4h-4zM28 0h4v4h-4zM0 4h4v4h-4zM4 4h4v4h-4zM8 4h4v4h-4zM12 4h4v4h-4zM16 4h4v4h-4zM20 4h4v4h-4zM24 4h4v4h-4zM28 4h4v4h-4zM0 8h4v4h-4zM4 8h4v4h-4zM8 8h4v4h-4zM12 8h4v4h-4zM16 8h4v4h-4zM20 8h4v4h-4zM24 8h4v4h-4zM28 8h4v4h-4zM0 12h4v4h-4zM4 12h4v4h-4zM8 12h4v4h-4zM12 12h4v4h-4zM16 12h4v4h-4zM20 12h4v4h-4zM24 12h4v4h-4zM28 12h4v4h-4zM0 16h4v4h-4zM4 16h4v4h-4zM8 16h4v4h-4zM12 16h4v4h-4zM16 16h4v4h-4zM20 16h4v4h-4zM24 16h4v4h-4zM28 16h4v4h-4zM0 20h4v4h-4zM4 20h4v4h-4zM8 20h4v4h-4zM12 20h4v4h-4zM16 20h4v4h-4zM20 20h4v4h-4zM24 20h4v4h-4zM28 20h4v4h-4zM0 24h4v4h-4zM4 24h4v4h-4zM8 24h4v4h-4zM12 24h4v4h-4zM16 24h4v4h-4zM20 24h4v4h-4zM24 24h4v4h-4zM28 24h4v4h-4zM0 28h4v4h-4zM4 28h4v4h-4zM8 28h4v4h-4zM12 28h4v4h-4zM16 28h4v4h-4zM20 28h4v4h-4zM24 28h4v4h-4zM28 28h4v4h-4z'/%3E%3C/svg%3E") 0 0 / 32px 32px; }
-  28.57% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h4v4h-4zM8 0h4v4h-4zM12 0h4v4h-4zM20 0h4v4h-4zM24 0h4v4h-4zM28 0h4v4h-4zM0 4h4v4h-4zM4 4h4v4h-4zM8 4h4v4h-4zM12 4h4v4h-4zM16 4h4v4h-4zM20 4h4v4h-4zM24 4h4v4h-4zM28 4h4v4h-4zM0 8h4v4h-4zM4 8h4v4h-4zM8 8h4v4h-4zM12 8h4v4h-4zM16 8h4v4h-4zM20 8h4v4h-4zM24 8h4v4h-4zM28 8h4v4h-4zM0 12h4v4h-4zM4 12h4v4h-4zM8 12h4v4h-4zM12 12h4v4h-4zM16 12h4v4h-4zM20 12h4v4h-4zM24 12h4v4h-4zM28 12h4v4h-4zM0 16h4v4h-4zM4 16h4v4h-4zM8 16h4v4h-4zM12 16h4v4h-4zM16 16h4v4h-4zM20 16h4v4h-4zM24 16h4v4h-4zM28 16h4v4h-4zM0 20h4v4h-4zM4 20h4v4h-4zM8 20h4v4h-4zM12 20h4v4h-4zM16 20h4v4h-4zM20 20h4v4h-4zM24 20h4v4h-4zM28 20h4v4h-4zM0 24h4v4h-4zM4 24h4v4h-4zM8 24h4v4h-4zM12 24h4v4h-4zM16 24h4v4h-4zM20 24h4v4h-4zM24 24h4v4h-4zM28 24h4v4h-4zM0 28h4v4h-4zM4 28h4v4h-4zM8 28h4v4h-4zM12 28h4v4h-4zM16 28h4v4h-4zM20 28h4v4h-4zM24 28h4v4h-4zM28 28h4v4h-4z'/%3E%3C/svg%3E") 0 0 / 32px 32px; }
-  42.86% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h4v4h-4zM8 0h4v4h-4zM12 0h4v4h-4zM20 0h4v4h-4zM24 0h4v4h-4zM28 0h4v4h-4zM0 4h4v4h-4zM4 4h4v4h-4zM8 4h4v4h-4zM12 4h4v4h-4zM16 4h4v4h-4zM20 4h4v4h-4zM24 4h4v4h-4zM28 4h4v4h-4zM0 8h4v4h-4zM4 8h4v4h-4zM8 8h4v4h-4zM12 8h4v4h-4zM16 8h4v4h-4zM20 8h4v4h-4zM24 8h4v4h-4zM28 8h4v4h-4zM0 12h4v4h-4zM4 12h4v4h-4zM8 12h4v4h-4zM12 12h4v4h-4zM16 12h4v4h-4zM20 12h4v4h-4zM24 12h4v4h-4zM28 12h4v4h-4zM4 16h4v4h-4zM8 16h4v4h-4zM12 16h4v4h-4zM20 16h4v4h-4zM24 16h4v4h-4zM28 16h4v4h-4zM0 20h4v4h-4zM4 20h4v4h-4zM8 20h4v4h-4zM12 20h4v4h-4zM16 20h4v4h-4zM20 20h4v4h-4zM24 20h4v4h-4zM28 20h4v4h-4zM0 24h4v4h-4zM4 24h4v4h-4zM8 24h4v4h-4zM12 24h4v4h-4zM16 24h4v4h-4zM20 24h4v4h-4zM24 24h4v4h-4zM28 24h4v4h-4zM0 28h4v4h-4zM4 28h4v4h-4zM8 28h4v4h-4zM12 28h4v4h-4zM16 28h4v4h-4zM20 28h4v4h-4zM24 28h4v4h-4zM28 28h4v4h-4z'/%3E%3C/svg%3E") 0 0 / 32px 32px; }
-  57.14% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h4v4h-4zM12 0h4v4h-4zM20 0h4v4h-4zM28 0h4v4h-4zM0 4h4v4h-4zM4 4h4v4h-4zM8 4h4v4h-4zM12 4h4v4h-4zM16 4h4v4h-4zM20 4h4v4h-4zM24 4h4v4h-4zM28 4h4v4h-4zM0 8h4v4h-4zM4 8h4v4h-4zM8 8h4v4h-4zM12 8h4v4h-4zM16 8h4v4h-4zM20 8h4v4h-4zM24 8h4v4h-4zM28 8h4v4h-4zM0 12h4v4h-4zM4 12h4v4h-4zM8 12h4v4h-4zM12 12h4v4h-4zM16 12h4v4h-4zM20 12h4v4h-4zM24 12h4v4h-4zM28 12h4v4h-4zM4 16h4v4h-4zM12 16h4v4h-4zM20 16h4v4h-4zM28 16h4v4h-4zM0 20h4v4h-4zM4 20h4v4h-4zM8 20h4v4h-4zM12 20h4v4h-4zM16 20h4v4h-4zM20 20h4v4h-4zM24 20h4v4h-4zM28 20h4v4h-4zM0 24h4v4h-4zM4 24h4v4h-4zM8 24h4v4h-4zM12 24h4v4h-4zM16 24h4v4h-4zM20 24h4v4h-4zM24 24h4v4h-4zM28 24h4v4h-4zM0 28h4v4h-4zM4 28h4v4h-4zM8 28h4v4h-4zM12 28h4v4h-4zM16 28h4v4h-4zM20 28h4v4h-4zM24 28h4v4h-4zM28 28h4v4h-4z'/%3E%3C/svg%3E") 0 0 / 32px 32px; }
-  71.43% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h4v4h-4zM12 0h4v4h-4zM20 0h4v4h-4zM28 0h4v4h-4zM0 4h4v4h-4zM4 4h4v4h-4zM8 4h4v4h-4zM12 4h4v4h-4zM16 4h4v4h-4zM20 4h4v4h-4zM24 4h4v4h-4zM28 4h4v4h-4zM4 8h4v4h-4zM12 8h4v4h-4zM20 8h4v4h-4zM28 8h4v4h-4zM0 12h4v4h-4zM4 12h4v4h-4zM8 12h4v4h-4zM12 12h4v4h-4zM16 12h4v4h-4zM20 12h4v4h-4zM24 12h4v4h-4zM28 12h4v4h-4zM4 16h4v4h-4zM12 16h4v4h-4zM20 16h4v4h-4zM28 16h4v4h-4zM0 20h4v4h-4zM4 20h4v4h-4zM8 20h4v4h-4zM12 20h4v4h-4zM16 20h4v4h-4zM20 20h4v4h-4zM24 20h4v4h-4zM28 20h4v4h-4zM4 24h4v4h-4zM12 24h4v4h-4zM20 24h4v4h-4zM28 24h4v4h-4zM0 28h4v4h-4zM4 28h4v4h-4zM8 28h4v4h-4zM12 28h4v4h-4zM16 28h4v4h-4zM20 28h4v4h-4zM24 28h4v4h-4zM28 28h4v4h-4z'/%3E%3C/svg%3E") 0 0 / 32px 32px; }
-  85.71% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'%3E%3Cpath d='M0 4h4v4h-4zM4 4h4v4h-4zM8 4h4v4h-4zM12 4h4v4h-4zM16 4h4v4h-4zM20 4h4v4h-4zM24 4h4v4h-4zM28 4h4v4h-4zM0 12h4v4h-4zM4 12h4v4h-4zM8 12h4v4h-4zM12 12h4v4h-4zM16 12h4v4h-4zM20 12h4v4h-4zM24 12h4v4h-4zM28 12h4v4h-4zM0 20h4v4h-4zM4 20h4v4h-4zM8 20h4v4h-4zM12 20h4v4h-4zM16 20h4v4h-4zM20 20h4v4h-4zM24 20h4v4h-4zM28 20h4v4h-4zM0 28h4v4h-4zM4 28h4v4h-4zM8 28h4v4h-4zM12 28h4v4h-4zM16 28h4v4h-4zM20 28h4v4h-4zM24 28h4v4h-4zM28 28h4v4h-4z'/%3E%3C/svg%3E") 0 0 / 32px 32px; }
-  100% { mask: linear-gradient(#0000, #0000); }
-}
-@keyframes ot-scan {
-  0% { mask: none; }
-  12.5% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 2h16v2h-16zM0 4h16v2h-16zM0 6h16v2h-16zM0 8h16v2h-16zM0 10h16v2h-16zM0 12h16v2h-16zM0 14h16v2h-16z'/%3E%3C/svg%3E") 0 0 / 16px 16px; }
-  25% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 2h16v2h-16zM0 4h16v2h-16zM0 6h16v2h-16zM0 10h16v2h-16zM0 12h16v2h-16zM0 14h16v2h-16z'/%3E%3C/svg%3E") 0 0 / 16px 16px; }
-  37.5% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 2h16v2h-16zM0 6h16v2h-16zM0 10h16v2h-16zM0 12h16v2h-16zM0 14h16v2h-16z'/%3E%3C/svg%3E") 0 0 / 16px 16px; }
-  50% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 2h16v2h-16zM0 6h16v2h-16zM0 10h16v2h-16zM0 14h16v2h-16z'/%3E%3C/svg%3E") 0 0 / 16px 16px; }
-  62.5% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 6h16v2h-16zM0 10h16v2h-16zM0 14h16v2h-16z'/%3E%3C/svg%3E") 0 0 / 16px 16px; }
-  75% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 6h16v2h-16zM0 14h16v2h-16z'/%3E%3C/svg%3E") 0 0 / 16px 16px; }
-  87.5% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 14h16v2h-16z'/%3E%3C/svg%3E") 0 0 / 16px 16px; }
-  100% { mask: linear-gradient(#0000, #0000); }
-}
-@keyframes ot-halftone {
-  0% { mask: none; }
-  16.67% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h10v10h-10z'/%3E%3C/svg%3E") 0 0 / 12px 12px; }
-  33.33% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'%3E%3Cpath d='M2 2h8v8h-8z'/%3E%3C/svg%3E") 0 0 / 12px 12px; }
-  50% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'%3E%3Cpath d='M3 3h6v6h-6z'/%3E%3C/svg%3E") 0 0 / 12px 12px; }
-  66.67% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'%3E%3Cpath d='M4 4h4v4h-4z'/%3E%3C/svg%3E") 0 0 / 12px 12px; }
-  83.33% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'%3E%3Cpath d='M5 5h2v2h-2z'/%3E%3C/svg%3E") 0 0 / 12px 12px; }
-  100% { mask: linear-gradient(#0000, #0000); }
-}
-@keyframes ot-glow {
-  0% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h2v2h-2zM6 0h2v2h-2zM0 2h2v2h-2zM4 2h2v2h-2zM2 4h2v2h-2zM6 4h2v2h-2zM0 6h2v2h-2zM4 6h2v2h-2z'/%3E%3C/svg%3E") 0 0 / 8px 8px; }
-  20% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h2v2h-2zM6 0h2v2h-2zM0 2h2v2h-2zM4 2h2v2h-2zM2 4h2v2h-2zM6 4h2v2h-2zM0 6h2v2h-2zM4 6h2v2h-2z'/%3E%3C/svg%3E") 0 0 / 8px 8px; }
-  40% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Cpath d='M0 2h2v2h-2zM4 2h2v2h-2zM0 6h2v2h-2zM4 6h2v2h-2z'/%3E%3C/svg%3E") 0 0 / 8px 8px; }
-  60% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Cpath d='M4 2h2v2h-2zM0 6h2v2h-2z'/%3E%3C/svg%3E") 0 0 / 8px 8px; }
-  80% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Cpath d='M0 6h2v2h-2z'/%3E%3C/svg%3E") 0 0 / 8px 8px; }
   100% { mask: linear-gradient(#0000, #0000); }
 }
 
@@ -1381,90 +1221,19 @@ html[data-broken] .shell { animation: brk 1.3s step-end both; }
 .drill .drill-link { margin: 0.6rem 0 0; font-family: var(--mono); font-size: 0.8rem; font-weight: 600; }
 
 /* ---------- pixel motion ----------
-   terminal-esque: nothing glides. one reveal style drives every "something
-   appears" moment (the boot wipe, scroll reveal, the project filter)
-   through --sf-* / --tx-* on <html data-motion>. page changes
-   themselves are instant: links are prefetched, and both view transitions
-   and drawing each page in on arrival were tried and dropped (a blank
-   frame, and body text chopped into pixel dashes):
-     dither   solid surfaces dissolve in 8px pixels (scattered order); text pops
-     redraw   the screen repaints top to bottom in chunky bands
-     print    things just appear, one after another, like `cat`
-     instant  a hard cut
-     smooth   the original eased motion, from before the terminal pass
-   extras stack on top (data-mx-*): scroll reveal, the block-cursor hover,
-   decoded headings. on the test site a panel switches all
-   of it (MotionPanel.astro); elsewhere the defaults in src/data/motion.ts.
-   everything is off for reduced motion. */
-
-/* surfaces (the boot wipe) and text (headings and cards
-   revealing, the project filter) animate separately: text never dissolves,
-   because a pixel mask over text chops it into dashes that read as diagonal
-   lines. dither keeps the dissolve for solid surfaces and pops text in. */
-:root, html[data-motion='dither'] {
-  --sf-in: px-in; --sf-out: px-out; --sf-ease: steps(1, end); --sf-dur: 0.24s;
+   terminal-esque: nothing glides. text reveals (headings and cards on first
+   scroll, the project filter) pop in a step at a time through --tx-*; it
+   never dissolves, because a pixel mask over text chops it into dashes that
+   read as diagonal lines. page changes themselves are instant: links are
+   prefetched, with no transition. extras stack on top (data-mx-*, defaults
+   in src/data/motion.ts): scroll reveal, the block-cursor hover, decoded
+   headings, the square pointer. everything is off for reduced motion. */
+:root {
   --tx-in: print; --tx-ease: step-end; --tx-dur: 0.06s; --tx-stagger: 60ms;
   --hv: steps(2, end); --hv-dur: 0.12s; --qk-dur: 0.19s;
   --scrim: conic-gradient(#0000 0 25%, var(--void) 0) 0 0 / 4px 4px;
 }
-html[data-motion='redraw'] {
-  --sf-in: rd-in; --sf-out: rd-out; --sf-ease: steps(6, end); --sf-dur: 0.2s;
-  --tx-in: rd-in; --tx-ease: steps(4, end); --tx-dur: 0.16s; --tx-stagger: 60ms;
-}
-html[data-motion='print'] {
-  --sf-in: print; --sf-out: print-out; --sf-ease: step-end; --sf-dur: 0.06s;
-  --tx-in: print; --tx-ease: step-end; --tx-dur: 0.06s; --tx-stagger: 35ms;
-}
-html[data-motion='instant'] {
-  --sf-in: cut-in; --sf-out: cut-out; --sf-ease: linear; --sf-dur: 0.06s;
-  --tx-in: cut-in; --tx-ease: linear; --tx-dur: 0.01s; --tx-stagger: 0ms;
-  --hv-dur: 0s; --qk-dur: 0s;
-}
-/* smooth: how the site moved before the terminal pass. the boot panel slides
-   up and away, hovers glide, things fade up, anchor jumps scroll */
-html[data-motion='smooth'] {
-  --sf-in: fade; --sf-out: fade-out; --sf-ease: ease; --sf-dur: 0.24s;
-  --boot-in: slide-in; --boot-out: slide-out; --boot-ease-in: cubic-bezier(0.7, 0, 0.84, 0); --boot-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --tx-in: fade-up; --tx-ease: cubic-bezier(0.2, 0.7, 0.2, 1); --tx-dur: 0.36s; --tx-stagger: 60ms;
-  --hv: ease; --hv-dur: 0.14s;
-  --scrim: rgba(0, 0, 0, 0.72);
-  scroll-behavior: smooth;
-}
-@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
-@keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@keyframes slide-in { from { transform: translateY(100%); } to { transform: none; } }
-@keyframes slide-out { from { transform: none; } to { transform: translateY(-100%); } }
-@media (prefers-reduced-motion: reduce) { html[data-motion='smooth'] { scroll-behavior: auto; } }
-html[data-motion='smooth'] .print { animation: fade 0.22s ease both; animation-delay: calc(var(--i, 0) * 40ms); }
-
-/* the dissolve: an 8x8 cell of 8px pixels (a 64px tile) filling in a
-   blue-noise order (best-candidate sampling: each pixel lands far from the
-   ones before it), 16 pixels a stage, picked for the fewest diagonal runs.
-   a regular pattern, a checkerboard especially, reads as stripes on screen. */
-@keyframes px-in {
-  0% { mask: linear-gradient(#0000, #0000); }
-  25% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' shape-rendering='crispEdges'%3E%3Cpath d='M24 24h8v8h-8zM0 0h8v8h-8zM48 24h8v8h-8zM48 48h8v8h-8zM16 56h8v8h-8zM8 32h8v8h-8zM8 16h8v8h-8zM0 48h8v8h-8zM24 0h8v8h-8zM40 0h8v8h-8zM24 8h8v8h-8zM40 32h8v8h-8zM24 40h8v8h-8zM56 8h8v8h-8zM32 48h8v8h-8zM0 24h8v8h-8z'/%3E%3C/svg%3E") 0 0 / 64px 64px; }
-  50% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' shape-rendering='crispEdges'%3E%3Cpath d='M24 24h8v8h-8zM0 0h8v8h-8zM48 24h8v8h-8zM48 48h8v8h-8zM16 56h8v8h-8zM8 32h8v8h-8zM8 16h8v8h-8zM0 48h8v8h-8zM24 0h8v8h-8zM40 0h8v8h-8zM24 8h8v8h-8zM40 32h8v8h-8zM24 40h8v8h-8zM56 8h8v8h-8zM32 48h8v8h-8zM0 24h8v8h-8zM0 56h8v8h-8zM16 0h8v8h-8zM16 48h8v8h-8zM32 16h8v8h-8zM56 32h8v8h-8zM24 48h8v8h-8zM24 32h8v8h-8zM56 24h8v8h-8zM48 8h8v8h-8zM56 40h8v8h-8zM24 16h8v8h-8zM40 56h8v8h-8zM32 56h8v8h-8zM56 48h8v8h-8zM8 40h8v8h-8zM48 32h8v8h-8z'/%3E%3C/svg%3E") 0 0 / 64px 64px; }
-  75% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' shape-rendering='crispEdges'%3E%3Cpath d='M24 24h8v8h-8zM0 0h8v8h-8zM48 24h8v8h-8zM48 48h8v8h-8zM16 56h8v8h-8zM8 32h8v8h-8zM8 16h8v8h-8zM0 48h8v8h-8zM24 0h8v8h-8zM40 0h8v8h-8zM24 8h8v8h-8zM40 32h8v8h-8zM24 40h8v8h-8zM56 8h8v8h-8zM32 48h8v8h-8zM0 24h8v8h-8zM0 56h8v8h-8zM16 0h8v8h-8zM16 48h8v8h-8zM32 16h8v8h-8zM56 32h8v8h-8zM24 48h8v8h-8zM24 32h8v8h-8zM56 24h8v8h-8zM48 8h8v8h-8zM56 40h8v8h-8zM24 16h8v8h-8zM40 56h8v8h-8zM32 56h8v8h-8zM56 48h8v8h-8zM8 40h8v8h-8zM48 32h8v8h-8zM56 56h8v8h-8zM8 48h8v8h-8zM16 24h8v8h-8zM40 24h8v8h-8zM16 16h8v8h-8zM32 8h8v8h-8zM8 24h8v8h-8zM40 16h8v8h-8zM56 16h8v8h-8zM32 32h8v8h-8zM40 40h8v8h-8zM32 0h8v8h-8zM0 16h8v8h-8zM40 8h8v8h-8zM32 40h8v8h-8zM56 0h8v8h-8z'/%3E%3C/svg%3E") 0 0 / 64px 64px; }
-  100% { mask: none; }
-}
-@keyframes px-out {
-  0% { mask: none; }
-  25% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' shape-rendering='crispEdges'%3E%3Cpath d='M24 24h8v8h-8zM0 0h8v8h-8zM48 24h8v8h-8zM48 48h8v8h-8zM16 56h8v8h-8zM8 32h8v8h-8zM8 16h8v8h-8zM0 48h8v8h-8zM24 0h8v8h-8zM40 0h8v8h-8zM24 8h8v8h-8zM40 32h8v8h-8zM24 40h8v8h-8zM56 8h8v8h-8zM32 48h8v8h-8zM0 24h8v8h-8zM0 56h8v8h-8zM16 0h8v8h-8zM16 48h8v8h-8zM32 16h8v8h-8zM56 32h8v8h-8zM24 48h8v8h-8zM24 32h8v8h-8zM56 24h8v8h-8zM48 8h8v8h-8zM56 40h8v8h-8zM24 16h8v8h-8zM40 56h8v8h-8zM32 56h8v8h-8zM56 48h8v8h-8zM8 40h8v8h-8zM48 32h8v8h-8zM56 56h8v8h-8zM8 48h8v8h-8zM16 24h8v8h-8zM40 24h8v8h-8zM16 16h8v8h-8zM32 8h8v8h-8zM8 24h8v8h-8zM40 16h8v8h-8zM56 16h8v8h-8zM32 32h8v8h-8zM40 40h8v8h-8zM32 0h8v8h-8zM0 16h8v8h-8zM40 8h8v8h-8zM32 40h8v8h-8zM56 0h8v8h-8z'/%3E%3C/svg%3E") 0 0 / 64px 64px; }
-  50% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' shape-rendering='crispEdges'%3E%3Cpath d='M24 24h8v8h-8zM0 0h8v8h-8zM48 24h8v8h-8zM48 48h8v8h-8zM16 56h8v8h-8zM8 32h8v8h-8zM8 16h8v8h-8zM0 48h8v8h-8zM24 0h8v8h-8zM40 0h8v8h-8zM24 8h8v8h-8zM40 32h8v8h-8zM24 40h8v8h-8zM56 8h8v8h-8zM32 48h8v8h-8zM0 24h8v8h-8zM0 56h8v8h-8zM16 0h8v8h-8zM16 48h8v8h-8zM32 16h8v8h-8zM56 32h8v8h-8zM24 48h8v8h-8zM24 32h8v8h-8zM56 24h8v8h-8zM48 8h8v8h-8zM56 40h8v8h-8zM24 16h8v8h-8zM40 56h8v8h-8zM32 56h8v8h-8zM56 48h8v8h-8zM8 40h8v8h-8zM48 32h8v8h-8z'/%3E%3C/svg%3E") 0 0 / 64px 64px; }
-  75% { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' shape-rendering='crispEdges'%3E%3Cpath d='M24 24h8v8h-8zM0 0h8v8h-8zM48 24h8v8h-8zM48 48h8v8h-8zM16 56h8v8h-8zM8 32h8v8h-8zM8 16h8v8h-8zM0 48h8v8h-8zM24 0h8v8h-8zM40 0h8v8h-8zM24 8h8v8h-8zM40 32h8v8h-8zM24 40h8v8h-8zM56 8h8v8h-8zM32 48h8v8h-8zM0 24h8v8h-8z'/%3E%3C/svg%3E") 0 0 / 64px 64px; }
-  100% { mask: linear-gradient(#0000, #0000); }
-}
-@keyframes rd-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes rd-out { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(100% 0 0 0); } }
 @keyframes print { from { opacity: 0; } to { opacity: 1; } }
-@keyframes print-out { from { opacity: 1; } to { opacity: 0; } }
-/* instant: shown for one frame's worth, then gone. in and out must be
-   different keyframes, or switching between them never restarts the
-   animation (and nothing waiting on animationend ever hears back) */
-@keyframes cut-in { from { opacity: 1; } to { opacity: 1; } }
-@keyframes cut-out { from { opacity: 1; } 99% { opacity: 1; } to { opacity: 0; } }
 
 /* scroll reveal: .px hides until .px-in
    (a script in Site.astro adds .px-ready, so without js nothing is hidden).
@@ -1475,7 +1244,6 @@ html[data-motion='smooth'] .print { animation: fade 0.22s ease both; animation-d
 
 /* lines of detail print one after another, like terminal output */
 .print { animation: print 1ms step-end both; animation-delay: calc(var(--i, 0) * 45ms); }
-html[data-motion='instant'] .print { animation: none; }
 
 /* decode: a heading character mid-flicker (motion.ts locks its width) */
 .dc { display: inline-block; text-align: center; color: var(--purple); }
@@ -1571,26 +1339,3 @@ main { counter-reset: sec; }
   html[data-mx-pointer] .quake :is(a[href], button) { cursor: pointer; }
   html[data-mx-pointer] .wall-canvas { cursor: crosshair; }
 }
-
-/* ---------- motion panel (test site only) ---------- */
-.mpanel { position: fixed; right: 12px; bottom: 12px; z-index: 950; font-family: var(--mono); font-size: 0.72rem; color: var(--text); background: var(--void); border: var(--rule); box-shadow: 4px 4px 0 var(--purple); }
-.mpanel summary { padding: 0.35rem 0.6rem; cursor: pointer; list-style: none; font-weight: 700; background: var(--purple); color: var(--void); }
-.mpanel summary::-webkit-details-marker { display: none; }
-.mpanel[open] summary::after { content: ' [-]'; }
-.mpanel:not([open]) summary::after { content: ' [+]'; }
-.mpanel form { display: grid; gap: 0.6rem; padding: 0.6rem 0.75rem 0.7rem; width: 17rem; max-height: calc(100dvh - 4rem); overflow-y: auto; }
-.mpanel fieldset { margin: 0; padding: 0 0 0.6rem; border: none; border-bottom: 1px solid var(--line-strong); display: grid; gap: 0.35rem; min-width: 0; }
-.mpanel legend { display: flex; justify-content: space-between; width: 100%; padding: 0; margin-bottom: 0.35rem; font-weight: 700; color: var(--text); text-transform: uppercase; letter-spacing: 0.06em; }
-.mpanel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.2rem 0.6rem; }
-.mpanel-group { display: grid; gap: 0.2rem; }
-.mpanel-sub { color: var(--muted); }
-.mpanel-one { grid-template-columns: 1fr; }
-.mpanel .is-default > span::after { content: '*'; margin-left: 0.2em; color: var(--purple); font-weight: 700; }
-.mpanel-note { margin-right: auto; color: var(--muted); }
-.mpanel label { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
-.mpanel input { appearance: none; width: 0.85rem; height: 0.85rem; margin: 0; border: 2px solid var(--text); background: var(--void); flex-shrink: 0; }
-.mpanel input:checked { background: var(--purple); border-color: var(--purple); }
-.mpanel input[type='radio']:checked { box-shadow: inset 0 0 0 2px var(--void); }
-.mpanel .mpanel-actions { display: flex; align-items: center; gap: 1rem; }
-.mpanel button { padding: 0; border: none; background: none; color: var(--purple); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; }
-@media (max-width: 640px) { .mpanel { right: 8px; bottom: 8px; } .mpanel form { width: min(17rem, calc(100vw - 2rem)); } }
