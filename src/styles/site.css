@@ -300,7 +300,7 @@ main { min-width: 0; padding: 0 clamp(1.25rem, 4vw, 3.5rem); }
 
 /* ---------- sections: hard rule on top, huge serif heading ---------- */
 
-section { padding-top: 1.25rem; margin-top: 6rem; border-top: var(--rule); }
+section { padding-top: 1.25rem; margin-top: 3.5rem; border-top: var(--rule); }
 section.hero { margin-top: 0; border-top: none; }
 
 .section-head {
@@ -907,7 +907,7 @@ html:not(.js) .js-only { display: none; }
 }
 
 .site-footer {
-  margin: 6rem calc(-1 * clamp(1.25rem, 4vw, 3.5rem)) 0;
+  margin: 3.5rem calc(-1 * clamp(1.25rem, 4vw, 3.5rem)) 0;
   padding: 1.25rem clamp(1.25rem, 4vw, 3.5rem) 2.5rem;
   border-top: var(--rule);
   font-family: var(--mono);
@@ -1210,7 +1210,7 @@ html[data-broken] .shell { animation: brk 1.3s step-end both; }
 /* ---------- phones ---------- */
 @media (max-width: 640px) {
 
-  section { margin-top: 4rem; }
+  section { margin-top: 2.5rem; }
   .section-head { margin-bottom: 1.5rem; }
   .section-lede { margin: -0.5rem 0 1.75rem; }
   .hero { padding-top: 2rem; }
@@ -1232,7 +1232,7 @@ html[data-broken] .shell { animation: brk 1.3s step-end both; }
   .contact dd a { display: inline-block; padding: 0.35rem 0; }
   .back a, .back { display: inline-block; }
   .back a { padding: 0.6rem 0; }
-  .site-footer { margin-top: 4rem; line-height: 1.9; }
+  .site-footer { margin-top: 2.5rem; line-height: 1.9; }
 }
 .boot-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .boot-status { flex-shrink: 0; }
