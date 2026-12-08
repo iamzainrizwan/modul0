@@ -5,6 +5,8 @@
 import '../../styles/tokens.css';
 
 const base = import.meta.env.BASE_URL;
+const card = new URL(`${base}og/b64.png`, Astro.site);
+const desc = "There's a flag on this site. It's base64; you know what to do with it.";
 const b64 = 'aHR0cHM6Ly9tb2R1bDAuZGV2L2ZsNGdfY2wwdWRmcjBuN18wZmYzci8=';
 ---
 
@@ -15,7 +17,18 @@ const b64 = 'aHR0cHM6Ly9tb2R1bDAuZGV2L2ZsNGdfY2wwdWRmcjBuN18wZmYzci8=';
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#000000" />
     <meta name="robots" content="noindex" />
-    <title>copy the flag</title>
+    <title>decode me.</title>
+    <meta name="description" content={desc} />
+    <meta property="og:site_name" content="modul0" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="decode me." />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).toString()} />
+    <meta property="og:image" content={card} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="627" />
+    <meta property="og:image:alt" content={`decode me., modul0.dev: ${desc}`} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

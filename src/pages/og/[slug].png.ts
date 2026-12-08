@@ -25,6 +25,12 @@ const h = (type: string, style: Record<string, unknown>, ...children: (Node | st
   props: { style: { display: 'flex', ...style }, children },
 });
 
+const DEFAULT_FOOT = "year 2 cs @ king's college london";
+function foot(c: Card) {
+  const right = c.foot ?? DEFAULT_FOOT;
+  return `modul0.dev/${c.path}`.length + right.length + 2 > 63 ? '' : right;
+}
+
 function card(c: Card): Node {
   const size = c.title.length <= 14 ? 132 : c.title.length <= 30 ? 96 : 72;
   const bar = { height: 82, padding: '0 38px', alignItems: 'center', justifyContent: 'space-between', fontFamily: 'Plex', fontWeight: 600, fontSize: 28 };
@@ -51,8 +57,8 @@ function card(c: Card): Node {
         ),
         h('div', { marginTop: 30, maxWidth: 1000, color: C.soft, fontFamily: 'Plex', fontSize: 28, lineHeight: 1.4 }, c.description),
       ),
-      // a long post url gets the bar to itself
-      h('div', { ...bar, color: C.void, background: C.purple }, h('span', {}, `modul0.dev/${c.path}`), h('span', {}, c.path.length > 22 ? '' : "year 2 cs @ king's college london")),
+      // the bar fits about 63 characters a line: a long url gets it to itself
+      h('div', { ...bar, color: C.void, background: C.purple, whiteSpace: 'nowrap' }, h('span', {}, `modul0.dev/${c.path}`), h('span', {}, foot(c))),
     ),
   );
 }

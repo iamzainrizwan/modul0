@@ -5,7 +5,8 @@
 import { person, featured, archive } from './profile';
 import { getPosts } from './buildFs';
 
-export type Card = { slug: string; path: string; title: string; description: string; prompt: string };
+// foot: the bottom bar's right side, when it isn't the default
+export type Card = { slug: string; path: string; title: string; description: string; prompt: string; foot?: string };
 
 const PAGES: Card[] = [
   { slug: 'projects', path: 'projects/', title: 'Projects', prompt: 'ls projects/', description: `Everything ${person.name} has built: ${featured.length} featured projects and ${archive.length} more, filterable by area.` },
@@ -13,7 +14,8 @@ const PAGES: Card[] = [
   { slug: 'cv', path: 'cv/', title: 'CV', prompt: 'cat cv.txt', description: `${person.name}: experience, education, leadership, awards and skills.` },
   { slug: 'productions', path: 'productions/', title: 'Productions', prompt: 'cat productions.log', description: `Theatre productions ${person.name} has run lighting and sound for.` },
   { slug: 'writing', path: 'blog/', title: 'Writing', prompt: 'ls blog/', description: `Posts by ${person.name}.` },
-  { slug: 'fl4g', path: 'fl4g_cl0udfr0n7_0ff3r/', title: 'aws{cl0udfr0n7_0ff3r}', prompt: 'submit aws{cl0udfr0n7_0ff3r}', description: 'First blood. You decoded it: a peek, before the proper post.' },
+  { slug: 'fl4g', path: 'fl4g_cl0udfr0n7_0ff3r/', title: 'aws{cl0udfr0n7_0ff3r}', prompt: 'submit aws{cl0udfr0n7_0ff3r}', description: 'First blood. You decoded it: a peek, before the proper post.', foot: 'first blood' },
+  { slug: 'b64', path: 'b64/', title: 'decode me.', prompt: 'cat flag.txt', description: "There's a flag on this site. It's base64; you know what to do with it.", foot: 'aws{????????????????}' },
   { slug: 'guestbook', path: 'guestbook/', title: 'Guestbook', prompt: 'echo hello', description: "Say hello, leave a review, or tell me what's broken. And a pixel wall." },
 ];
 
