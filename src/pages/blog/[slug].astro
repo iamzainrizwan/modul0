@@ -27,6 +27,6 @@ const { Content } = await render(post);
       <time datetime={post.data.date.toISOString()}>{longDate(post.data.date)}</time>
     </header>
     <Content />
-    <p class="back"><a href={`${import.meta.env.BASE_URL}#writing`}>All writing</a></p>
+    <p class="back"><a href={`${import.meta.env.BASE_URL}blog/`}><span aria-hidden="true">&lt;-</span> All writing</a></p>
   </article>
 </Site>

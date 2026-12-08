@@ -1,12 +1,11 @@
 name: test
 
-# only the rebuild branch builds to the test site while the nav reshuffle is
-# in progress (put back to branches-ignore: [main] after it merges),
+# every branch except main builds to the test site,
 # https://modul0-test.modul0.workers.dev (deploy/test/wrangler.toml).
 # the last push wins, whichever branch it came from.
 on:
   push:
-    branches: [rebuild]
+    branches-ignore: [main]
   workflow_dispatch:
 
 permissions:

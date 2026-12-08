@@ -4,7 +4,6 @@ import Productions from '../../components/Productions.astro';
 import { person, productions } from '../../data/profile';
 import { orgId } from '../../data/nav';
 
-const base = import.meta.env.BASE_URL;
 const groups = [...new Set(productions.map((p) => p.org))].map((org) => ({
   org,
   items: productions.filter((p) => p.org === org),
@@ -27,5 +26,4 @@ const groups = [...new Set(productions.map((p) => p.org))].map((org) => ({
     </section>
   ))}
   <p class="prod-note">These are the named ones. Smaller school events make up the rest of the 14.</p>
-  <p class="back"><a href={`${base}#productions`}>Back to the home page</a></p>
 </Site>
