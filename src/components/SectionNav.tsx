@@ -82,9 +82,11 @@ export default function SectionNav({ items, base, path: initial }: { items: NavI
     };
   }, [path]);
 
-  // the menu closes on esc, on a tap outside it, and when a link in it is followed
+  // the menu closes on esc, on a tap outside it, and when a link in it is followed.
+  // opening it moves focus in (it comes before the bar in the tab order)
   useEffect(() => {
     if (!menu) return;
+    nav.current?.querySelector<HTMLElement>('a[aria-current]:not(.tree-root), a[aria-current], a')?.focus({ preventScroll: true });
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       setMenu(false);
