@@ -4,7 +4,7 @@ import ProjectExplorer from '../../components/ProjectExplorer';
 import { person, featured, archive, areas } from '../../data/profile';
 ---
 
-<Site section="projects" title={`Projects - ${person.name}`} description={`Everything ${person.name} has built: ${featured.length} featured projects and ${archive.length} more, filterable by area.`}>
+<Site title={`Projects - ${person.name}`} description={`Everything ${person.name} has built: ${featured.length} featured projects and ${archive.length} more, filterable by area.`}>
   <header class="page-head">
     <h1 class="page-title">Projects</h1>
     <span class="section-meta">{featured.length + archive.length} projects</span>

@@ -6,6 +6,7 @@ import { person, links, featured, archive } from '../data/profile';
 import BootSequence from '../components/BootSequence';
 import QuakeTerminal from '../components/QuakeTerminal';
 import SectionNav from '../components/SectionNav';
+import { navTree } from '../data/nav';
 import Uptime from '../components/Uptime';
 import ModMark from '../components/ModMark.astro';
 import { api } from '../data/api';
@@ -20,8 +21,6 @@ interface Props {
   description?: string;
   // only the home page plays the boot animation
   boot?: boolean;
-  // nav item to highlight on pages without the home sections
-  section?: string;
   // keep the page out of search results (the guestbook admin, 404)
   noindex?: boolean;
   // schema.org structured data for this page (src/data/seo.ts)
@@ -34,7 +33,6 @@ const {
   title = `${person.name} | SRE, software and security`,
   description = `${person.name}: ${person.study}. Projects, homelab, experience and writing.`,
   boot = false,
-  section,
   noindex = false,
   jsonld,
   published,
@@ -48,36 +46,15 @@ const ogAlt = card
   ? `${card.title}, modul0.dev: ${card.description}`
   : "Zain Rizwan, modul0.dev: I like breaking things (CTFs) and building things that don't break.";
 
-// the tree mirrors home: files (about, contact) scroll to a home section,
-// directories open their full page. home has a teaser for each directory with
-// the same id, so the highlight follows you down home too. cv/ is a folder on
-// desktop (its children only show while you're in it); on narrow screens the
-// folder flattens away and its children sit in the grid like everything else.
-// n: home's section numbers (the outlined 01, 02... over each teaser; about
-// is the top, 0), shown in the tree on desktop. the digit keys jump to them
-const sections = [
-  { id: 'about', label: 'about', n: 0 },
-  { id: 'projects', label: 'projects/', href: `${base}projects/`, n: 1 },
-  { id: 'homelab', label: 'homelab/', href: `${base}homelab/`, n: 2 },
-  {
-    id: 'cv',
-    label: 'cv/',
-    href: `${base}cv/`,
-    n: 3,
-    children: ['experience', 'education', 'leadership', 'awards', 'skills'].map((id) => ({ id, label: id, href: `${base}cv/#${id}` })),
-  },
-  { id: 'productions', label: 'productions/', href: `${base}productions/`, n: 4 },
-  { id: 'writing', label: 'writing/', href: `${base}blog/`, n: 5 },
-  { id: 'guestbook', label: 'guestbook/', href: `${base}guestbook/`, n: 6 },
-  { id: 'contact', label: 'contact', n: 7 },
-];
+// the rail's tree: pages, each unfolding its sections (src/data/nav.ts)
+const tree = await navTree(base);
 ---
 
 <!doctype html>
 <html lang="en-GB" transition:animate="none">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#000000" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -156,7 +133,7 @@ const sections = [
           <span class="theme-dark">dark</span><span class="theme-light">light</span>
         </button>
         <p class="rail-study">{person.study}</p>
-        <SectionNav client:load items={sections} base={base} initial={section} />
+        <SectionNav client:load items={tree} base={base} path={Astro.url.pathname} />
         <dl class="rail-facts">
           <div>
             <dt>now</dt>

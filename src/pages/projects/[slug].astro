@@ -27,7 +27,7 @@ const summary = plain(p.summary);
 const description = `${p.tagline}. ${summary}`.length > 180 ? `${p.tagline}. ${summary}`.slice(0, 177).replace(/\s+\S*$/, '') + '…' : `${p.tagline}. ${summary}`;
 ---
 
-<Site section="projects" title={`${p.name} - ${person.name}`} description={description}>
+<Site title={`${p.name} - ${person.name}`} description={description}>
   <article class="proj">
     <p class="proj-back"><a href={`${base}projects/`}><span aria-hidden="true">&lt;-</span> All projects</a></p>
     <header class="proj-head">
