@@ -45,13 +45,17 @@ export `cv-master.tex` (it's a bullet store); the master is a source for facts o
   `/terminal/` inlines it. Keep it that way; it was 28-38% of every page.
 - `src/layouts/Site.astro` - the one site layout: sticky rail (file-tree nav,
   now/uptime/visits, links, terminal button) + content. `boot` prop plays the
-  boot animation (home only); `section` highlights a nav item on non-home
-  pages; `noindex` for the admin page. Nav: files (about, contact)
-  scroll home, directories (`href`) open their page; scroll-spy highlights
-  home's teaser with the same id. `cv/` is a folder (`children`): open on
-  desktop while its teaser or one of its /cv/ sections is current; flattened
-  into the grid on mobile, where its first child stands in for it
-  (`.tree-proxy`). Zain wants mobile's nav grid left as is.
+  boot animation (home only); `noindex` for the admin page. Nav
+  (`SectionNav`, tree in `src/data/nav.ts`): the rail lists pages only.
+  The page you're on unfolds its sections (▸/▾; any folder opens by hand)
+  and scroll-spy only moves between those; their numbers are the page's
+  own numerals, read from its `.section-head`s. On home only `~/` is lit.
+  projects/ unfolds featured and everything else plus the project you're
+  reading; writing/ the 3 newest posts plus the one you're reading if
+  older. A page that gains a section adds its id in nav.ts. Under 1000px
+  the name scrolls away and a bar fixed at the bottom (where you are, tap
+  for top; the terminal; menu) opens the same tree upwards, clear of the
+  safe-area inset; without js the tree sits under the name.
 - `src/pages/index.astro` - home, the skim: hero, then a teaser per section
   (projects, homelab, cv, productions, writing, guestbook) that links to its
   full page, then contact. Zain wants home to stay rich for a skimming
@@ -59,11 +63,10 @@ export `cv-master.tex` (it's a bullet store); the master is a source for facts o
   drill readout, the cv at a glance), not just links. Full pages:
   `projects/` (ProjectExplorer), `homelab/`, `cv/` (experience, education,
   leadership, awards, skills), `productions/`, `blog/`, `guestbook/`.
+  Home's headings aren't links; each teaser ends in one `open x/` link.
   Teasers: `ProjectTeasers`, `CvGlance`, `GuestbookTeaser` (.astro).
   Every `.section-head` on a page gets an outlined numeral (a css counter,
   `01`...; alt text `''` so it isn't read), and the digit keys jump to them.
-  The rail's tree shows home's numbers flush right (`n` on each item in
-  Site.astro's `sections`, about is 00; desktop only, cv's children unnumbered).
   Content links to a section (`#project-x`, `#leadership`, `#failure-drill`)
   are rewritten to the page it lives on by `route()` in `src/data/inline.ts`.
   Each project has its own page, `src/pages/projects/[slug].astro`
@@ -100,10 +103,7 @@ export `cv-master.tex` (it's a bullet store); the master is a source for facts o
   Ns", the real downtime), `sl`, `vim` (stuck until `:q`), `ls -a` / `.secrets`,
   `echo $SHELL`, `man man`, `git push`/`blame`, `reboot` (replays the boot on
   a real load of home) and `shutdown`, each counted with `found(id)`. A new
-  egg goes in `EGGS` too. Birthday (`src/scripts/birthday.ts`, from `birth`,
-  the day and 3 after, visitor's local date): a boot log line, the `cake`
-  egg (always counted; an empty plate outside the window), its tip first,
-  and a line under `uptime`. Keep their jokes free of facts about Zain's setup
+  egg goes in `EGGS` too. Keep their jokes free of facts about Zain's setup
   that nothing sources. `TIPS` there are the nudges: one you haven't found,
   new every time the drop-down opens (in its title bar, click runs it; the
   title hides under 420px to make room) and at the end of `/terminal/`'s boot.
@@ -199,13 +199,10 @@ export `cv-master.tex` (it's a bullet store); the master is a source for facts o
 
 ## Motion
 
-Terminal-esque on purpose: nothing glides. One style (`html[data-motion]`)
-drives every "something appears" moment, split into surfaces (`--sf-*`: boot
-wipe) and text (`--tx-*`: scroll reveal, project filter):
-dither (surfaces dissolve in 8px blue-noise pixels, text pops; never
-dissolve text, it reads as diagonal dashes), redraw (top-down bands), print
-(appears in order, like `cat`), instant, smooth (the original eased motion).
-Hover and terminal-drop timing come from the style too (`--hv`, `--qk-dur`;
+Terminal-esque on purpose: nothing glides. Text reveals (scroll reveal,
+the project filter) pop in a step at a time through `--tx-*`; never
+dissolve text, it reads as diagonal dashes. Hover and terminal-drop timing
+are `--hv` and `--qk-dur` (`:root` in "pixel motion", site.css;
 the drop is the "loader": the quake's title bar fills in five steps, then the
 body lands, 190ms; Zain's pick from five mockups, 2026-09-25). Extras stack via `data-mx-*`: reveal, cursor (block cursor
 sweeps hovered links), decode (two characters per heading flicker through
@@ -219,9 +216,9 @@ the js half. Page changes are instant, prefetched loads with no animation:
 view transitions and a per-page arrival draw were both tried and dropped
 (a blank frame; body text dissolving reads as dashed lines). Don't
 dissolve the page's body text; the boot screen is the exception (Zain
-lifted it there, 2026-11-19): its outros (`outros` in motion.ts, sweeps and
-dithers, picked on the test site's motion panel) may break the boot log up
-with the screen. Animations that hand off on animationend need distinct
+lifted it there, 2026-11-19): its outro breaks the boot log up with the screen through a
+bayer dither. The cut motion styles, outros, the motion panel and birthday
+mode are written up in `docs/old-experiments.md`. Animations that hand off on animationend need distinct
 keyframes for each step. Never touch DOM inside React islands, never hide
 anything without js, everything off for reduced motion.
 
@@ -230,8 +227,8 @@ anything without js, everything off for reduced motion.
 Any branch except main deploys to https://modul0-test.modul0.workers.dev
 (`.github/workflows/test.yml`, `deploy/test/wrangler.toml`: a Worker serving
 `dist` as static files, noindex, guestbook offline). Last push wins. Built
-with `PUBLIC_TEST=1`: a motion panel (`MotionPanel.astro`, per-browser
-settings in localStorage) and the boot replays on every load.
+with `PUBLIC_TEST=1`: the boot replays on every load and the visit count
+shows a labelled sample.
 
 ## SEO
 
@@ -262,7 +259,7 @@ and uses `trailingSlash: 'always'`, so internal links end in `/`.
 
 - Page changes use Astro's `<ClientRouter />` (Site.astro, no animation):
   the router swaps the page in without a reload, and the rail, the quake
-  terminal (session included) and the motion panel persist
+  terminal (session included) persist
   (`transition:persist`). So a page's `<script>` runs once per session, not
   per page: wrap its setup in a function, call it, and also run it on
   `astro:page-load`, with a marker on the page's root element so it never
@@ -287,7 +284,7 @@ and uses `trailingSlash: 'always'`, so internal links end in `/`.
   390px, 320px), not just functional checks.
 - Build urls from `import.meta.env.BASE_URL` / `fs.base`, never a hardcoded `/`.
 - Publishing and safety: never publish his K-number or student ID. Experiment on the
-  test site first, then he picks. Keep the mobile nav grid unchanged. No features that
+  test site first, then he picks. No features that
   invite pentesting (no public CTF), and nothing on alexandria is publicly reachable.
 - Terminal and site design: animations never dissolve page text (boot outros excepted) and nothing loops forever.
   Square corners, serif and mono only, hard edges, no blur or glow.
