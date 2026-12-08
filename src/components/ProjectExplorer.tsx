@@ -171,13 +171,13 @@ export default function ProjectExplorer({ featured, archive, areas }: { featured
 
   return (
     <div className="explorer">
-      <div className="features">
+      <div className="features" id="featured">
         {featured.map((p) => (
           <Featured key={p.slug} p={p} />
         ))}
       </div>
 
-      <div className="archive">
+      <div className="archive" id="everything-else">
         <div className="archive-head">
           <h2 className="sub-h">Everything else</h2>
           <div className="filters" role="group" aria-label="Filter projects by area">

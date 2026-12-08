@@ -2,15 +2,15 @@
 import Site from '../../layouts/Site.astro';
 import Productions from '../../components/Productions.astro';
 import { person, productions } from '../../data/profile';
+import { orgId } from '../../data/nav';
 
-const base = import.meta.env.BASE_URL;
 const groups = [...new Set(productions.map((p) => p.org))].map((org) => ({
   org,
   items: productions.filter((p) => p.org === org),
 }));
 ---
 
-<Site section="productions" title={`Productions - ${person.name}`} description={`Theatre productions ${person.name} has run lighting and sound for.`}>
+<Site title={`Productions - ${person.name}`} description={`Theatre productions ${person.name} has run lighting and sound for.`}>
   <header class="page-head">
     <h1 class="page-title">Productions</h1>
     <span class="section-meta">{productions.length} named, about 15 in all</span>
@@ -20,11 +20,10 @@ const groups = [...new Set(productions.map((p) => p.org))].map((org) => ({
     operator with King’s Tech Crew at King’s.
   </p>
   {groups.map((g) => (
-    <section class="prod-group" aria-label={g.org}>
+    <section class="prod-group" id={orgId(g.org)} aria-label={g.org}>
       <h2 class="sub-h">{g.org}</h2>
       <Productions items={g.items} org={false} />
     </section>
   ))}
   <p class="prod-note">These are the named ones. Smaller school events make up the rest of the 14.</p>
-  <p class="back"><a href={`${base}#productions`}>Back to the home page</a></p>
 </Site>

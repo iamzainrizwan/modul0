@@ -6,6 +6,7 @@ import { person, links, featured, archive } from '../data/profile';
 import BootSequence from '../components/BootSequence';
 import QuakeTerminal from '../components/QuakeTerminal';
 import SectionNav from '../components/SectionNav';
+import { navTree } from '../data/nav';
 import Uptime from '../components/Uptime';
 import ModMark from '../components/ModMark.astro';
 import { api } from '../data/api';
@@ -13,7 +14,6 @@ import { build } from '../data/build';
 import { cardFor } from '../data/og';
 import { ldJson } from '../data/seo';
 import { defaults as motion, testSite } from '../data/motion';
-import MotionPanel from '../components/MotionPanel.astro';
 import { ClientRouter } from 'astro:transitions';
 
 interface Props {
@@ -21,8 +21,6 @@ interface Props {
   description?: string;
   // only the home page plays the boot animation
   boot?: boolean;
-  // nav item to highlight on pages without the home sections
-  section?: string;
   // keep the page out of search results (the guestbook admin, 404)
   noindex?: boolean;
   // schema.org structured data for this page (src/data/seo.ts)
@@ -35,7 +33,6 @@ const {
   title = `${person.name} | SRE, software and security`,
   description = `${person.name}: ${person.study}. Projects, homelab, experience and writing.`,
   boot = false,
-  section,
   noindex = false,
   jsonld,
   published,
@@ -49,36 +46,15 @@ const ogAlt = card
   ? `${card.title}, modul0.dev: ${card.description}`
   : "Zain Rizwan, modul0.dev: I like breaking things (CTFs) and building things that don't break.";
 
-// the tree mirrors home: files (about, contact) scroll to a home section,
-// directories open their full page. home has a teaser for each directory with
-// the same id, so the highlight follows you down home too. cv/ is a folder on
-// desktop (its children only show while you're in it); on narrow screens the
-// folder flattens away and its children sit in the grid like everything else.
-// n: home's section numbers (the outlined 01, 02... over each teaser; about
-// is the top, 0), shown in the tree on desktop. the digit keys jump to them
-const sections = [
-  { id: 'about', label: 'about', n: 0 },
-  { id: 'projects', label: 'projects/', href: `${base}projects/`, n: 1 },
-  { id: 'homelab', label: 'homelab/', href: `${base}homelab/`, n: 2 },
-  {
-    id: 'cv',
-    label: 'cv/',
-    href: `${base}cv/`,
-    n: 3,
-    children: ['experience', 'education', 'leadership', 'awards', 'skills'].map((id) => ({ id, label: id, href: `${base}cv/#${id}` })),
-  },
-  { id: 'productions', label: 'productions/', href: `${base}productions/`, n: 4 },
-  { id: 'writing', label: 'writing/', href: `${base}blog/`, n: 5 },
-  { id: 'guestbook', label: 'guestbook/', href: `${base}guestbook/`, n: 6 },
-  { id: 'contact', label: 'contact', n: 7 },
-];
+// the rail's tree: pages, each unfolding its sections (src/data/nav.ts)
+const tree = await navTree(base);
 ---
 
 <!doctype html>
 <html lang="en-GB" transition:animate="none">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#000000" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -102,8 +78,8 @@ const sections = [
     <link rel="alternate" type="application/rss+xml" title={person.name} href={`${base}rss.xml`} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- page changes swap the content in place: the rail, the terminal (and its
-         session) and the motion panel stay alive, nothing reloads. no
+    <!-- page changes swap the content in place: the rail and the terminal (and
+         its session) stay alive, nothing reloads. no
          animation (transition:animate on <html>) -->
     <ClientRouter />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,300..800&display=swap" rel="stylesheet" />
@@ -114,9 +90,7 @@ const sections = [
       // stylesheets have loaded. in head it ran first, and firefox, asked
       // for matchMedia before the css arrived, painted one frame of the page
       // unstyled (a screen-wide % slash). still before any content paints:
-      // how the site moves (data-motion, data-mx-*; the
-      // test site's panel overrides the defaults per browser), and whether the
-      // boot animation runs, so the page never flashes underneath either.
+      // how the site moves (data-mx-*), and whether the boot animation runs, so the page never flashes underneath either.
       // both fail open after a few seconds if the scripts never load.
       var root = document.documentElement;
       // js is here: things that collapse (project details) may start collapsed
@@ -133,14 +107,8 @@ const sections = [
         }
       } catch (e) {}
       var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var m = Object.assign({}, motion);
-      try {
-        if (testSite) Object.assign(m, JSON.parse(localStorage.getItem('modul0-motion') || '{}'));
-      } catch (e) {}
-      root.dataset.motion = m.style;
-      root.dataset.outro = m.outro;
-      ['reveal', 'cursor', 'decode', 'pointer'].forEach(function (x) {
-        if (m[x]) root.setAttribute('data-mx-' + x, '');
+      Object.keys(motion).forEach(function (x) {
+        if (motion[x]) root.setAttribute('data-mx-' + x, '');
       });
       try {
         // the test site replays the boot on every load (a real load: not when
@@ -155,7 +123,7 @@ const sections = [
     </script>
     <a class="skip" href="#main">Skip to content</a>
     {boot && <div class="boot-cover" aria-hidden="true" />}
-    {boot && <BootSequence client:load birth={person.birth} featured={featured.length} archived={archive.length} />}
+    {boot && <BootSequence client:load featured={featured.length} archived={archive.length} />}
 
     <div class="shell">
       <aside class="rail" transition:persist="rail">
@@ -165,7 +133,7 @@ const sections = [
           <span class="theme-dark">dark</span><span class="theme-light">light</span>
         </button>
         <p class="rail-study">{person.study}</p>
-        <SectionNav client:load items={sections} base={base} initial={section} />
+        <SectionNav client:load items={tree} base={base} path={Astro.url.pathname} />
         <dl class="rail-facts">
           <div>
             <dt>now</dt>
@@ -224,7 +192,6 @@ const sections = [
       <p class="keys-toggle"><button type="button" class="text-btn" data-keys-toggle>turn page keys off</button> <span>(single-letter keys can clash with screen readers and your own shortcuts)</span></p>
       <p class="keys-more">In the terminal, <code>help</code> lists the commands. Not all of them: try what you'd try on a real one, and <code>eggs</code> keeps score.</p>
     </dialog>
-    {testSite && <MotionPanel />}
     <script is:inline define:vars={{ api, testSite }}>
       // the view counter: one visit per browser session, shown in the rail and
       // footer. the rail's also has it as a remainder: mod today's date (the
@@ -290,7 +257,7 @@ const sections = [
       document.addEventListener('astro:before-swap', (e: any) => {
         const next = e.newDocument.documentElement as HTMLElement;
         for (const a of [...document.documentElement.attributes]) {
-          if (a.name === 'data-motion' || a.name === 'data-theme' || a.name === 'data-keys' || a.name === 'class' || a.name.startsWith('data-mx-')) next.setAttribute(a.name, a.value);
+          if (a.name === 'data-theme' || a.name === 'data-keys' || a.name === 'class' || a.name.startsWith('data-mx-')) next.setAttribute(a.name, a.value);
         }
         // and the browser bar's colour: the new page's head says black
         e.newDocument.querySelector('meta[name="theme-color"]')?.setAttribute('content', getTheme() === 'light' ? '#ffffff' : '#000000');

@@ -1,57 +1,64 @@
 import { useEffect, useRef, useState } from 'react';
+import type { NavFolder, NavItem, NavLink } from '../data/nav';
 
-// file-tree style nav for the home page; highlights the section in view.
-// an item with children is a folder: on desktop it only opens while one of its
-// sections is current. an item with href is a page, not a home section.
+// the rail's file tree (items from src/data/nav.ts). top level is pages
+// only; the page you're on unfolds its sections, and scroll-spy only moves
+// between those, never between pages. any folder opens by hand (the ▸/▾).
+// numbers are the page's own section numerals (the outlined 01, 02... over
+// each .section-head), which the digit keys jump to. on home only ~/ is lit.
+//
+// on narrow screens the tree is a menu that opens upwards from a bar fixed at
+// the bottom (where you are, the terminal, menu); without js it sits in the
+// page under the name instead.
+//
 // it lives in the rail, which the router keeps across page changes, so after
 // each swap (astro:page-load) it works out the new page from the url.
-// n: its number on home (the section numerals), shown on desktop
-type Item = { id: string; label: string; href?: string; n?: number; children?: Item[] };
 
-export default function SectionNav({ items, base, initial }: { items: Item[]; base: string; initial?: string }) {
-  const [current, setCurrent] = useState(initial ?? items[0]?.id);
-  // which page we're on (undefined on home), and a count of swaps
-  const [page, setPage] = useState(initial);
-  const [swaps, setSwaps] = useState(0);
+const isFolder = (i: NavItem): i is NavFolder => 'children' in i;
+const pathOf = (href: string) => href.split('#')[0];
+const hashOf = (href: string) => href.split('#')[1];
+
+export default function SectionNav({ items, base, path: initial }: { items: NavItem[]; base: string; path: string }) {
+  const [path, setPath] = useState(initial);
+  // the folder the current page belongs to: its href's path is the longest prefix of ours
+  const folderOf = (p: string) =>
+    items.filter(isFolder).reduce<NavFolder | undefined>((best, f) => (p.startsWith(f.href) && f.href.length > (best?.href.length ?? 0) ? f : best), undefined);
+  const here = folderOf(path);
+  const [open, setOpen] = useState<Set<string>>(() => new Set(here ? [here.id] : []));
+  // the section in view (its id), and each section's numeral on this page
+  const [current, setCurrent] = useState<string>();
+  const [nums, setNums] = useState<Record<string, number>>({});
+  const [menu, setMenu] = useState(false);
   const nav = useRef<HTMLElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+
+  // the children of this page's folder that are sections on this very page
+  const spied = here ? here.children.filter((c) => pathOf(c.href) === path && hashOf(c.href)) : [];
+  const leaf = here?.leaves?.find((l) => l.href === path);
 
   useEffect(() => {
-    // the page whose href the path starts with, longest first; home has none
-    const pageOf = () => {
-      const path = location.pathname;
-      if (path === base) return undefined;
-      let best: { id: string; len: number } | undefined;
-      for (const i of items) {
-        if (!i.href || i.href.includes('#')) continue;
-        const h = new URL(i.href, location.origin).pathname;
-        if (path.startsWith(h) && h.length > (best?.len ?? 0)) best = { id: i.id, len: h.length };
-      }
-      return best?.id ?? '';
-    };
-    // on the first load this lands where the server render already was
     const onLoad = () => {
-      const id = pageOf();
-      setPage(id);
-      setCurrent(id ?? items[0]?.id);
-      setSwaps((n) => n + 1);
+      const p = location.pathname;
+      setPath(p);
+      const f = folderOf(p);
+      setOpen(new Set(f ? [f.id] : []));
+      setCurrent(undefined);
+      setMenu(false);
     };
     document.addEventListener('astro:page-load', onLoad);
     return () => document.removeEventListener('astro:page-load', onLoad);
-  }, [items, base]);
+  }, [items]);
 
-  // on narrow screens the nav scrolls sideways; keep the active item in view
+  // numerals and scroll-spy, for each page the router lands on
   useEffect(() => {
-    const el = nav.current;
-    // the folder itself is hidden on narrow screens, so find the visible one
-    const link = [...(el?.querySelectorAll<HTMLElement>('[aria-current], .tree-proxy') ?? [])].find((a) => a.offsetParent);
-    if (!el || !link || el.scrollWidth <= el.clientWidth) return;
-    const left = link.offsetLeft - el.clientWidth / 2 + link.offsetWidth / 2;
-    el.scrollTo({ left });
-  }, [current]);
-
-  useEffect(() => {
-    // a folder is a section on home (its teaser) and its children are sections on its page
-    const sections = items.flatMap((i) => [i, ...(i.children ?? [])]).map((i) => document.getElementById(i.id)).filter(Boolean) as HTMLElement[];
+    const heads = [...document.querySelectorAll<HTMLElement>('main .section-head')];
+    const sections = spied.map((c) => document.getElementById(hashOf(c.href))).filter(Boolean) as HTMLElement[];
+    const n: Record<string, number> = {};
+    for (const s of sections) {
+      const i = heads.findIndex((h) => s === h || s.contains(h));
+      if (i >= 0) n[s.id] = i + 1;
+    }
+    setNums(n);
     if (!sections.length) return;
     const atBottom = () => innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
     const io = new IntersectionObserver(
@@ -66,48 +73,127 @@ export default function SectionNav({ items, base, initial }: { items: Item[]; ba
     // the last section is too short to reach the trigger line, so claim it at the bottom
     const onScroll = () => {
       if (atBottom()) setCurrent(sections[sections.length - 1].id);
+      else if (sections[0].getBoundingClientRect().top > innerHeight * 0.2) setCurrent(undefined);
     };
     addEventListener('scroll', onScroll, { passive: true });
     return () => {
       io.disconnect();
       removeEventListener('scroll', onScroll);
     };
-  }, [items, swaps]);
+  }, [path]);
 
-  const label = (l: string, n?: number) => (
+  // the menu closes on esc, on a tap outside it, and when a link in it is followed.
+  // opening it moves focus in (it comes before the bar in the tab order)
+  useEffect(() => {
+    if (!menu) return;
+    nav.current?.querySelector<HTMLElement>('a[aria-current]:not(.tree-root), a[aria-current], a')?.focus({ preventScroll: true });
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setMenu(false);
+      bar.current?.querySelector<HTMLElement>('.mbar-menu')?.focus();
+    };
+    const tap = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (!nav.current?.contains(t) && !bar.current?.contains(t)) setMenu(false);
+    };
+    addEventListener('keydown', key);
+    addEventListener('pointerdown', tap);
+    return () => {
+      removeEventListener('keydown', key);
+      removeEventListener('pointerdown', tap);
+    };
+  }, [menu]);
+
+  const toggle = (id: string) =>
+    setOpen((o) => {
+      const next = new Set(o);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const label = (l: string) => (
     <>
       {l.replace(/\/$/, '')}
       {l.endsWith('/') && <span className="tree-slash">/</span>}
-      {n !== undefined && <span className="tree-n" aria-hidden="true">{String(n).padStart(2, '0')}</span>}
     </>
   );
-  const here = (i: Item) => (current === i.id ? (i.id === page ? 'page' : 'location') : undefined);
-  const link = (i: Item, proxy = false) => (
-    <li key={i.id}>
-      <a href={i.href ?? `${base}#${i.id}`} aria-current={here(i)} className={proxy ? 'tree-proxy' : undefined}>
-        {label(i.label, i.n)}
-      </a>
-    </li>
-  );
+  const num = (n?: number) => n !== undefined && <span className="tree-n" aria-hidden="true">{String(n).padStart(2, '0')}</span>;
+
+  const child = (c: NavLink, page: boolean) => {
+    const id = hashOf(c.href);
+    const spy = id && pathOf(c.href) === path;
+    const cur = page ? (c.href === path ? 'page' : undefined) : spy && current === id ? 'location' : undefined;
+    return (
+      <li key={c.href}>
+        <a href={c.href} aria-current={cur} className={page && c.href === path ? 'tree-leaf' : undefined}>
+          {c.label}
+          {spy && num(nums[id])}
+        </a>
+      </li>
+    );
+  };
+
+  // where you are, for the bar: ~/cv/education, ~/projects/wiremux
+  const where = (() => {
+    if (!here) return '~/';
+    const sec = spied.find((c) => hashOf(c.href) === current);
+    const leafHere = leaf ?? (here.id === 'writing' ? here.children.find((c) => c.href === path) : undefined);
+    return `~/${here.label}${leafHere?.label ?? sec?.label ?? ''}`;
+  })();
 
   return (
-    <nav className="tree" aria-label="Sections" ref={nav}>
-      <span className="tree-root">~/</span>
-      <ul>
-        {items.map((i) =>
-          i.children ? (
-            <li key={i.id} className={`tree-group${current === i.id || i.children.some((c) => c.id === current) ? ' is-open' : ''}`}>
-              <a className="tree-dir" href={i.href ?? `${base}#${i.children[0].id}`} aria-current={here(i)}>
-                {label(i.label, i.n)}
-              </a>
-              {/* while the folder itself is current, its first child stands in for it where the folder is hidden */}
-              <ul>{i.children.map((c, n) => link(c, n === 0 && current === i.id))}</ul>
-            </li>
-          ) : (
-            link(i)
-          ),
-        )}
-      </ul>
-    </nav>
+    <>
+      <nav className={`tree${menu ? ' is-menu-open' : ''}`} id="site-tree" aria-label="Site" ref={nav} onClick={(e) => (e.target as HTMLElement).closest('a') && setMenu(false)}>
+        <a className="tree-root" href={base} aria-current={path === base ? 'page' : undefined}>
+          ~/
+        </a>
+        <ul>
+          {items.map((i) => {
+            if (!isFolder(i)) {
+              return (
+                <li key={i.href}>
+                  <a href={i.href}>{label(i.label)}</a>
+                </li>
+              );
+            }
+            const isOpen = open.has(i.id);
+            const pages = i.id === 'writing';
+            const extra = i === here && leaf ? [leaf] : [];
+            return (
+              <li key={i.id} className={`tree-group${isOpen ? ' is-open' : ''}${i === here ? ' is-here' : ''}`}>
+                <a className="tree-dir" href={i.href} aria-current={path === i.href ? 'page' : undefined}>
+                  <span className="tree-tw" aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
+                  {label(i.label)}
+                </a>
+                <button
+                  type="button"
+                  className="tree-toggle js-only"
+                  aria-expanded={isOpen}
+                  aria-controls={`tree-${i.id}`}
+                  aria-label={`${i.label.replace(/\/$/, '')} ${pages ? 'posts' : 'sections'}`}
+                  onClick={() => toggle(i.id)}
+                />
+                <ul id={`tree-${i.id}`}>
+                  {i.children.map((c) => child(c, pages))}
+                  {extra.map((c) => child(c, true))}
+                </ul>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+      <div className="mbar js-only" ref={bar}>
+        <button type="button" className="mbar-where" onClick={() => scrollTo(0, 0)} aria-label={`${where}: back to the top`}>
+          {where}
+        </button>
+        <a className="mbar-term" href={`${base}terminal/`} data-open-terminal data-astro-reload aria-label="Open the terminal">
+          &gt;_
+        </a>
+        <button type="button" className="mbar-menu" aria-expanded={menu} aria-controls="site-tree" onClick={() => setMenu((m) => !m)}>
+          menu <span aria-hidden="true">{menu ? '▾' : '▴'}</span>
+        </button>
+      </div>
+    </>
   );
 }

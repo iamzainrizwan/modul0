@@ -1,11 +1,9 @@
 // the js half of the site's motion (the css half is "pixel motion" in
-// site.css). settings live on <html>: data-motion is the reveal style,
-// data-mx-* the extras, set before first paint by the head script in
+// site.css). settings live on <html>: data-mx-* are the extras, set before first paint by the head script in
 // Site.astro. nothing here runs for reduced motion, and nothing is hidden
 // unless this runs (.px-ready), so the site is whole without js.
 
 const html = document.documentElement;
-const style = () => html.dataset.motion ?? 'dither';
 const has = (x: string) => html.hasAttribute(`data-mx-${x}`);
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -96,7 +94,7 @@ function page() {
   io?.disconnect();
   if (reduced()) return;
 
-  const reveal = has('reveal') && style() !== 'instant';
+  const reveal = has('reveal');
   const labels = has('decode') ? [...document.querySelectorAll<HTMLElement>(HEADINGS)].filter(ours) : [];
 
   // below the fold: reveal (and decode) the first time each thing scrolls in
