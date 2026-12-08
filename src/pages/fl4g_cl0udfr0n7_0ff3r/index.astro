@@ -450,7 +450,7 @@ const WAVES = 8;
     let phase: 'boot' | 'site' | 'fb' | 'out' | 'play' | 'done' = 'boot';
     let stopConfetti = () => {};
 
-: dark until the rollout, then lit wave by wave from us-east-1
+    // the map: dark until the rollout, then lit wave by wave from us-east-1
     const edges = map ? [...map.querySelectorAll<SVGRectElement>('.e')] : [];
     const status = map?.querySelector<HTMLElement>('[data-map-status]');
     const bar = map?.querySelector<HTMLElement>('[data-map-bar]');
