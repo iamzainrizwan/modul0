@@ -18,6 +18,12 @@ const ft = homelab.failureTest;
 const email = links[0];
 ---
 <section id="about" class="hero" aria-labelledby="about-h">
+  <!-- points at the fl4g puzzle (src/pages/b64/): temporary -->
+  <a class="flag-ping" href={`${base}b64/`} data-astro-reload>
+    <span class="op">%</span>
+    <span class="flag-ping-t">there's a flag on this site. you'll have to earn it.</span>
+    <span class="flag-ping-go">decode me →</span>
+  </a>
   <p class="hero-kicker"><span class="prompt-sym" aria-hidden="true">$</span> whoami</p>
   <h1 id="about-h" class="hero-h">{person.headline}</h1>
   <div class="hero-body">
@@ -125,3 +131,20 @@ const email = links[0];
   </dl>
 </section>
 
+
+<style>
+  .flag-ping {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem;
+    margin: 0 0 2.25rem; padding: 0.6rem 0.75rem;
+    border: var(--rule); box-shadow: 5px 5px 0 var(--purple);
+    font-family: var(--mono); font-size: 0.82rem; color: var(--white); text-decoration: none;
+  }
+  .flag-ping .op { margin: 0; }
+  .flag-ping-t { flex: 1 1 0; min-width: 10rem; color: var(--muted); }
+  .flag-ping-go { margin-left: auto; font-weight: 700; color: var(--purple); }
+  .flag-ping:hover, .flag-ping:focus-visible { background: var(--purple); color: var(--void); outline: none; }
+  .flag-ping:hover .flag-ping-t, .flag-ping:hover .flag-ping-go,
+  .flag-ping:focus-visible .flag-ping-t, .flag-ping:focus-visible .flag-ping-go { color: var(--void); }
+  .flag-ping:hover .op, .flag-ping:focus-visible .op { background: var(--void); color: var(--purple); }
+  .flag-ping:active { transform: translate(5px, 5px); box-shadow: none; }
+</style>
