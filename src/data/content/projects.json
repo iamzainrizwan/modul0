@@ -197,6 +197,29 @@
   ],
   "archive": [
     {
+      "slug": "h0urglass",
+      "name": "h0urglass",
+      "year": "2026",
+      "tagline": "Android screen time you have to earn",
+      "summary": "An Android app that limits the apps I scroll and makes the way back in useful: each limited app has a bank of minutes, and refilling it means answering my own flashcards or reading my own notes. Blocked apps power off like an old CRT onto a block screen with every way back in and a countdown to the next refresh.",
+      "status": "live",
+      "statusText": "In daily use",
+      "stack": [
+        "Java",
+        "Android"
+      ],
+      "areas": [
+        "Apps"
+      ],
+      "details": [
+        "Each app’s bank empties at midnight, and each 6-hour window gives one refresh: 5 flashcards right, or 5 minutes of reading plus 3 questions on what was read. The apps that eat my mornings are steep: 10 cards, 2 more per wrong guess, and their bank empties every window.",
+        "TikTok, Instagram Reels and YouTube Shorts share one short-form budget, so Reels aren’t a way round a TikTok limit, while DMs and the feed stay on the app’s own bank. An app can be links-only: a link from a friend opens it for 10 minutes, free.",
+        "Flashcards come from Anki decks, Quizlet exports, CSV, JSON, pasted text, photos of paper cards, or RemNote through [m3m0](#project-m3m0)’s sync, all on spaced repetition. Cards without wrong answers borrow them from the rest of the deck.",
+        "Notes come from a folder on the phone (Markdown, text, Word, PDF), a GitHub repo or pasted text, and the reading checks are generated from them: bold terms first, then dates, numbers and names.",
+        "Everything stays on the phone: no accounts, no analytics, and no network calls except the note sources and plan server I add. Plain Java with no AndroidX or Kotlin."
+      ]
+    },
+    {
       "slug": "redline",
       "name": "redline",
       "year": "2026",
