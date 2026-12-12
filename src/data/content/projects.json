@@ -94,47 +94,63 @@
       ]
     },
     {
-      "slug": "1337",
-      "name": "1337",
+      "slug": "h0urglass",
+      "name": "h0urglass",
       "year": "2026",
-      "tagline": "Spaced repetition for interview prep",
-      "summary": "A spaced-repetition tracker for the [NeetCode 150](https://neetcode.io/practice). It schedules each problem for review after a day, a week and three weeks, paces me toward a deadline, and emails a digest every morning. Mostly built with Claude, and a tool I use daily rather than a portfolio piece.",
+      "tagline": "Android screen time you have to earn",
+      "summary": "An Android app that limits the apps I scroll and makes the way back in useful: each limited app has a bank of minutes, and refilling it means answering my own flashcards or reading my own notes. Blocked apps [power off like an old CRT](https://github.com/iamzainrizwan/h0urglass/blob/main/app/src/main/java/dev/zain/hourglass/Crt.java) onto a block screen with every way back in and a countdown to the next refresh.",
       "status": "live",
       "statusText": "In daily use",
       "stack": [
-        "Python",
-        "Flask",
-        "React",
-        "TypeScript",
-        "SQLite",
-        "Docker"
+        "Java",
+        "Android"
       ],
       "areas": [
-        "Apps",
-        "Backend"
+        "Apps"
       ],
-      "repo": "https://github.com/iamzainrizwan/1337",
       "details": [
-        "Four-stage review cycle (solve, +1 day, +1 week, +3 weeks). “Struggled” resets a problem to a next-day review instead of advancing it.",
-        "Gaps count from the day a review actually happens, so being late shifts later reviews out instead of piling them up, like [Anki](https://apps.ankiweb.net/).",
-        "Deadline-based pacing is recomputed on every load and flags the goal as unrealistic past 8 new problems a day.",
-        "The daily digest runs in-process, so a single gunicorn worker is deliberate: a second would send duplicate emails.",
-        "Deployed to alexandria by [s3ntry’s pipeline](#project-s3ntry), behind nginx."
+        "Each app’s bank empties at midnight, and each 6-hour window gives [one refresh](https://github.com/iamzainrizwan/h0urglass/blob/main/app/src/main/java/dev/zain/hourglass/Bank.java): 5 flashcards right, or 5 minutes of reading plus 3 questions on what was read. The apps that eat my mornings are steep: 10 cards, 2 more per wrong guess, and their bank empties every window.",
+        "TikTok, Instagram Reels and YouTube Shorts [share one short-form budget](https://github.com/iamzainrizwan/h0urglass/blob/main/app/src/main/java/dev/zain/hourglass/ShortForm.java), so Reels aren’t a way round a TikTok limit, while DMs and the feed stay on the app’s own bank. An app can be [links-only](https://github.com/iamzainrizwan/h0urglass/blob/main/app/src/main/java/dev/zain/hourglass/LinkActivity.java): a link from a friend opens it for 10 minutes, free.",
+        "Flashcards come from [Anki decks](https://github.com/iamzainrizwan/h0urglass/blob/main/app/src/main/java/dev/zain/hourglass/Decks.java), Quizlet exports, CSV, JSON, pasted text, photos of paper cards, or RemNote through [m3m0](#project-m3m0)’s sync, all on spaced repetition. Cards without wrong answers borrow them from the rest of the deck.",
+        "Notes come from a folder on the phone (Markdown, text, Word, PDF), a GitHub repo or pasted text, and the reading checks are [generated from them](https://github.com/iamzainrizwan/h0urglass/blob/main/app/src/main/java/dev/zain/hourglass/PageQuiz.java): bold terms first, then dates, numbers and names.",
+        "Everything stays on the phone: no accounts, no analytics, and no network calls except the note sources and plan server I add. Plain Java with no AndroidX or Kotlin."
       ],
+      "repo": "https://github.com/iamzainrizwan/h0urglass",
       "images": [
         {
-          "src": "projects/1337/problems.webp",
-          "width": 1440,
-          "height": 900,
-          "alt": "The 1337 problems page: the NeetCode 150 grouped by category, with a company tag filter and core, extra and custom lists.",
-          "caption": "The problem list, grouped by category and filterable by company."
+          "src": "projects/h0urglass/home.webp",
+          "width": 540,
+          "height": 1206,
+          "alt": "The h0urglass home tab: 11 hours 17 minutes of screen time today in large dot digits with a bar per day, the four 6-hour windows with the 12:00 one current and the next refresh at 18:00, the short-form bank marked steep with 2 of 30 minutes left, and 12-week heatmaps of screen time and cards.",
+          "caption": "The home tab: today’s screen time, the four windows, each app’s bank and 12 weeks of history."
         },
         {
-          "src": "projects/1337/stats.webp",
-          "width": 1440,
-          "height": 900,
-          "alt": "The 1337 stats page: an activity heatmap since July and a burndown chart against the ideal pace.",
-          "caption": "Activity and burndown against the goal pace."
+          "src": "projects/h0urglass/quiz.webp",
+          "width": 540,
+          "height": 1206,
+          "alt": "A multiple-choice flashcard tagged complexity asking the complexity of DFS on an r by c grid, with four options and idk and show me along the bottom.",
+          "caption": "Earning time back: a flashcard, where idk is always free."
+        },
+        {
+          "src": "projects/h0urglass/reader.webp",
+          "width": 540,
+          "height": 1206,
+          "alt": "The reader on the built-in data structures notes, explaining segment trees, Fenwick trees and Bloom filters with a Python code block, and a reading timer at 0:02 along the top.",
+          "caption": "Reading notes counts too: five minutes, then three questions on what was read."
+        },
+        {
+          "src": "projects/h0urglass/learn.webp",
+          "width": 540,
+          "height": 1206,
+          "alt": "The learn tab: a 13-day streak, 976 cards due today with a practice button, and notes grouped by source, two RemNote modules first, then the built-in topics with how much of each has been read.",
+          "caption": "The learn tab: cards due, then notes by where they come from."
+        },
+        {
+          "src": "projects/h0urglass/widgets.webp",
+          "width": 540,
+          "height": 605,
+          "alt": "Home-screen widgets: the date, screen time with a dot hourglass and the short-form bank's minutes left, and a flashcard about union-find answered from the home screen.",
+          "caption": "The widgets, including a flashcard answered from the home screen."
         }
       ]
     },
@@ -197,63 +213,47 @@
   ],
   "archive": [
     {
-      "slug": "h0urglass",
-      "name": "h0urglass",
+      "slug": "1337",
+      "name": "1337",
       "year": "2026",
-      "tagline": "Android screen time you have to earn",
-      "summary": "An Android app that limits the apps I scroll and makes the way back in useful: each limited app has a bank of minutes, and refilling it means answering my own flashcards or reading my own notes. Blocked apps [power off like an old CRT](https://github.com/iamzainrizwan/h0urglass/blob/main/app/src/main/java/dev/zain/hourglass/Crt.java) onto a block screen with every way back in and a countdown to the next refresh.",
+      "tagline": "Spaced repetition for interview prep",
+      "summary": "A spaced-repetition tracker for the [NeetCode 150](https://neetcode.io/practice). It schedules each problem for review after a day, a week and three weeks, paces me toward a deadline, and emails a digest every morning. Mostly built with Claude, and a tool I use daily rather than a portfolio piece.",
       "status": "live",
       "statusText": "In daily use",
       "stack": [
-        "Java",
-        "Android"
+        "Python",
+        "Flask",
+        "React",
+        "TypeScript",
+        "SQLite",
+        "Docker"
       ],
       "areas": [
-        "Apps"
+        "Apps",
+        "Backend"
       ],
+      "repo": "https://github.com/iamzainrizwan/1337",
       "details": [
-        "Each app’s bank empties at midnight, and each 6-hour window gives [one refresh](https://github.com/iamzainrizwan/h0urglass/blob/main/app/src/main/java/dev/zain/hourglass/Bank.java): 5 flashcards right, or 5 minutes of reading plus 3 questions on what was read. The apps that eat my mornings are steep: 10 cards, 2 more per wrong guess, and their bank empties every window.",
-        "TikTok, Instagram Reels and YouTube Shorts [share one short-form budget](https://github.com/iamzainrizwan/h0urglass/blob/main/app/src/main/java/dev/zain/hourglass/ShortForm.java), so Reels aren’t a way round a TikTok limit, while DMs and the feed stay on the app’s own bank. An app can be [links-only](https://github.com/iamzainrizwan/h0urglass/blob/main/app/src/main/java/dev/zain/hourglass/LinkActivity.java): a link from a friend opens it for 10 minutes, free.",
-        "Flashcards come from [Anki decks](https://github.com/iamzainrizwan/h0urglass/blob/main/app/src/main/java/dev/zain/hourglass/Decks.java), Quizlet exports, CSV, JSON, pasted text, photos of paper cards, or RemNote through [m3m0](#project-m3m0)’s sync, all on spaced repetition. Cards without wrong answers borrow them from the rest of the deck.",
-        "Notes come from a folder on the phone (Markdown, text, Word, PDF), a GitHub repo or pasted text, and the reading checks are [generated from them](https://github.com/iamzainrizwan/h0urglass/blob/main/app/src/main/java/dev/zain/hourglass/PageQuiz.java): bold terms first, then dates, numbers and names.",
-        "Everything stays on the phone: no accounts, no analytics, and no network calls except the note sources and plan server I add. Plain Java with no AndroidX or Kotlin."
+        "Four-stage review cycle (solve, +1 day, +1 week, +3 weeks). “Struggled” resets a problem to a next-day review instead of advancing it.",
+        "Gaps count from the day a review actually happens, so being late shifts later reviews out instead of piling them up, like [Anki](https://apps.ankiweb.net/).",
+        "Deadline-based pacing is recomputed on every load and flags the goal as unrealistic past 8 new problems a day.",
+        "The daily digest runs in-process, so a single gunicorn worker is deliberate: a second would send duplicate emails.",
+        "Deployed to alexandria by [s3ntry’s pipeline](#project-s3ntry), behind nginx."
       ],
-      "repo": "https://github.com/iamzainrizwan/h0urglass",
       "images": [
         {
-          "src": "projects/h0urglass/home.webp",
-          "width": 540,
-          "height": 1206,
-          "alt": "The h0urglass home tab: 11 hours 17 minutes of screen time today in large dot digits with a bar per day, the four 6-hour windows with the 12:00 one current and the next refresh at 18:00, the short-form bank marked steep with 2 of 30 minutes left, and 12-week heatmaps of screen time and cards.",
-          "caption": "The home tab: today’s screen time, the four windows, each app’s bank and 12 weeks of history."
+          "src": "projects/1337/problems.webp",
+          "width": 1440,
+          "height": 900,
+          "alt": "The 1337 problems page: the NeetCode 150 grouped by category, with a company tag filter and core, extra and custom lists.",
+          "caption": "The problem list, grouped by category and filterable by company."
         },
         {
-          "src": "projects/h0urglass/quiz.webp",
-          "width": 540,
-          "height": 1206,
-          "alt": "A multiple-choice flashcard tagged complexity asking the complexity of DFS on an r by c grid, with four options and idk and show me along the bottom.",
-          "caption": "Earning time back: a flashcard, where idk is always free."
-        },
-        {
-          "src": "projects/h0urglass/reader.webp",
-          "width": 540,
-          "height": 1206,
-          "alt": "The reader on the built-in data structures notes, explaining segment trees, Fenwick trees and Bloom filters with a Python code block, and a reading timer at 0:02 along the top.",
-          "caption": "Reading notes counts too: five minutes, then three questions on what was read."
-        },
-        {
-          "src": "projects/h0urglass/learn.webp",
-          "width": 540,
-          "height": 1206,
-          "alt": "The learn tab: a 13-day streak, 976 cards due today with a practice button, and notes grouped by source, two RemNote modules first, then the built-in topics with how much of each has been read.",
-          "caption": "The learn tab: cards due, then notes by where they come from."
-        },
-        {
-          "src": "projects/h0urglass/widgets.webp",
-          "width": 540,
-          "height": 605,
-          "alt": "Home-screen widgets: the date, screen time with a dot hourglass and the short-form bank's minutes left, and a flashcard about union-find answered from the home screen.",
-          "caption": "The widgets, including a flashcard answered from the home screen."
+          "src": "projects/1337/stats.webp",
+          "width": 1440,
+          "height": 900,
+          "alt": "The 1337 stats page: an activity heatmap since July and a burndown chart against the ideal pace.",
+          "caption": "Activity and burndown against the goal pace."
         }
       ]
     },
