@@ -439,6 +439,7 @@
         "A page for [Patch Wednesday](https://kclcybersoc.org.uk/patch-wednesday/), the society’s blue-team workshop: five deliberate bugs in a members portal, each with the real CVE behind it, plus the slides and a cheat sheet.",
         "Light and dark themes that follow the system, with a toggle remembered per browser. A sitemap, canonical URLs, Open Graph tags and schema.org JSON-LD for search."
       ],
+      "logo": "projects/kclcybersoc/logo.png",
       "images": [
         {
           "src": "projects/kclcybersoc/home-live.webp",
@@ -495,6 +496,7 @@
         "“Copy share link” puts the whole setup in the URL, so a teammate can open the exact post; the last edit is also kept in the browser.",
         "Fonts are bundled so exports always match, and the ASCII shield is [generated from the society’s logo](https://github.com/iamzainrizwan/cybersoc-ig/blob/main/tools/ascii_shield.py) by a Python script. No build step."
       ],
+      "logo": "projects/kclcybersoc/logo.png",
       "images": [
         {
           "src": "projects/cybersoc-ig/layouts.webp",

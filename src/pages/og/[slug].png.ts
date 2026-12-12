@@ -18,7 +18,7 @@ const fonts = [
 ];
 
 // a project's logo, read from public/ as a data uri (satori draws it as an image)
-const logo = (path: string) => `data:image/svg+xml;base64,${readFileSync(join(process.cwd(), 'public', path)).toString('base64')}`;
+const logo = (path: string) => `data:image/${path.endsWith('.svg') ? 'svg+xml' : 'png'};base64,${readFileSync(join(process.cwd(), 'public', path)).toString('base64')}`;
 
 const C = { void: '#000', white: '#fff', soft: '#c9c9c9', muted: '#9e9e9e', purple: '#a769ff' };
 

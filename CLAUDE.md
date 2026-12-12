@@ -77,6 +77,12 @@ export `cv-master.tex` (it's a bullet store); the master is a source for facts o
   in `projects/index.astro`. Project `images` live in `public/projects/<slug>/`
   (webp, at most 1600px wide) and must be real: the repo's own README images
   or shots of the live thing, checked for anything private before they go in.
+  Three or more images show as a viewfinder (one frame, a strip to pick
+  from, arrow keys; stacked figures without js). A project's `logo`
+  (`public/projects/<slug>/logo.svg`, the repo's own, square on black;
+  CyberSoc work uses the society's `kclcybersoc/logo.png`) sits beside its
+  name on its page, the cards, home's teasers, previous/next, its share card
+  and `lf`'s preview.
 - `src/components/` - React islands: `BootSequence` (first visit per session;
   log -> typed name with a deliberate typo + backspace fix -> purple wipe; its
   project count comes from profile.ts as props; skipped for reduced motion; an inline script in Site.astro sets
@@ -98,7 +104,9 @@ export `cv-master.tex` (it's a bullet store); the master is a source for facts o
   (sudo, make, cowsay, fortune, ssh, brew coffee, weather, `%`, `:wq`), and
   the long ones animate in the output and take the keyboard until ctrl+c,
   q or esc: `yes`, the fork bomb, `hack`, `cmatrix`, `snake` (best score per
-  browser), `mod n` (cells where n divides the index, a row at a time). The engine keeps `rm -rf /` (sets `html[data-broken]`: the page
+  browser), `mod n` (cells where n divides the index, a row at a time), `lf` (`ranger`;
+  a file manager over every project's screenshots and logo, from
+  `shots` in fs.json, hjkl/arrows, enter opens the project). The engine keeps `rm -rf /` (sets `html[data-broken]`: the page
   tears, a fixed `body::after` cover blacks out and lifts, then "restored in
   Ns", the real downtime), `sl`, `vim` (stuck until `:q`), `ls -a` / `.secrets`,
   `echo $SHELL`, `man man`, `git push`/`blame`, `reboot` (replays the boot on
