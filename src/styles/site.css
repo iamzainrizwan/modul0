@@ -152,7 +152,7 @@ kbd {
 
 .rail-facts { margin: 0; padding-top: 1rem; padding-bottom: 1rem; display: grid; gap: 0.8rem; border-bottom: 1px solid var(--line); }
 .rail-facts dt { color: var(--muted); }
-.rail-facts dd { margin: 0.3rem 0 0; color: var(--text); line-height: 1.45; }
+.rail-facts dd { margin: 0.3rem 0 0; color: var(--text); line-height: 1.45; overflow-wrap: anywhere; }
 .rail-facts dd.mono { color: var(--purple); font-weight: 600; }
 /* uptime opens into its own maths */
 .rail-uptime summary { display: flex; align-items: center; gap: 0.5rem; list-style: none; cursor: pointer; }
