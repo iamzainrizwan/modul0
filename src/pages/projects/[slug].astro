@@ -22,7 +22,15 @@ interface Props {
 const { p, prev, next } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const page = (x: Project) => `${base}projects/${x.slug}/`;
-const [hero, ...shots] = p.images ?? [];
+const images = p.images ?? [];
+// three or more screenshots get the viewfinder: one big frame and a strip to
+// pick from (without js, the figures just stack). fewer keep hero + the rest
+const viewfinder = images.length >= 3;
+const [hero, ...shots] = viewfinder ? [] : images;
+// the frame's shape: the middle screenshot's, kept between portrait 3:4 and
+// 16:9 so a phone shot doesn't make it a column, and capped in height by css
+const ratios = images.map((s) => s.width / s.height).sort((a, b) => a - b);
+const ar = viewfinder ? Math.min(16 / 9, Math.max(3 / 4, ratios[Math.floor(ratios.length / 2)])).toFixed(3) : '';
 const summary = plain(p.summary);
 const description = `${p.tagline}. ${summary}`.length > 180 ? `${p.tagline}. ${summary}`.slice(0, 177).replace(/\s+\S*$/, '') + '…' : `${p.tagline}. ${summary}`;
 ---
@@ -31,9 +39,12 @@ const description = `${p.tagline}. ${summary}`.length > 180 ? `${p.tagline}. ${s
   <article class="proj">
     <p class="proj-back"><a href={`${base}projects/`}><span aria-hidden="true">&lt;-</span> All projects</a></p>
     <header class="proj-head">
-      <div>
-        <h1 class="page-title proj-title">{p.name}</h1>
-        <p class="proj-tagline">{p.tagline}</p>
+      <div class="proj-id">
+        {p.logo && <img class="proj-logo" src={`${base}${p.logo}`} width="96" height="96" alt="" />}
+        <div>
+          <h1 class="page-title proj-title">{p.name}</h1>
+          <p class="proj-tagline">{p.tagline}</p>
+        </div>
       </div>
       <dl class="proj-meta">
         <div><dt>status</dt><dd><span class={`status status-${p.status}`}><span class="status-dot" aria-hidden="true" />{p.statusText}</span></dd></div>
@@ -49,6 +60,26 @@ const description = `${p.tagline}. ${summary}`.length > 180 ? `${p.tagline}. ${s
         <a href={`${base}${hero.src}`}><img src={`${base}${hero.src}`} width={hero.width} height={hero.height} alt={hero.alt} /></a>
         {hero.caption && <figcaption>{hero.caption}</figcaption>}
       </figure>
+    )}
+
+    {viewfinder && (
+      <section class="vf" data-vf aria-label="Screenshots" style={`--ar: ${ar}`}>
+        <div class="vf-stage">
+          {images.map((s, i) => (
+            <figure class="proj-shot vf-shot" data-on={i === 0 ? '' : undefined}>
+              <a href={`${base}${s.src}`}><img src={`${base}${s.src}`} width={s.width} height={s.height} alt={s.alt} loading={i === 0 ? undefined : 'lazy'} /></a>
+              <figcaption><span class="vf-n">{i + 1}/{images.length}</span>{s.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <div class="vf-strip js-only" role="group" aria-label="Pick a screenshot (arrow keys move)">
+          {images.map((s, i) => (
+            <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`${i + 1} of ${images.length}: ${s.alt}`} tabindex={i === 0 ? 0 : -1}>
+              <img src={`${base}${s.src}`} width={s.width} height={s.height} alt="" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      </section>
     )}
 
     {p.details.length > 0 && (
@@ -88,3 +119,47 @@ const description = `${p.tagline}. ${summary}`.length > 180 ? `${p.tagline}. ${s
     </nav>
   </article>
 </Site>
+
+<script>
+  // the viewfinder: the strip picks which screenshot the frame shows. click,
+  // hover (with a mouse) or arrow keys; the new one wipes in, five steps.
+  // runs once per router swap, the marker stops a double setup
+  function setupViewfinder() {
+    const vf = document.querySelector<HTMLElement>('[data-vf]');
+    if (!vf || vf.dataset.ready) return;
+    vf.dataset.ready = '1';
+    const shots = [...vf.querySelectorAll<HTMLElement>('.vf-shot')];
+    const buttons = [...vf.querySelectorAll<HTMLButtonElement>('.vf-strip button')];
+    let cur = 0;
+    const show = (i: number, focus = false) => {
+      i = (i + shots.length) % shots.length;
+      if (focus) buttons[i].focus();
+      if (i === cur) return;
+      shots[cur].removeAttribute('data-on');
+      shots[i].setAttribute('data-on', '');
+      const img = shots[i].querySelector('img')!;
+      img.classList.remove('vf-in');
+      void img.offsetWidth; // restart the wipe
+      img.classList.add('vf-in');
+      buttons.forEach((b, j) => {
+        b.setAttribute('aria-pressed', String(j === i));
+        b.tabIndex = j === i ? 0 : -1;
+      });
+      cur = i;
+    };
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
+    buttons.forEach((b, i) => {
+      b.addEventListener('click', () => show(i));
+      b.addEventListener('mouseenter', () => fine.matches && show(i));
+    });
+    vf.querySelector('.vf-strip')!.addEventListener('keydown', (e) => {
+      const k = (e as KeyboardEvent).key;
+      const to = k === 'ArrowRight' ? cur + 1 : k === 'ArrowLeft' ? cur - 1 : k === 'Home' ? 0 : k === 'End' ? shots.length - 1 : null;
+      if (to === null) return;
+      e.preventDefault();
+      show(to, true);
+    });
+  }
+  setupViewfinder();
+  document.addEventListener('astro:page-load', setupViewfinder);
+</script>

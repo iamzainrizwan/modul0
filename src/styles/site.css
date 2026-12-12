@@ -989,6 +989,33 @@ html:not(.js) .js-only { display: none; }
 .proj-hero { margin: 0 0 1rem; }
 .proj-shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.75rem 1.5rem; align-items: start; }
 .proj-shots .proj-shot img { max-height: 32rem; }
+
+/* the project's logo beside its name: a square block, lifted off purple */
+.proj-id { display: flex; align-items: center; gap: 1.25rem; min-width: 0; }
+.proj-logo { flex: 0 0 auto; width: clamp(3.75rem, 9vw, 6rem); height: auto; aspect-ratio: 1; object-fit: contain; background: #000; border: var(--rule); box-shadow: 4px 4px 0 var(--purple); }
+
+/* viewfinder (3+ screenshots): one frame, a strip to pick from. without js
+   the figures stack like any others; with it, only the picked one shows */
+.vf { margin: 0 0 1rem; }
+.vf-stage { display: grid; gap: 1.75rem; }
+.vf-n { margin-right: 0.75rem; font-weight: 700; color: var(--purple); }
+html.js .vf-stage { display: block; }
+html.js .vf-shot:not([data-on]) { display: none; }
+html.js .vf-shot a { width: 100%; aspect-ratio: var(--ar); max-height: min(36rem, 75vh); background: var(--void); border: var(--rule); box-shadow: 8px 8px 0 var(--purple); }
+html.js .vf-shot img { width: 100%; height: 100%; max-height: none; object-fit: contain; border: none; }
+html.js .vf-shot a:hover img, html.js .vf-shot a:focus-visible img { box-shadow: none; }
+html.js .vf-shot a:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
+html.js .vf-shot figcaption { margin-top: 14px; padding: 0.5rem 0.75rem; min-height: 2.6rem; background: var(--purple); color: var(--void); }
+html.js .vf-shot figcaption .vf-n { color: var(--void); }
+.vf-shot img.vf-in { animation: vf-in 0.19s steps(5, end) both; }
+@keyframes vf-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.vf-strip { display: flex; gap: 0.6rem; overflow-x: auto; padding: 0.9rem 4px 0.6rem; scrollbar-color: var(--purple) var(--void); }
+.vf-strip button { flex: 0 0 auto; width: 6rem; aspect-ratio: 4 / 3; padding: 0; overflow: hidden; background: var(--void); border: 2px solid var(--line-strong); cursor: pointer; opacity: 0.55; }
+.vf-strip button img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+.vf-strip button:hover { opacity: 1; border-color: var(--white); }
+.vf-strip button[aria-pressed='true'] { opacity: 1; border-color: var(--purple); outline: 2px solid var(--purple); outline-offset: 2px; }
+.vf-strip button:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .vf-shot img.vf-in { animation: none; } }
 .proj-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 1.5rem; margin: 3rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--line-strong); }
 .proj-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin: 0; }
 .proj-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 2.5rem 0 1rem; }
