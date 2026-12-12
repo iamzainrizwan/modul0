@@ -1,6 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { files, projects, whoami, birth } from './fs';
 import { build } from './build';
+import { featured, archive } from './profile';
 
 export type Post = { title: string; date: string; description: string; html: string };
 
@@ -26,7 +27,14 @@ export async function buildFs() {
     };
   }
   const { short, url, repo, log } = build;
-  return { files, projects, blog, whoami, birth, base: import.meta.env.BASE_URL, build: { short, url, repo, log } };
+  // for lf: each project's logo and screenshots (no captions, the alt text is enough)
+  const shots = [...featured, ...archive].map((p) => ({
+    slug: p.slug,
+    name: p.name,
+    logo: p.logo,
+    images: (p.images ?? []).map(({ src, width, height, alt }) => ({ src, width, height, alt })),
+  }));
+  return { files, projects, blog, whoami, birth, base: import.meta.env.BASE_URL, build: { short, url, repo, log }, shots };
 }
 
 export const longDate = (d: Date) =>

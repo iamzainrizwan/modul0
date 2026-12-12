@@ -163,6 +163,36 @@ html[data-broken] body::after {
 .terminal .t-snake-board.over .s, .terminal .t-snake-board.over .h { background: var(--line-strong); }
 .terminal .t-snake-status { color: var(--muted); font-size: 0.85em; }
 
+/* lf: three columns (projects, the picked one's screenshots, a preview)
+   between a title bar and a status line. the panel sets --lf-h to fit */
+.terminal .t-lf { border: 2px solid var(--white); font-size: 0.85em; max-width: 100%; }
+.terminal .t-lf-title { padding: 0.1em 0.6em; border-bottom: 2px solid var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.terminal .t-lf-title b { color: var(--purple); }
+.terminal .t-lf-cols { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) minmax(0, 2fr); height: var(--lf-h, 20em); }
+.terminal .t-lf-a, .terminal .t-lf-b { overflow-y: auto; scrollbar-width: none; border-right: 1px solid var(--line-strong); padding: 0.2em 0; }
+.terminal .t-lf .r { display: flex; justify-content: space-between; gap: 1ch; padding: 0 0.6em; white-space: nowrap; cursor: pointer; }
+.terminal .t-lf .r span { overflow: hidden; text-overflow: ellipsis; }
+.terminal .t-lf .r i { font-style: normal; color: var(--muted); }
+.terminal .t-lf .r.d span { color: var(--purple); font-weight: 700; }
+.terminal .t-lf .r.par { background: var(--line); }
+.terminal .t-lf .r.on, .terminal .t-lf .r.on span, .terminal .t-lf .r.on i { background: var(--purple); color: var(--void); }
+.terminal .t-lf .r.dim { cursor: default; }
+.terminal .t-lf-c { display: flex; flex-direction: column; gap: 0.4em; padding: 0.5em; min-height: 0; }
+.terminal .t-lf-img { flex: 1; min-height: 0; border: 1px solid var(--line-strong); display: flex; align-items: center; justify-content: center; }
+.terminal .t-lf-img img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.terminal .t-lf-img.logo img { width: auto; height: auto; max-width: 60%; max-height: 80%; aspect-ratio: 1; border: 2px solid var(--white); box-shadow: 4px 4px 0 var(--purple); background: #000; }
+.terminal .t-lf-alt { color: var(--muted); font-size: 0.9em; line-height: 1.35; max-height: 4em; overflow: hidden; }
+.terminal .t-lf-status { display: flex; gap: 1ch; border-top: 2px solid var(--white); white-space: nowrap; overflow: hidden; }
+.terminal .t-lf-status b { background: var(--purple); color: var(--void); padding: 0 0.6em; }
+.terminal .t-lf-status span:last-child { margin-left: auto; padding-right: 0.6em; }
+.terminal .t-lf.narrow .t-lf-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1.3fr); }
+.terminal .t-lf.narrow .t-lf-b { border-right: 0; }
+.terminal .t-lf.narrow .t-lf-b .r i { display: none; }
+.terminal .t-lf.narrow .t-lf-c { grid-column: 1 / -1; border-top: 1px solid var(--line-strong); }
+.terminal .t-lf.narrow .t-lf-status span:last-child { display: none; }
+.terminal .t-lf.over { opacity: 0.5; }
+.terminal .t-lf.over .r { cursor: default; }
+
 /* neofetch: the logo beside the facts, stacked on phones */
 .terminal .neo { display: flex; flex-wrap: wrap; gap: 0.75em 3ch; align-items: flex-start; }
 .terminal .neo-logo { line-height: 1.15; padding-top: 0.2em; }

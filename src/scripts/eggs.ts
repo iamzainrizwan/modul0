@@ -42,6 +42,7 @@ export const EGGS: [id: string, name: string][] = [
   ['hack', 'hack'],
   ['matrix', 'cmatrix'],
   ['snake', 'snake'],
+  ['lf', 'lf'],
   ['reboot', 'reboot'],
   ['shutdown', 'shutdown'],
 ];
@@ -65,6 +66,7 @@ const TIPS: [string, string, string][] = [
   ['yes', 'try yes', 'yes'],
   ['coffee', 'try brew coffee', 'brew coffee'],
   ['mod', 'try mod 7', 'mod 7'],
+  ['lf', 'try lf: every screenshot', 'lf'],
 ];
 
 // a nudge toward an egg you haven't found yet: [text, command]. never the
@@ -543,6 +545,88 @@ export function snake(ctx: Ctx): Stop {
       const k = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
       if (!k) return false;
       steer(k[0], k[1]);
+      return true;
+    },
+  );
+}
+
+// lf: a file manager over every project's screenshots, like lf or ranger.
+// projects on the left, the picked one's screenshots in the middle, a
+// preview on the right (the project's logo while you're in the list, the
+// screenshot once you're in its files). j/k or arrows move, h/l switch
+// sides, enter opens the project's page, q quits. click works too
+export type Shots = { slug: string; name: string; logo?: string; images: { src: string; width: number; height: number; alt: string }[] }[];
+export function lf(ctx: Ctx, shots: Shots, base: string, esc: Esc): Stop {
+  const all = shots.filter((p) => p.images.length || p.logo);
+  const count = all.reduce((n, p) => n + p.images.length, 0);
+  // the panel is aria-hidden (it redraws on every key); this line is what's read
+  ctx.print(`<span class="dim">lf: ${all.length} projects, ${count} screenshots. j/k move, h/l switch, enter opens, q quits.</span>`);
+  const res = ctx.print(`<div class="t-lf" aria-hidden="true"><div class="t-lf-title"></div><div class="t-lf-cols"><div class="t-lf-a"></div><div class="t-lf-b"></div><div class="t-lf-c"><div class="t-lf-img"><img alt=""></div><div class="t-lf-alt"></div></div></div><div class="t-lf-status"></div></div>`);
+  const root = res.querySelector<HTMLElement>('.t-lf')!;
+  const $ = (s: string) => root.querySelector<HTMLElement>(s)!;
+  const img = root.querySelector('img')!;
+  // as tall as the terminal shows, less room for the line above and the status
+  const em = parseFloat(getComputedStyle(root).fontSize) || 16;
+  root.style.setProperty('--lf-h', `${Math.max(12 * em, Math.min(24 * em, ctx.room() - 9 * em))}px`);
+  if (res.clientWidth < 34 * em) root.classList.add('narrow');
+  let pi = Math.max(0, all.findIndex((p) => p.images.length));
+  let si = 0;
+  let side: 'a' | 'b' = 'a';
+  const page = () => `${base}projects/${all[pi].slug}/`;
+  const draw = () => {
+    const p = all[pi];
+    const s = p.images[si];
+    $('.t-lf-title').innerHTML = `<b>guest@modul0</b>:~/projects/${esc(p.slug)}/${side === 'b' && s ? esc(s.src.split('/').pop()!) : ''}`;
+    $('.t-lf-a').innerHTML = all.map((q, i) => `<div class="r d${i === pi ? (side === 'a' ? ' on' : ' par') : ''}" data-p="${i}"><span>${esc(q.slug)}/</span><i>${q.images.length}</i></div>`).join('');
+    $('.t-lf-b').innerHTML =
+      (p.logo ? `<div class="r dim">logo.svg</div>` : '') +
+      p.images.map((q, i) => `<div class="r${side === 'b' && i === si ? ' on' : ''}" data-s="${i}"><span>${esc(q.src.split('/').pop()!)}</span><i>${q.width}×${q.height}</i></div>`).join('') +
+      (p.images.length ? '' : '<div class="r dim">no screenshots</div>');
+    const src = side === 'a' ? p.logo ?? s?.src : s?.src;
+    const next = src ? `${base}${src}` : '';
+    if (img.getAttribute('src') !== next) img.src = next;
+    $('.t-lf-img').classList.toggle('logo', side === 'a' && !!p.logo);
+    $('.t-lf-alt').textContent = side === 'a' ? `${p.name} · ${p.images.length} screenshot${p.images.length === 1 ? '' : 's'}` : s?.alt ?? '';
+    $('.t-lf-status').innerHTML = `<b>NORMAL</b><span>${side === 'b' && s ? `${si + 1}/${p.images.length}` : `${pi + 1}/${all.length}`}</span><span class="dim">enter opens ${esc(p.slug)}/</span>`;
+    root.querySelector('.on')?.scrollIntoView({ block: 'nearest' });
+  };
+  root.addEventListener('click', (e) => {
+    const r = (e.target as HTMLElement).closest<HTMLElement>('.r');
+    if (!r) return;
+    if (r.dataset.p) {
+      const i = Number(r.dataset.p);
+      if (i === pi && side === 'a' && all[i].images.length) side = 'b';
+      else [pi, si, side] = [i, 0, 'a'];
+    } else if (r.dataset.s) [si, side] = [Number(r.dataset.s), 'b'];
+    draw();
+  });
+  ctx.found('lf');
+  draw();
+  ctx.scroll();
+  let open = false;
+  return loop(
+    ctx,
+    1000,
+    () => !open, // nothing animates: it waits on keys, and ends when enter leaves
+    (stopped) => {
+      root.classList.add('over');
+      if (stopped) ctx.print('<span class="dim">lf closed.</span>');
+    },
+    (e) => {
+      const k = e.key;
+      const p = all[pi];
+      if (k === 'j' || k === 'ArrowDown' || k === 'k' || k === 'ArrowUp') {
+        const d = k === 'j' || k === 'ArrowDown' ? 1 : -1;
+        if (side === 'a') [pi, si] = [(pi + d + all.length) % all.length, 0];
+        else si = (si + d + p.images.length) % p.images.length;
+      } else if (k === 'h' || k === 'ArrowLeft') side = 'a';
+      else if ((k === 'l' || k === 'ArrowRight') && p.images.length) side = 'b';
+      else if (k === 'Enter') {
+        open = true;
+        location.href = page();
+        return true;
+      } else return false;
+      draw();
       return true;
     },
   );

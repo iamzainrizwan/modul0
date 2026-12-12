@@ -1,7 +1,7 @@
 import { listing, postView } from './render';
 import { uptimeRows, uptimeText } from './uptime';
 import { getTheme, setTheme } from './theme';
-import { EGGS, markEgg, foundEggs, resetEggs, eggsReport, quick, MAN_MAN, yes, forkbomb, hack, cmatrix, snake, mod, tip, type Ctx, type Stop } from './eggs';
+import { EGGS, markEgg, foundEggs, resetEggs, eggsReport, quick, MAN_MAN, yes, forkbomb, hack, cmatrix, snake, mod, lf, tip, type Ctx, type Stop, type Shots } from './eggs';
 
 type Post = { title: string; date: string; description: string; html: string };
 export type Fs = {
@@ -13,6 +13,8 @@ export type Fs = {
   base: string;
   // the build: commit, repo, recent history (src/data/build.ts)
   build?: { short: string; url: string; repo: string; log: { sha: string; date: string; subject: string }[] };
+  // every project's screenshots and logo, for lf
+  shots?: Shots;
 };
 
 const DIRS = ['projects', 'blog'] as const;
@@ -598,6 +600,11 @@ export function boot(terminal: HTMLElement, fs: Fs, opts: Options = {}) {
       case 'snake':
         print('', raw, promptAt);
         egg = snake(ctx);
+        return;
+      case 'lf':
+      case 'ranger':
+        print('', raw, promptAt);
+        egg = lf(ctx, fs.shots ?? [], fs.base, escape);
         return;
       case 'mod':
         print('', raw, promptAt);
