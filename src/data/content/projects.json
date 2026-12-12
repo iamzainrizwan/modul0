@@ -218,7 +218,44 @@
         "Notes come from a folder on the phone (Markdown, text, Word, PDF), a GitHub repo or pasted text, and the reading checks are [generated from them](https://github.com/iamzainrizwan/h0urglass/blob/main/app/src/main/java/dev/zain/hourglass/PageQuiz.java): bold terms first, then dates, numbers and names.",
         "Everything stays on the phone: no accounts, no analytics, and no network calls except the note sources and plan server I add. Plain Java with no AndroidX or Kotlin."
       ],
-      "repo": "https://github.com/iamzainrizwan/h0urglass"
+      "repo": "https://github.com/iamzainrizwan/h0urglass",
+      "images": [
+        {
+          "src": "projects/h0urglass/home.webp",
+          "width": 540,
+          "height": 1206,
+          "alt": "The h0urglass home tab: 11 hours 17 minutes of screen time today in large dot digits with a bar per day, the four 6-hour windows with the 12:00 one current and the next refresh at 18:00, the short-form bank marked steep with 2 of 30 minutes left, and 12-week heatmaps of screen time and cards.",
+          "caption": "The home tab: today’s screen time, the four windows, each app’s bank and 12 weeks of history."
+        },
+        {
+          "src": "projects/h0urglass/quiz.webp",
+          "width": 540,
+          "height": 1206,
+          "alt": "A multiple-choice flashcard tagged complexity asking the complexity of DFS on an r by c grid, with four options and idk and show me along the bottom.",
+          "caption": "Earning time back: a flashcard, where idk is always free."
+        },
+        {
+          "src": "projects/h0urglass/reader.webp",
+          "width": 540,
+          "height": 1206,
+          "alt": "The reader on the built-in data structures notes, explaining segment trees, Fenwick trees and Bloom filters with a Python code block, and a reading timer at 0:02 along the top.",
+          "caption": "Reading notes counts too: five minutes, then three questions on what was read."
+        },
+        {
+          "src": "projects/h0urglass/learn.webp",
+          "width": 540,
+          "height": 1206,
+          "alt": "The learn tab: a 13-day streak, 976 cards due today with a practice button, and notes grouped by source, two RemNote modules first, then the built-in topics with how much of each has been read.",
+          "caption": "The learn tab: cards due, then notes by where they come from."
+        },
+        {
+          "src": "projects/h0urglass/widgets.webp",
+          "width": 540,
+          "height": 605,
+          "alt": "Home-screen widgets: the date, screen time with a dot hourglass and the short-form bank's minutes left, and a flashcard about union-find answered from the home screen.",
+          "caption": "The widgets, including a flashcard answered from the home screen."
+        }
+      ]
     },
     {
       "slug": "redline",
