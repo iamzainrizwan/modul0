@@ -3,6 +3,7 @@
 // same frame, bars and type as the hand-made home card.
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
@@ -16,6 +17,9 @@ const fonts = [
   { name: 'Plex', data: font('@fontsource/ibm-plex-mono', 'ibm-plex-mono-latin-600-normal.woff'), weight: 600 as const, style: 'normal' as const },
 ];
 
+// a project's logo, read from public/ as a data uri (satori draws it as an image)
+const logo = (path: string) => `data:image/svg+xml;base64,${readFileSync(join(process.cwd(), 'public', path)).toString('base64')}`;
+
 const C = { void: '#000', white: '#fff', soft: '#c9c9c9', muted: '#9e9e9e', purple: '#a769ff' };
 
 // a tiny element helper, so the layout reads like markup
@@ -24,6 +28,7 @@ const h = (type: string, style: Record<string, unknown>, ...children: (Node | st
   type,
   props: { style: { display: 'flex', ...style }, children },
 });
+const img = (src: string, size: number): Node => ({ type: 'img', props: { src, width: size, height: size, style: { objectFit: 'contain' } } });
 
 const DEFAULT_FOOT = "year 2 cs @ king's college london";
 function foot(c: Card) {
@@ -48,14 +53,20 @@ function card(c: Card): Node {
       ),
       h(
         'div',
-        { flex: 1, flexDirection: 'column', justifyContent: 'center', padding: '0 38px' },
+        { flex: 1, alignItems: 'center', justifyContent: 'space-between', padding: '0 38px', gap: 40 },
         h(
           'div',
-          { flexWrap: 'wrap', alignItems: 'flex-end', color: C.white, fontFamily: 'Newsreader', fontWeight: 800, fontSize: size, lineHeight: 1, letterSpacing: '-0.03em' },
-          c.title,
-          h('span', { width: size * 0.27, height: size * 0.66, marginLeft: size * 0.08, marginBottom: size * 0.1, background: C.purple }),
+          { flex: 1, flexDirection: 'column', justifyContent: 'center' },
+          h(
+            'div',
+            { flexWrap: 'wrap', alignItems: 'flex-end', color: C.white, fontFamily: 'Newsreader', fontWeight: 800, fontSize: size, lineHeight: 1, letterSpacing: '-0.03em' },
+            c.title,
+            h('span', { width: size * 0.27, height: size * 0.66, marginLeft: size * 0.08, marginBottom: size * 0.1, background: C.purple }),
+          ),
+          h('div', { marginTop: 30, maxWidth: c.logo ? 760 : 1000, color: C.soft, fontFamily: 'Plex', fontSize: 28, lineHeight: 1.4 }, c.description),
         ),
-        h('div', { marginTop: 30, maxWidth: 1000, color: C.soft, fontFamily: 'Plex', fontSize: 28, lineHeight: 1.4 }, c.description),
+        // the logo: a square block on its hard purple shadow, like the page header
+        ...(c.logo ? [h('div', { flexShrink: 0, background: C.void, border: `3px solid ${C.white}`, boxShadow: `12px 12px 0 ${C.purple}`, marginRight: 12 }, img(logo(c.logo), 230))] : []),
       ),
       // the bar fits about 63 characters a line: a long url gets it to itself
       h('div', { ...bar, color: C.void, background: C.purple, whiteSpace: 'nowrap' }, h('span', {}, `modul0.dev/${c.path}`), h('span', {}, foot(c))),

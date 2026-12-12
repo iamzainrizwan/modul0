@@ -65,6 +65,9 @@ export type Project = {
   // screenshots on the project's own page (/projects/<slug>/), from public/.
   // only real ones: the repo's own README images, or shots of the live thing
   images?: { src: string; width: number; height: number; alt: string; caption?: string }[];
+  // the project's own logo (its repo's svg, square, on black), from public/.
+  // shown in the project page's header, its share card and the terminal's lf
+  logo?: string;
 };
 
 export const featured = projects.featured as Project[];

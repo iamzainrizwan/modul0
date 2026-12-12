@@ -6,7 +6,8 @@ import { person, featured, archive } from './profile';
 import { getPosts } from './buildFs';
 
 // foot: the bottom bar's right side, when it isn't the default
-export type Card = { slug: string; path: string; title: string; description: string; prompt: string; foot?: string };
+// logo: a project's own logo (public/ path), drawn beside the title
+export type Card = { slug: string; path: string; title: string; description: string; prompt: string; foot?: string; logo?: string };
 
 const PAGES: Card[] = [
   { slug: 'projects', path: 'projects/', title: 'Projects', prompt: 'ls projects/', description: `Everything ${person.name} has built: ${featured.length} featured projects and ${archive.length} more, filterable by area.` },
@@ -34,6 +35,7 @@ export async function cards(): Promise<Card[]> {
     title: p.name,
     description: p.tagline,
     prompt: `cat projects/${p.slug}.md`,
+    logo: p.logo,
   }));
   return [...PAGES, ...projects, ...posts];
 }

@@ -116,6 +116,7 @@
         "Everything stays on the phone: no accounts, no analytics, and no network calls except the note sources and plan server I add. Plain Java with no AndroidX or Kotlin."
       ],
       "repo": "https://github.com/iamzainrizwan/h0urglass",
+      "logo": "projects/h0urglass/logo.svg",
       "images": [
         {
           "src": "projects/h0urglass/home.webp",
@@ -179,6 +180,7 @@
         "Claude’s flashcards for a module are matched to my own cards, so what I’ve missed shows up highlighted, and a link picker ranks Claude’s cards by closeness to tie one to a rem.",
         "The chat panel runs claude -p with the whole module as context, but it may only edit Claude’s own revision files, never my notes."
       ],
+      "logo": "projects/m3m0/logo.svg",
       "images": [
         {
           "src": "projects/m3m0/outliner.webp",
@@ -240,6 +242,7 @@
         "The daily digest runs in-process, so a single gunicorn worker is deliberate: a second would send duplicate emails.",
         "Deployed to alexandria by [s3ntry’s pipeline](#project-s3ntry), behind nginx."
       ],
+      "logo": "projects/1337/logo.svg",
       "images": [
         {
           "src": "projects/1337/problems.webp",
@@ -283,6 +286,7 @@
         "Hovering a pair of Nothing earbuds’ battery drops a card to switch noise mode, codec and multipoint, [over the buds’ own Bluetooth protocol](https://github.com/iamzainrizwan/redline/blob/main/bin/buds), no app needed.",
         "Scripts can’t show GNOME’s OSD box themselves, so [redline-osd](https://github.com/iamzainrizwan/redline/blob/main/bin/redline-osd) writes a file the bar watches. Unlike notify-send, it shows under Do Not Disturb."
       ],
+      "logo": "projects/redline/logo.svg",
       "images": [
         {
           "src": "projects/redline/agenda.webp",
@@ -318,6 +322,7 @@
         "Frames stay on the GPU: PipeWire hands over DMA-BUFs and [GTK draws them directly](https://github.com/iamzainrizwan/mosaic/blob/main/mosaic/live.py), with a plain-memory fallback. Windows that aren’t on the current layout pause, and the rest are capped at 30fps.",
         "The portal never says which window you picked (on GNOME 46 even the size it reports is the monitor’s), so a [small GNOME Shell extension](https://github.com/iamzainrizwan/mosaic/tree/main/extension) lists open windows with tiny thumbnails over D-Bus, and mosaic names each new capture by matching its first frame against them."
       ],
+      "logo": "projects/mosaic/logo.svg",
       "images": [
         {
           "src": "projects/mosaic/layout.webp",
@@ -353,6 +358,7 @@
         "Pencil pressure sets the line width. Fingers scroll and only the pencil draws, so a resting palm leaves no marks.",
         "Decks go pptx → PDF (LibreOffice) → one PNG per slide (poppler), inside the Docker image. Calibri is swapped for Carlito, which has the same metrics, so slides keep their line breaks. Each deck is one entry with a slide bar to flip through it, and every slide keeps its own writing."
       ],
+      "logo": "projects/inkpad/logo.svg",
       "images": [
         {
           "src": "projects/inkpad/page.webp",
@@ -391,6 +397,7 @@
         "Short animations: home rows rise in one after another, hovering a card lifts it and closes red corner brackets around it, and the favourite heart beats once. Jellyfin’s spinning circle becomes a square terminal spinner, a red head stepping round a 3×3 grid. All of it turns off under reduced motion.",
         "It only uses Jellyfin’s own API client and your logged-in session, with no dependencies or tracking."
       ],
+      "logo": "projects/cr1ms0nfin/logo.svg",
       "images": [
         {
           "src": "projects/cr1ms0nfin/home.webp",
@@ -541,6 +548,7 @@
         "A [Claude Code hook](https://github.com/iamzainrizwan/cmatrix-saver/blob/main/sources/claude) feeds a strip along the top listing sessions that finished or need input since the saver came up. Scenes and notice sources are plain executables, so new ones drop in.",
         "It won’t start while a video or presentation is inhibiting idle or the screen is locked."
       ],
+      "logo": "projects/cmatrix-saver/logo.svg",
       "images": [
         {
           "src": "projects/cmatrix-saver/rain.webp",
