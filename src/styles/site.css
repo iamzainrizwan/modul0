@@ -992,6 +992,14 @@ html:not(.js) .js-only { display: none; }
 
 /* the project's logo beside its name: a square block, lifted off purple */
 .proj-id { display: flex; align-items: center; gap: 1.25rem; min-width: 0; }
+/* the same logo, smaller, wherever a project is named: cards, teasers,
+   the also-built list, previous/next. always beside the name, never alone */
+.p-id { display: flex; align-items: center; gap: 0.6em; min-width: 0; }
+.p-logo { flex: 0 0 auto; aspect-ratio: 1; height: auto; object-fit: contain; background: #000; border: 2px solid var(--white); }
+.p-logo-md { width: 3.25rem; box-shadow: 3px 3px 0 var(--purple); }
+.p-logo-sm { width: 1.9rem; border-width: 1px; }
+.p-logo-xs { width: 1.15em; border-width: 1px; margin-right: 0.45em; vertical-align: -0.2em; display: inline-block; }
+.proj-next .p-id { justify-content: flex-end; }
 .proj-logo { flex: 0 0 auto; width: clamp(3.75rem, 9vw, 6rem); height: auto; aspect-ratio: 1; object-fit: contain; background: #000; border: var(--rule); box-shadow: 4px 4px 0 var(--purple); }
 
 /* viewfinder (3+ screenshots): one frame, a strip to pick from. without js

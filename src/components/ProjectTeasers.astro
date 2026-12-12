@@ -21,7 +21,7 @@ const href = (p: Project) => `${base}projects/${p.slug}/`;
           <span class={`status status-${p.status}`}><span class="status-dot" aria-hidden="true" />{p.statusText}</span>
           <span class="year">{p.year}</span>
         </span>
-        <span class="teaser-name">{p.name}</span>
+        <span class="teaser-name p-id">{p.logo && <img class="p-logo p-logo-md" src={`${base}${p.logo}`} width="64" height="64" alt="" />}{p.name}</span>
         <span class="teaser-tagline">{p.tagline}</span>
         <span class="teaser-summary">{plain(p.summary)}</span>
         <span class="teaser-stack">{p.stack.join(' · ')}</span>
@@ -33,6 +33,6 @@ const href = (p: Project) => `${base}projects/${p.slug}/`;
 <div class="also">
   <span class="also-h">Also built</span>
   <ul>
-    {archive.map((p) => <li><a href={href(p)}>{p.name}</a></li>)}
+    {archive.map((p) => <li><a href={href(p)}>{p.logo && <img class="p-logo p-logo-xs" src={`${base}${p.logo}`} width="64" height="64" alt="" />}{p.name}</a></li>)}
   </ul>
 </div>

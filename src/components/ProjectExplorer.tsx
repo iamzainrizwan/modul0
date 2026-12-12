@@ -12,6 +12,10 @@ const html = (s: string) => ({ __html: inline(s) });
 
 const PREVIEW = 3;
 const page = (p: Project) => `${import.meta.env.BASE_URL}projects/${p.slug}/`;
+// the project's logo, if it has one: decorative, the name sits beside it
+function Logo({ p, size }: { p: Project; size: 'md' | 'sm' }) {
+  return p.logo ? <img className={`p-logo p-logo-${size}`} src={`${import.meta.env.BASE_URL}${p.logo}`} width={64} height={64} alt="" /> : null;
+}
 
 function Status({ p }: { p: Project }) {
   return (
@@ -39,11 +43,14 @@ function Featured({ p }: { p: Project }) {
   return (
     <article className="feature" id={`project-${p.slug}`}>
       <header className="feature-head">
-        <div>
-          <h2 className="feature-name">
-            <a href={page(p)}>{p.name}</a>
-          </h2>
-          <p className="feature-tagline">{p.tagline}</p>
+        <div className="p-id">
+          <Logo p={p} size="md" />
+          <div>
+            <h2 className="feature-name">
+              <a href={page(p)}>{p.name}</a>
+            </h2>
+            <p className="feature-tagline">{p.tagline}</p>
+          </div>
         </div>
         <div className="feature-meta">
           <Status p={p} />
@@ -91,7 +98,8 @@ function ArchiveCard({ p, i, wipe }: { p: Project; i: number; wipe: boolean }) {
   return (
     <li className={wipe ? 'card card-in' : 'card'} id={`project-${p.slug}`} style={{ '--i': i } as CSSProperties}>
       <div className="card-head">
-        <h3 className="card-name">
+        <h3 className="card-name p-id">
+          <Logo p={p} size="sm" />
           <a href={page(p)}>{p.name}</a>
         </h3>
         <span className="year">{p.year}</span>

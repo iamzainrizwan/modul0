@@ -114,8 +114,8 @@ const description = `${p.tagline}. ${summary}`.length > 180 ? `${p.tagline}. ${s
     </footer>
 
     <nav class="proj-nav" aria-label="More projects">
-      {prev ? <a class="proj-prev" href={page(prev)}><span class="proj-nav-dir"><span aria-hidden="true">&lt;-</span> previous</span><span class="proj-nav-name">{prev.name}</span></a> : <span />}
-      {next && <a class="proj-next" href={page(next)}><span class="proj-nav-dir">next <span aria-hidden="true">-&gt;</span></span><span class="proj-nav-name">{next.name}</span></a>}
+      {prev ? <a class="proj-prev" href={page(prev)}><span class="proj-nav-dir"><span aria-hidden="true">&lt;-</span> previous</span><span class="proj-nav-name p-id">{prev.logo && <img class="p-logo p-logo-sm" src={`${base}${prev.logo}`} width="64" height="64" alt="" />}{prev.name}</span></a> : <span />}
+      {next && <a class="proj-next" href={page(next)}><span class="proj-nav-dir">next <span aria-hidden="true">-&gt;</span></span><span class="proj-nav-name p-id">{next.logo && <img class="p-logo p-logo-sm" src={`${base}${next.logo}`} width="64" height="64" alt="" />}{next.name}</span></a>}
     </nav>
   </article>
 </Site>
