@@ -2,8 +2,9 @@
 
 modul0: Zain's portfolio + blog. Astro 7 with React islands, fully static,
 deployed to GitHub Pages by `.github/workflows/deploy.yml` on push to `main`.
-Live at https://modul0.dev (GitHub Pages custom domain, DNS at name.com; the old
-iamzainrizwan.github.io/modul0/ URL redirects there).
+Its `notify` job pings Discord (`DISCORD_WEBHOOK` repo secret) once a push
+that changed posts or `src/data/content/` is live, or when a deploy fails.
+Live at https://modul0.dev (GitHub Pages custom domain, DNS at name.com).
 
 Look: brutalist AMOLED + purple (`src/styles/tokens.css`). Dark is the
 default for everyone, whatever the browser prefers; light (ink on paper,
@@ -42,7 +43,7 @@ export `cv-master.tex` (it's a bullet store); the master is a source for facts o
   terminal. The drop-down fetches it as `/fs.json` (`src/pages/fs.json.ts`)
   and dynamic-imports the engine and eggs on its first open (hovering a
   terminal link warms it): none of it is on the page until then. Only
-  `/terminal/` inlines it. Keep it that way; it was 28-38% of every page.
+  `/terminal/` inlines it. Keep it that way: inlined, it was a third of every page.
 - `src/layouts/Site.astro` - the one site layout: sticky rail (file-tree nav,
   now/uptime/visits, links, terminal button) + content. `boot` prop plays the
   boot animation (home only); `noindex` for the admin page. Nav
@@ -72,9 +73,8 @@ export `cv-master.tex` (it's a bullet store); the master is a source for facts o
   Each project has its own page, `src/pages/projects/[slug].astro`
   (`/projects/<slug>/`: everything in projects.json, its `images` with alt
   text and captions, previous/next), with a share card (og.ts) and a sitemap
-  entry. `#project-x` routes there; old links to a card on the list
-  (`/projects/#project-x`, in older posts) are forwarded by the inline script
-  in `projects/index.astro`. Project `images` live in `public/projects/<slug>/`
+  entry. `#project-x` routes there; the inline script in `projects/index.astro`
+  forwards old `/projects/#project-x` links. Project `images` live in `public/projects/<slug>/`
   (webp, at most 1600px wide) and must be real: the repo's own README images
   or shots of the live thing, checked for anything private before they go in.
   Three or more images show as a viewfinder (one frame, a strip to pick
@@ -204,6 +204,12 @@ export `cv-master.tex` (it's a bullet store); the master is a source for facts o
   `src/data/figures.mjs`: a line of only images becomes figures (the title is
   the caption, `#narrow` on the src narrows it, two or more sit in a row).
   The admin preview copies it in `editor/figures.ts`; change both together.
+  LaTeX: sätteri's math syntax is on (`$inline$`, `$$` blocks on their own
+  lines), and `src/data/math.mjs` turns it into MathML with temml at build
+  (no js; a typo shows the source in red instead of failing the deploy).
+  Font: self-hosted Latin Modern Math (`public/fonts/`, `--math` in
+  tokens.css). Two `$` in one paragraph make maths: write a literal one as
+  `\$`. The preview's copy is `editor/math.ts` (marked extensions).
 
 ## Motion
 
@@ -212,7 +218,7 @@ the project filter) pop in a step at a time through `--tx-*`; never
 dissolve text, it reads as diagonal dashes. Hover and terminal-drop timing
 are `--hv` and `--qk-dur` (`:root` in "pixel motion", site.css;
 the drop is the "loader": the quake's title bar fills in five steps, then the
-body lands, 190ms; Zain's pick from five mockups, 2026-09-25). Extras stack via `data-mx-*`: reveal, cursor (block cursor
+body lands, 190ms). Extras stack via `data-mx-*`: reveal, cursor (block cursor
 sweeps hovered links), decode (two characters per heading flicker through
 glyphs, width-locked), pointer (a square mouse pointer from css cursor
 images, fine pointers only: lifted off a purple shadow, pressed into it
@@ -220,11 +226,10 @@ over anything clickable, a square i-beam over text; the terminal, inputs
 and the wall keep the system's). `.btn`/`.teaser` press back into their
 hover shadow on `:active`. Defaults in `src/data/motion.ts`; the head script in
 Site.astro sets the attributes before paint; `src/scripts/motion.ts` does
-the js half. Page changes are instant, prefetched loads with no animation:
-view transitions and a per-page arrival draw were both tried and dropped
-(a blank frame; body text dissolving reads as dashed lines). Don't
-dissolve the page's body text; the boot screen is the exception (Zain
-lifted it there, 2026-11-19): its outro breaks the boot log up with the screen through a
+the js half. Page changes are instant, prefetched loads with no animation (no view
+transitions or arrival draw: a blank frame, and dissolving body text reads as
+dashed lines). Don't dissolve the page's body text; the boot screen is the
+exception: its outro breaks the boot log up with the screen through a
 bayer dither. The cut motion styles, outros, the motion panel and birthday
 mode are written up in `docs/old-experiments.md`. Animations that hand off on animationend need distinct
 keyframes for each step. Never touch DOM inside React islands, never hide
