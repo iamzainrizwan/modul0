@@ -72,16 +72,23 @@ export `cv-master.tex` (it's a bullet store); the master is a source for facts o
   columns or rows (home's facts, drill and project tiles; the productions
   and writing halves share rows through `grid-template-rows: subgrid`).
   Section numerals on the poster are solid purple mono.
-- `src/pages/index.astro` - home, the skim: hero, then a teaser per section
-  (projects, homelab, cv, productions, writing, guestbook) that links to its
-  full page, then contact. Zain wants home to stay rich for a skimming
-  recruiter, so teasers carry the strongest facts (featured projects, the
-  drill readout, the cv at a glance), not just links. Full pages:
+- `src/pages/index.astro` - home, the skim (`HomeBody.astro`, the "%
+  poster"): a ticker of the latest guestbook messages (fetched at build by
+  `src/data/messages.ts`, refreshed live where the api answers), the % mark
+  and hero, the facts strip (`Facts.astro`), open to work beside the uptime
+  block (`#uptime`, where the rail's uptime jumps on home), then a section
+  per page (projects, homelab with the drill, productions and writing side
+  by side, guestbook) that links to its full page, contact, and the command
+  line. Zain wants home to stay rich for a skimming recruiter, so sections
+  carry the strongest facts, not just links. The fl4g page opens on
+  `HomeBodyClassic.astro`, the previous home (its animation takes that one
+  apart section by section), which still uses `ProjectTeasers`, `CvGlance`
+  and `GuestbookTeaser`. Full pages:
   `projects/` (ProjectExplorer), `homelab/`, `cv/` (experience, education,
   leadership, awards, skills), `productions/`, `blog/`, `guestbook/`.
-  Home's headings aren't links; each teaser ends in one `open x/` link.
-  Teasers: `ProjectTeasers`, `CvGlance`, `GuestbookTeaser` (.astro).
-  Every `.section-head` on a page gets an outlined numeral (a css counter,
+  Home's headings aren't links; each section ends in one `open x/` link.
+  Every `.section-head` on a page gets a numeral (solid purple mono on the
+  poster, outlined serif elsewhere) (a css counter,
   `01`...; alt text `''` so it isn't read), and the digit keys jump to them.
   Content links to a section (`#project-x`, `#leadership`, `#failure-drill`)
   are rewritten to the page it lives on by `route()` in `src/data/inline.ts`.
@@ -228,7 +235,8 @@ export `cv-master.tex` (it's a bullet store); the master is a source for facts o
 
 ## Motion
 
-Terminal-esque on purpose: nothing glides. Text reveals (scroll reveal,
+Terminal-esque on purpose: nothing glides (one exception: home's guestbook
+ticker slides smoothly and loops, pausing on hover; Zain's call). Text reveals (scroll reveal,
 the project filter) pop in a step at a time through `--tx-*`; never
 dissolve text, it reads as diagonal dashes. Hover and terminal-drop timing
 are `--hv` and `--qk-dur` (`:root` in "pixel motion", site.css;
@@ -314,7 +322,7 @@ and uses `trailingSlash: 'always'`, so internal links end in `/`.
 - Publishing and safety: never publish his K-number or student ID. Experiment on the
   test site first, then he picks. No features that
   invite pentesting (no public CTF), and nothing on alexandria is publicly reachable.
-- Terminal and site design: animations never dissolve page text (boot outros excepted) and nothing loops forever.
+- Terminal and site design: animations never dissolve page text (boot outros excepted) and nothing loops forever (home's ticker excepted).
   Square corners, serif and mono only, hard edges, no blur or glow.
 - Secrets: `ADMIN_TOKEN`, `IP_SALT`, `DISCORD_WEBHOOK` and `GITHUB_TOKEN` are set with
   `wrangler secret put`; `CLOUDFLARE_API_TOKEN` and `ACCOUNT_ID` are GitHub repo secrets.
