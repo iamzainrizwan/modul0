@@ -31,11 +31,11 @@
 //   monitored service (cv).
 // - awards: ctf dates unconfirmed; both were at kcl, which started sep 2025.
 // - from zain's older cvs (~/Downloads, sixth form jun 2025 and jul 2026),
-//   which he asked to have put up 2026-12-13: bpho, ukmt smc and bebras
-//   (dates there are only "sixth form"), the oxford interview and offers,
-//   the splatoon team and tournaments, the microsoft copilot demo. not taken
-//   from them: "top 2 of 154" at uber (resolved: regional finalist), az-900
-//   (not on the current cv), and their unsourced numbers.
+//   which he asked to have put up 2026-12-13: bpho and ukmt smc (year 12)
+//   and bebras (year 13), years from zain; the oxford interview (not the
+//   offers: zain), the splatoon team and tournaments, the microsoft copilot
+//   demo. not taken from them: "top 2 of 154" at uber (resolved: regional
+//   finalist), az-900 (zain: never taken), and their unsourced numbers.
 // - productions: titles, years and types from zain's old theatre site
 //   (iamzainrizwan/zain-codes-the-stage, src/pages/Theatre.tsx), not its prose;
 //   carrie from zain 2026-09-24 (the same run as the king's tech crew role).
