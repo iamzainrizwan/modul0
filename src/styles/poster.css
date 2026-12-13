@@ -250,7 +250,7 @@
 .poster .sub-h { padding-top: 0; border-top: 0; font-family: var(--serif); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; color: var(--text); }
 .poster .sub-h::before, .poster .sub-h::after { content: none; }
 .poster .p-back { top: 2rem; }
-.poster .page-head .mono { white-space: nowrap; }
+.poster .page-head .mono { overflow-wrap: anywhere; }
 /* the old lists drop the first item's top padding: tiles keep it */
 .poster .awards > li:first-child, .poster .skills > div:first-child, .poster .hacks > li:first-child { padding-top: 1.25rem; }
 .poster .sub-h.tile { padding: 1.25rem; }
@@ -258,3 +258,11 @@
 @media (max-width: 560px) { .poster .archive-head .filters { grid-column: 1 / -1; } }
 /* section heads inside a tile (guestbook) sit on the tile's own padding */
 .poster .gb .section-head { padding: 0 0 0.75rem; }
+
+/* archive cards share their rows (name, line, summary, foot), so a row of
+   cards lines up whatever each one's length */
+.poster .card { grid-row: span 4; display: grid; grid-template-rows: subgrid; row-gap: 0; }
+.poster .card-foot { align-self: end; margin-top: 1rem; }
+@media (max-width: 1180px) {
+  .poster .drill-text, .poster .drill-text + .pn { grid-column: 1 / -1; }
+}

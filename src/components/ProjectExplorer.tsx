@@ -105,6 +105,7 @@ function ArchiveCard({ p, i, wipe }: { p: Project; i: number; wipe: boolean }) {
         <span className="year">{p.year}</span>
       </div>
       <p className="card-tagline">{p.tagline}</p>
+      <div className="card-body">
       <p className="card-summary" dangerouslySetInnerHTML={html(p.summary)} />
       {expandable && (
         <ul id={id} className={open ? 'details details-small' : 'details details-small js-collapsed'}>
@@ -113,6 +114,7 @@ function ArchiveCard({ p, i, wipe }: { p: Project; i: number; wipe: boolean }) {
           ))}
         </ul>
       )}
+      </div>
       <div className="card-foot">
         <span className="card-stack">{p.stack.join(', ')}</span>
         <span className="card-actions">
