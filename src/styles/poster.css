@@ -247,3 +247,16 @@
 }
 /* a purple link tile keeps paper-coloured text, labels included */
 .poster a.tile.pu, .poster .pu .pn-d { color: var(--void); }
+/* the big titles' ascenders rise past their line box: give the label room */
+.poster .page-head .lab { margin-bottom: 1rem; }
+.poster .page-title { line-height: 0.9; }
+/* small headings on the poster are serif, like the tiles' own (.t-h) */
+.poster .sub-h { padding-top: 0; border-top: 0; font-family: var(--serif); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; color: var(--text); }
+.poster .sub-h::before, .poster .sub-h::after { content: none; }
+.poster .gb .sub-h, .poster .archive-head .sub-h { font-size: 2rem; }
+.poster .p-back { top: 2rem; }
+.poster .page-head .mono { white-space: nowrap; }
+/* the old lists drop the first item's top padding: tiles keep it */
+.poster .awards > li:first-child, .poster .skills > div:first-child, .poster .hacks > li:first-child { padding-top: 1.25rem; }
+.poster .sub-h.tile { padding: 1.25rem; }
+.poster .pu .gb-field :is(input, textarea) { background: var(--void); color: var(--text); }

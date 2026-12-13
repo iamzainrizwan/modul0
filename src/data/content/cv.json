@@ -20,6 +20,7 @@
       "when": "2023 – 2024",
       "details": [
         "Shell (Jul 2024): three days of talks across AI, geosciences, exploration, strategy, fuels and lubricants, carbon capture, and legal and derivatives.",
+        "Microsoft (Dec 2023): talks on AI, cybersecurity and data analytics, and a demo of an internal Copilot beta.",
         "Shadowed AI, geosciences and cybersecurity teams.",
         "Presented “Green Sustainability in the Age of AI” at Microsoft."
       ]
@@ -46,7 +47,8 @@
       "when": "2018 – 2025",
       "details": [
         "A-Level: Maths A*, Further Maths A, Physics A, Computer Science A.",
-        "GCSE: 11 subjects including Further Maths, graded 9999998888."
+        "GCSE: 11 subjects including Further Maths, graded 9999998888.",
+        "Shortlisted and interviewed by the University of Oxford; offers from King’s College London and the University of Bath."
       ]
     }
   ],
@@ -90,7 +92,7 @@
       "details": [
         "Staffed the Apple educator showcase at [BETT](https://www.bettshow.com/), advising 200+ international educators on student iPad and AI adoption.",
         "Gave ad-hoc technical support to students and IT staff across hardware, software and network issues.",
-        "Mentored the school esports team, growing participation by about 40%."
+        "Mentored the school esports team, growing participation by about 40%; organised esports tournaments and supported the Splatoon team at regionals."
       ]
     }
   ],
@@ -119,6 +121,21 @@
       "when": "2023",
       "what": "Regional Finalist, Uber Global Hackathon",
       "detail": "Middle East & North Africa"
+    },
+    {
+      "when": "Sixth form",
+      "what": "Silver, BPhO Senior Physics Challenge",
+      "detail": "British Physics Olympiad"
+    },
+    {
+      "when": "Sixth form",
+      "what": "Silver, UKMT Senior Maths Challenge",
+      "detail": "UK Mathematics Trust"
+    },
+    {
+      "when": "Sixth form",
+      "what": "Merit, Bebras Elites",
+      "detail": "Highest score in the school"
     }
   ],
   "hackathons": [
