@@ -5,12 +5,14 @@
 // full page. (the fl4g page opens on HomeBodyClassic, the previous home: its
 // animation takes that one apart section by section.)
 import Pipeline from './Pipeline.astro';
+import CmdLine from './CmdLine.astro';
 import { person, links, featured, archive, homelab, productions } from '../data/profile';
 import { getPosts, longDate } from '../data/buildFs';
 import { inline } from '../data/inline';
 import { uptimeRows } from '../scripts/uptime';
 import { recentMessages } from '../data/messages';
 import { api } from '../data/api';
+import Facts from './Facts.astro';
 
 const posts = await getPosts();
 const messages = await recentMessages();
@@ -22,7 +24,7 @@ const short = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'num
 const flat = (s: string) => s.replace(/\s+/g, ' ');
 const proj = (slug: string) => `${base}projects/${slug}/`;
 ---
-<div class="poster" data-api={api}>
+<div class="poster" data-home data-api={api}>
   {messages.length > 0 && (
     <div class="tile tick" aria-label="Latest guestbook messages">
       <a class="tick-l" href={`${base}guestbook/`}><span class="op" aria-hidden="true">%</span><span class="tick-lt">tail guestbook</span></a>
@@ -54,13 +56,7 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
     </div>
   </section>
 
-  <dl class="tile facts">
-    <div><dt>average</dt><dd class="xl">79.6%</dd><dd class="sub">predicted First</dd></div>
-    <div><dt>studying</dt><dd>Computer Science</dd><dd class="sub">King's College London, year 2</dd></div>
-    <div><dt>society</dt><dd>Treasurer</dd><dd class="sub">KCL Cyber Security Society</dd></div>
-    <div><dt>last internship</dt><dd>Infrastructure / Cloud</dd><dd class="sub">Elecosoft</dd></div>
-    <div class="go"><a class="more-l" href={`${base}cv/`}>open cv/ <span aria-hidden="true">→</span></a></div>
-  </dl>
+  <Facts link />
 
   <div class="tile pu otw">
     <p class="lab">status</p>
@@ -184,9 +180,7 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
     {links.map((l) => <a href={l.href}><span>{l.label}</span>{l.text}</a>)}
   </section>
 
-  <form class="tile cmd js-only" data-cmd aria-label="Run a command in the terminal">
-    <label><span class="cmd-p" aria-hidden="true">zain@modul0:~$</span><input name="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="type a command. try help" aria-label="command" /></label>
-  </form>
+  <CmdLine />
 </div>
 
 <script>
@@ -198,7 +192,7 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
   let clock: ReturnType<typeof setInterval> | undefined;
 
   function setupHome() {
-    const root = document.querySelector<HTMLElement>('.poster');
+    const root = document.querySelector<HTMLElement>('.poster[data-home]');
     if (!root || root.dataset.ready) return;
     root.dataset.ready = '1';
 
@@ -276,19 +270,6 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
         .catch(() => {});
     }
 
-    // the command line: runs what you type in the drop-down terminal. before
-    // the drop-down has loaded, it goes to /terminal/ instead
-    const form = root.querySelector<HTMLFormElement>('[data-cmd]');
-    form?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = form.querySelector('input')!;
-      const cmd = input.value.trim();
-      if (!cmd) return;
-      input.value = '';
-      input.blur();
-      if ((window as any).__quakeReady) window.dispatchEvent(new CustomEvent('modul0:terminal', { detail: { input: cmd, run: true } }));
-      else location.href = `${import.meta.env.BASE_URL}terminal/`;
-    });
   }
 
   setupHome();
@@ -297,25 +278,6 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
 </script>
 
 <style>
-  /* ---------- the grid: tiles split by 2px rules (the gaps show the ink) ---------- */
-  .poster {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 2px;
-    background: var(--white);
-    border-bottom: var(--rule);
-  }
-  .tile { position: relative; min-width: 0; margin: 0; padding: 1.25rem 1.25rem; background: var(--void); }
-  .pu { background: var(--purple); color: var(--void); }
-  .wh { background: var(--white); color: var(--void); }
-  .lab { margin: 0 0 0.5rem; font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
-  .lab::before { content: '$ '; }
-  .pu .lab, .wh .lab { color: var(--void); opacity: 0.75; }
-  .more-l { font-family: var(--mono); font-size: 0.875rem; font-weight: 700; color: var(--purple); text-decoration: none; }
-  .more-l:hover, .more-l:focus-visible { background: var(--purple); color: var(--void); }
-  .pu .more-l { color: var(--void); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-  .pu .more-l:hover, .pu .more-l:focus-visible { background: var(--void); color: var(--purple); text-decoration: none; }
-
   /* ---------- ticker: the latest guestbook messages, sliding past. hover pauses ---------- */
   .tick { grid-column: 1 / -1; display: flex; align-items: stretch; height: 2.7rem; padding: 0; overflow: hidden; font-family: var(--mono); font-size: 0.875rem; }
   .tick-l { display: flex; align-items: center; gap: 0.5rem; padding: 0 1rem; background: var(--purple); color: var(--void); font-weight: 700; text-decoration: none; white-space: nowrap; }
@@ -353,16 +315,6 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
   .hero-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); font-size: 1rem; line-height: 1.6; color: var(--soft); }
   .hero-intro p { margin: 0; }
 
-  /* the cv at a glance, straight under the hero */
-  .facts { grid-column: 1 / -1; display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr auto; padding: 0; }
-  .facts > div { padding: 1rem 1.25rem; border-left: 1px solid var(--line); }
-  .facts > div:first-child { border-left: 0; }
-  .facts dt { margin-bottom: 0.25rem; font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
-  .facts dd { margin: 0; font-family: var(--serif); font-size: 1.125rem; font-weight: 800; line-height: 1.25; }
-  .facts dd.xl { font-family: var(--mono); font-size: 2.5rem; font-weight: 700; line-height: 1; letter-spacing: -0.05em; color: var(--purple); }
-  .facts dd.sub { font-size: 1rem; font-weight: 400; color: var(--soft); }
-  .facts .go { display: flex; align-items: flex-end; }
-
   /* open to work + the uptime block: both spread to fill the row */
   .otw { grid-column: 1 / 6; display: flex; flex-direction: column; }
   .otw-big { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-family: var(--serif); font-size: 2.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
@@ -383,13 +335,6 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
   .up-grid code { display: block; margin-top: 0.25rem; font-family: var(--mono); font-size: 0.75rem; white-space: nowrap; }
   .up-grid .op { margin: 0; padding: 0 0.2em; background: var(--void); color: var(--purple); }
   .up-foot { margin: 1rem 0 0; font-family: var(--mono); font-size: 0.75rem; }
-
-  /* ---------- section heads: the page's numerals, as solid purple mono ---------- */
-  .section-head { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 0 1.25rem; margin: 0; padding: 1rem 1.25rem; }
-  .section-head::before { flex-basis: auto; margin: 0; font-family: var(--mono); font-size: 3rem; font-weight: 700; line-height: 0.8; letter-spacing: -0.06em; color: var(--purple); -webkit-text-stroke: 0; }
-  .section-h { margin: 0; font-family: var(--serif); font-size: 2rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
-  .section-meta { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
-  .section-lede { grid-column: 2 / -1; margin: 0.5rem 0 0; max-width: 46rem; font-size: 1rem; line-height: 1.55; color: var(--soft); }
 
   /* projects */
   .proj { grid-column: span 3; display: flex; flex-direction: column; gap: 0.25rem; text-decoration: none; color: var(--text); }
@@ -412,30 +357,38 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
   /* homelab */
   .pipe { grid-column: 1 / -1; }
   .pipe :global(.pipeline) { margin: 0; }
-  .drill { grid-column: 1 / -1; display: grid; grid-template-columns: 1.6fr 1fr; align-items: center; gap: 0.5rem 2.5rem; }
-  .drill .lab { grid-column: 1 / -1; margin: 0; }
-  .drill-n { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; }
+  /* on the page's columns: each number sits over a project tile's edge */
+  .drill { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; row-gap: 0.5rem; padding-left: 0; padding-right: 0; }
+  .drill .lab { grid-column: 1 / -1; margin: 0; padding: 0 1.25rem; }
+  .drill-n { grid-column: 1 / 9; display: grid; grid-template-columns: subgrid; margin: 0; }
+  .drill-n > div { grid-column: span 2; padding: 0 1.25rem; }
+  .drill-f { grid-column: 9 / -1; padding: 0 1.25rem; }
   .drill-n dt { font-family: var(--mono); font-size: 0.75rem; }
   .drill-n dd { margin: 0; font-family: var(--mono); font-size: clamp(2rem, 3.6vw, 3.5rem); font-weight: 700; line-height: 1; letter-spacing: -0.05em; }
   .drill-f { margin: 0; font-size: 1.125rem; font-style: italic; line-height: 1.45; color: var(--void); }
   .drill-f .more-l { display: inline-block; margin-top: 0.5rem; font-style: normal; }
 
   /* productions + writing: the same shape on both sides, so they end level */
-  .half { grid-column: span 6; display: flex; flex-direction: column; }
+  /* the two halves share their rows (head, line, three items, link), so
+     their items line up across the page whatever each one's length */
+  .half { grid-column: span 6; grid-row: span 6; display: grid; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+  .half-ul { grid-row: span 3; display: grid; grid-template-rows: subgrid; row-gap: 0; }
   .half .section-head { padding: 0 0 0.75rem; }
   .half-l { margin: 0 0 1rem; font-size: 1rem; line-height: 1.5; color: var(--soft); }
-  .half-ul { flex: 1; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-  .half-ul li { flex: 1; display: flex; flex-direction: column; padding: 0.5rem 0; border-top: 1px solid var(--line); }
+  .half-ul { margin: 0; padding: 0; list-style: none; }
+  .half-ul li { display: flex; flex-direction: column; padding: 0.75rem 0; border-top: 1px solid var(--line); }
   .li-m { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
   .li-h { font-family: var(--serif); font-size: 1.25rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
   .li-s { font-family: var(--mono); font-size: 0.75rem; color: var(--soft); }
   .li-a { align-self: flex-start; font-size: 1.25rem; line-height: 1.2; text-decoration: none; }
   .li-a:hover, .li-a:focus-visible { background: var(--purple); color: var(--void); }
   .li-d { margin-top: 0.125rem; font-size: 1rem; line-height: 1.4; color: var(--soft); }
-  .half > .more-l { align-self: flex-start; padding-top: 0.75rem; }
+  .half > .more-l { align-self: end; justify-self: start; margin-top: 0.75rem; }
 
   /* guestbook, full width: the ask on the left, the latest messages on the right */
-  .gb { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.3fr; gap: 2rem; }
+  .gb { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding-left: 0; padding-right: 0; }
+  .gb-l { grid-column: 1 / 6; padding: 0 1.25rem; }
+  .gb-m { grid-column: 6 / -1; padding: 0 1.25rem !important; }
   .gb-l { display: flex; flex-direction: column; }
   .gb .section-head { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0.25rem 0.75rem; align-items: baseline; padding: 0 0 0.5rem; }
   .gb .section-head::before { font-size: 1.125rem; color: var(--void); }
@@ -450,7 +403,8 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
   .gb-m:empty { display: none; }
 
   /* contact: one strip */
-  .contact { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; padding: 0; }
+  .contact { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: stretch; padding: 0; }
+  .contact > a { grid-column: span 4; }
   .contact .section-head { grid-column: 1 / -1; display: flex; justify-content: flex-start; align-items: baseline; gap: 0.25rem 0.75rem; flex-wrap: wrap; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); }
   .contact .section-head::before { font-size: 1.125rem; letter-spacing: -0.02em; }
   .contact .section-h { font-size: 1.25rem; }
@@ -460,22 +414,12 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
   .contact > a:hover, .contact > a:focus-visible { background: var(--purple); color: var(--void); }
   .contact > a:hover span, .contact > a:focus-visible span { color: var(--void); }
 
-  /* the command line: runs in the drop-down terminal */
-  .cmd { grid-column: 1 / -1; padding: 0; }
-  .cmd label { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1.25rem; font-family: var(--mono); font-size: 1rem; cursor: text; }
-  .cmd-p { color: var(--purple); font-weight: 700; white-space: nowrap; }
-  .cmd input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); font: inherit; outline: none; caret-color: var(--purple); }
-  .cmd input::placeholder { color: var(--muted); }
-  .cmd:focus-within { box-shadow: inset 0 0 0 2px var(--purple); }
-
   /* ---------- narrower ---------- */
   @media (max-width: 1180px) {
     .proj { grid-column: span 6; }
-    .facts { grid-template-columns: 1fr 1fr; }
-    .facts > div:nth-child(3) { border-left: 0; }
-    .facts > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
-    .facts .go { grid-column: 1 / -1; border-left: 0; }
-    .drill { grid-template-columns: 1fr; }
+    .drill-n { grid-column: 1 / -1; }
+    .drill-n > div { grid-column: span 3; }
+    .drill-f { grid-column: 1 / -1; margin-top: 0.75rem; }
   }
   @media (max-width: 900px) {
     .mark { grid-column: 1 / -1; padding: 1.25rem; }
@@ -483,8 +427,11 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
     .hero { grid-column: 1 / -1; padding: 1.5rem 1.25rem; }
     .hero-intro { grid-template-columns: 1fr; gap: 1rem; }
     .otw, .up, .half { grid-column: 1 / -1; }
-    .gb { grid-template-columns: 1fr; gap: 1.25rem; }
-    .contact { grid-template-columns: minmax(0, 1fr); }
+    .half { grid-row: auto; display: flex; flex-direction: column; }
+    .half-ul { display: flex; flex-direction: column; }
+    .gb-l, .gb-m { grid-column: 1 / -1; }
+    .gb-m { margin-top: 1.25rem; }
+    .contact > a { grid-column: 1 / -1; }
     .contact > a { border-left: 0; border-top: 1px solid var(--line); }
     .contact > a:nth-of-type(1) { border-top: 0; }
   }
@@ -493,16 +440,8 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
     .tick-lt, .tick-r { display: none; }
     .up-grid b { font-size: 1.75rem; }
     .up-grid code { display: none; }
-    .drill-n { grid-template-columns: 1fr 1fr; gap: 0.75rem 0; }
-    .section-head { grid-template-columns: auto 1fr; gap: 0 0.75rem; }
-    .section-head::before { font-size: 2.5rem; }
-    .section-h { font-size: 1.75rem; }
-    .section-meta, .section-lede { grid-column: 1 / -1; }
-    .section-meta { margin-top: 0.25rem; }
+    .drill-n { row-gap: 0.75rem; }
+    .drill-n > div { grid-column: span 6; }
     .also .more-l { margin-left: 0; }
-    .cmd-p { display: none; }
-    .facts { grid-template-columns: 1fr; }
-    .facts > div { border-left: 0 !important; border-top: 1px solid var(--line); }
-    .facts > div:first-child { border-top: 0; }
   }
 </style>

@@ -1,0 +1,247 @@
+/* ---------- the poster ----------
+   every page is one sheet of tiles on a 12-column grid. the 2px gaps show the
+   ink through, so they read as the same rules as the rail. sections are
+   subgrids: they keep a box (ids, scroll-spy) but their tiles sit on the
+   page's columns, so edges line up from one section to the next.
+   span helpers: .c3 .c4 .c5 .c6 .c7 .c8 .c9 .full. a row that runs out early
+   (a filtered list, an odd count) stretches its last tile to the row's end. */
+
+.poster {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 2px;
+  background: var(--white);
+  border-bottom: var(--rule);
+}
+.poster > section:not(.tile), .poster .sub {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+/* the projects island sits straight on the grid */
+.poster > astro-island, .poster .explorer { display: contents; }
+
+.poster .tile { position: relative; min-width: 0; margin: 0; padding: 1.25rem; background: var(--void); }
+.poster .full { grid-column: 1 / -1; }
+.poster .c3 { grid-column: span 3; }
+.poster .c4 { grid-column: span 4; }
+.poster .c5 { grid-column: span 5; }
+.poster .c6 { grid-column: span 6; }
+.poster .c7 { grid-column: span 7; }
+.poster .c8 { grid-column: span 8; }
+.poster .c9 { grid-column: span 9; }
+.poster .pu { background: var(--purple); color: var(--void); }
+.poster .wh { background: var(--white); color: var(--void); }
+
+.poster .lab { margin: 0 0 0.5rem; font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
+.poster .lab::before { content: '$ '; }
+.poster :is(.pu, .wh) .lab { color: var(--void); opacity: 0.75; }
+.poster .more-l { font-family: var(--mono); font-size: 0.875rem; font-weight: 700; color: var(--purple); text-decoration: none; }
+.poster .more-l:hover, .poster .more-l:focus-visible { background: var(--purple); color: var(--void); }
+.poster .pu .more-l { color: var(--void); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.poster .pu .more-l:hover, .poster .pu .more-l:focus-visible { background: var(--void); color: var(--purple); text-decoration: none; }
+
+/* the page's own head: what you'd type to get here, the title, a line on it */
+.poster .page-head {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0 1.25rem;
+  margin: 0;
+  padding: 2rem 1.25rem 1.5rem;
+}
+.poster .page-head .lab { grid-column: 1 / -1; }
+.poster .page-title { margin: 0; font-size: clamp(3rem, 6.4vw, 6rem); line-height: 0.85; letter-spacing: -0.05em; }
+.poster .page-head .section-lede { grid-column: 1 / -1; margin: 1rem 0 0; max-width: 46rem; font-size: 1.125rem; line-height: 1.5; color: var(--soft); }
+
+/* section heads: the page's numerals, solid purple mono */
+.poster .section-head { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 0 1.25rem; margin: 0; padding: 1rem 1.25rem; }
+.poster .section-head::before { flex-basis: auto; margin: 0; font-family: var(--mono); font-size: 3rem; font-weight: 700; line-height: 0.8; letter-spacing: -0.06em; color: var(--purple); -webkit-text-stroke: 0; }
+.poster .section-h { margin: 0; font-family: var(--serif); font-size: 2rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+.poster .section-meta { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+.poster .section-head .section-lede { grid-column: 2 / -1; margin: 0.5rem 0 0; max-width: 46rem; font-size: 1rem; line-height: 1.5; color: var(--soft); }
+
+/* a small heading inside a tile */
+.poster .t-h { margin: 0 0 0.75rem; font-family: var(--serif); font-size: 1.5rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+
+/* a strip of facts: label over value, split by hairlines */
+.poster .strip { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding: 0; margin: 0; }
+.poster .strip > div { grid-column: span 3; padding: 1rem 1.25rem; border-left: 1px solid var(--line); min-width: 0; }
+.poster .strip > div:first-child { border-left: 0; }
+.poster .strip dt { margin-bottom: 0.25rem; font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
+.poster .strip dd { margin: 0; font-family: var(--serif); font-size: 1.125rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.poster .strip dd.sub { font-size: 1rem; font-weight: 400; color: var(--soft); }
+.poster .strip dd.xl { font-family: var(--mono); font-size: 2.5rem; font-weight: 700; line-height: 1; letter-spacing: -0.05em; color: var(--purple); }
+.poster .strip .more-l { display: inline-block; margin-top: 0.5rem; }
+
+/* a tile that's a link: the whole thing turns purple */
+.poster a.tile { color: var(--text); text-decoration: none; }
+.poster a.tile:hover, .poster a.tile:focus-visible { background: var(--purple); outline: none; }
+.poster a.tile:hover *, .poster a.tile:focus-visible * { color: var(--void) !important; }
+.poster a.tile:hover .status-dot, .poster a.tile:focus-visible .status-dot { background: var(--void); }
+
+/* previous / next */
+.poster .pn { display: flex; flex-direction: column; gap: 0.25rem; }
+.poster .pn-d { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
+.poster .pn-n { display: flex; align-items: center; gap: 0.5rem; font-family: var(--serif); font-size: 1.5rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.poster .pn-n img { width: 1.5rem; height: 1.5rem; }
+.poster .pn.next { align-items: flex-end; text-align: right; }
+.poster .pn.blank { background: var(--void); }
+
+/* ---------- projects/ ---------- */
+.poster .features { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; gap: 2px; }
+.poster .feature { grid-column: span 6; display: flex; flex-direction: column; padding: 1.5rem 1.25rem; border: 0; transition: none; }
+.poster .feature:hover { transform: none; box-shadow: inset 0 0 0 2px var(--purple); }
+.poster .feature-summary { margin: 1rem 0 1.25rem; font-size: 1rem; }
+.poster .feature-foot { margin-top: auto; }
+.poster .archive { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; gap: 2px; }
+.poster .archive-head { grid-column: 1 / -1; display: flex; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem 1.25rem; margin: 0; padding: 1rem 1.25rem; background: var(--void); }
+.poster .archive-head .sub-h { margin: 0; font-size: 2rem; }
+.poster .cards { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; gap: 2px; border: 0; }
+.poster .card { grid-column: span 4; border: 0; }
+.poster .card:hover { box-shadow: inset 0 0 0 2px var(--purple); }
+.poster .card:nth-child(3n + 1):last-child { grid-column: span 12; }
+.poster .card:nth-child(3n + 2):last-child { grid-column: span 8; }
+.poster .archive > [aria-hidden] { display: none; }
+
+/* ---------- a project's page ---------- */
+.poster .p-head { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
+.poster .p-head .proj-logo { width: clamp(4rem, 9vw, 6rem); }
+.poster .p-head .page-title { overflow-wrap: anywhere; }
+.poster .p-head .proj-tagline { margin: 0.75rem 0 0; }
+.poster .p-back { position: absolute; top: 1.25rem; right: 1.25rem; font-family: var(--mono); font-size: 0.75rem; text-decoration: none; color: var(--muted); }
+.poster .p-back:hover, .poster .p-back:focus-visible { background: var(--purple); color: var(--void); }
+.poster .p-sum { margin: 0; max-width: 46rem; font-size: 1.25rem; line-height: 1.5; color: var(--soft); }
+.poster .p-media .vf, .poster .p-media .proj-hero { margin: 0; }
+.poster .p-media .proj-shot img { max-height: 36rem; }
+.poster .proj-details { max-width: 46rem; }
+.poster .strip .stack { margin-top: 0.25rem; }
+.poster .strip .btn { margin-top: 0.25rem; }
+
+/* ---------- cv/ ---------- */
+.poster .timeline { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; gap: 2px; margin: 0; }
+.poster .tl-item { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; gap: 2px; padding: 0; border: 0; }
+.poster .tl-item:first-child { padding: 0; }
+.poster .tl-when { grid-column: span 3; padding: 1.25rem; background: var(--void); font-size: 0.875rem; font-weight: 700; }
+.poster .tl-body { grid-column: span 9; padding: 1.25rem; background: var(--void); min-width: 0; }
+.poster .tl-role { font-size: 1.5rem; }
+.poster .tl-org { margin: 0.25rem 0 1rem; }
+.poster .tl-body > :last-child { margin-bottom: 0; }
+.poster .awards, .poster .hacks, .poster .skills { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; gap: 2px; margin: 0; border: 0; }
+.poster .awards li { grid-column: span 6; display: flex; flex-direction: column; gap: 0.25rem; padding: 1.25rem; border: 0; background: var(--void); }
+.poster .awards:not(.productions) li:nth-child(odd):last-child { grid-column: 1 / -1; }
+.poster .award-when { padding: 0; }
+.poster .hacks li { grid-column: span 4; padding: 1.25rem; border: 0 !important; background: var(--void); }
+.poster .hacks li:nth-child(3n + 1):last-child { grid-column: span 12; }
+.poster .hacks li:nth-child(3n + 2):last-child { grid-column: span 8; }
+.poster .skills > div { grid-column: span 4; display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem; border: 0; background: var(--void); }
+.poster .skills > div:nth-child(3n + 1):last-child { grid-column: span 12; }
+.poster .skills > div:nth-child(3n + 2):last-child { grid-column: span 8; }
+.poster .sub-h.tile { margin: 0; font-size: 1.5rem; }
+.poster .interests { margin: 0; }
+
+/* ---------- homelab/ ---------- */
+.poster .readout { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; gap: 2px; margin: 0; border: 0; }
+.poster .readout > div { grid-column: span 3; padding: 1.25rem; border: 0 !important; background: var(--void); }
+.poster .readout > div:nth-child(3) { background: var(--purple); color: var(--void); }
+.poster .readout dd { font-family: var(--mono); font-size: clamp(2rem, 3.6vw, 3.5rem); font-weight: 700; letter-spacing: -0.05em; }
+.poster .machines { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; gap: 2px; margin: 0; border: 0; }
+.poster .machine { grid-column: span 6; padding: 1.25rem; border: 0 !important; background: var(--void); }
+.poster .drill-text p { margin: 0 0 1rem; max-width: 46rem; color: var(--soft); }
+.poster .drill-text p:last-child { margin: 0; }
+.poster .drill-text .drill-finding { font-size: 1.125rem; font-style: italic; color: var(--text); }
+.poster .pipe .pipeline { margin: 0; }
+
+/* ---------- productions/ ---------- */
+.poster .productions { grid-column: 1 / -1; }
+.poster .awards.productions li { grid-column: span 4; }
+.poster .awards.productions li:nth-child(3n + 1):last-child { grid-column: span 12; }
+.poster .awards.productions li:nth-child(3n + 2):last-child { grid-column: span 8; }
+.poster .note { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
+
+/* ---------- writing/ ---------- */
+.poster .post-row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; gap: 2px; text-decoration: none; color: var(--text); }
+.poster .post-row time { grid-column: span 3; padding: 1.25rem; background: var(--void); font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
+.poster .post-row div { grid-column: span 9; padding: 1.25rem; background: var(--void); }
+.poster .post-row b { display: block; font-family: var(--serif); font-size: 1.5rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+.poster .post-row p { margin: 0.5rem 0 0; max-width: 46rem; color: var(--soft); }
+.poster .post-row:hover :is(time, div), .poster .post-row:focus-visible :is(time, div) { background: var(--purple); color: var(--void); }
+.poster .post-row:hover p, .poster .post-row:focus-visible p { color: var(--void); }
+.poster .post-row:focus-visible { outline: none; }
+
+/* a post: the head and foot are tiles, the reading column stays plain */
+.poster .post-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 1rem; font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
+.poster .post-body { padding: 2.5rem 1.25rem 1.5rem; }
+.poster .post-body .article { margin: 0 auto 0 0; }
+
+/* ---------- guestbook/ ---------- */
+.poster .gb-form { max-width: none; }
+.poster .pu .gb-field > span, .poster .pu .gb-note { color: var(--void); }
+.poster .pu .gb-field input, .poster .pu .gb-field textarea { border-color: var(--void); }
+.poster .pu .gb-field :is(input, textarea):focus-visible { border-color: var(--void); box-shadow: 4px 4px 0 var(--void); }
+.poster .pu .btn-primary { background: var(--void); color: var(--text); border-color: var(--void); }
+.poster .pu .gb-note.gb-err, .poster .pu .gb-shown { color: var(--void); }
+.poster .pu .t-h { font-size: 2rem; }
+.poster .gb { margin: 0; padding: 1.25rem; }
+.poster .gb .section-head { padding: 0 0 1rem; }
+.poster .gb .section-head::before { content: none; }
+.poster .gb .sub-h { font-size: 1.5rem; }
+.poster .gb-list { max-width: 46rem; }
+
+/* ---------- narrower ---------- */
+@media (max-width: 1180px) {
+  .poster .c3 { grid-column: span 6; }
+  .poster .feature { grid-column: 1 / -1; }
+  .poster .card, .poster .hacks li, .poster .skills > div, .poster .productions li { grid-column: span 6 !important; }
+  .poster :is(.card, .hacks li, .skills > div, .productions li):nth-child(odd):last-child { grid-column: 1 / -1 !important; }
+  .poster .strip > div { grid-column: span 6; }
+  .poster .strip > div:nth-child(odd) { border-left: 0; }
+  .poster .strip > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  .poster .readout > div { grid-column: span 6; }
+}
+@media (max-width: 900px) {
+  .poster :is(.c4, .c5, .c6, .c7, .c8, .c9) { grid-column: 1 / -1; }
+  .poster .tl-when, .poster .tl-body { grid-column: 1 / -1; }
+  .poster .tl-when { padding-bottom: 0; }
+  .poster .tl-item { gap: 0; }
+  .poster .awards li, .poster .machine { grid-column: 1 / -1; }
+  .poster .post-row time, .poster .post-row div { grid-column: 1 / -1; }
+  .poster .post-row { gap: 0; }
+  .poster .post-row time { padding-bottom: 0; }
+}
+@media (max-width: 560px) {
+  .poster .c3, .poster .strip > div { grid-column: 1 / -1; }
+  .poster .strip > div { border-left: 0; border-top: 1px solid var(--line); }
+  .poster .strip > div:first-child { border-top: 0; }
+  .poster .card, .poster .hacks li, .poster .skills > div, .poster .productions li { grid-column: 1 / -1 !important; }
+  .poster .page-head { padding: 1.5rem 1.25rem 1.25rem; }
+  .poster .section-head { grid-template-columns: auto minmax(0, 1fr); gap: 0 0.75rem; }
+  .poster .section-head::before { font-size: 2.5rem; }
+  .poster .section-h { font-size: 1.75rem; }
+  .poster .section-head .section-meta, .poster .section-head .section-lede { grid-column: 1 / -1; }
+  .poster .section-head .section-meta { margin-top: 0.25rem; }
+  .poster .readout > div { grid-column: 1 / -1; }
+  .poster .p-back { position: static; display: inline-block; margin-bottom: 0.75rem; }
+  .poster .post-body { padding: 1.5rem 1.25rem; }
+}
+
+/* a purple link tile flips to ink */
+.poster a.tile.pu:hover, .poster a.tile.pu:focus-visible { background: var(--white); }
+.poster .post-row { font-size: 1rem; font-weight: 400; letter-spacing: 0; line-height: 1.5; }
+.poster .post-title { grid-column: 1 / -1; max-width: 22ch; font-size: clamp(2.5rem, 5vw, 4rem); line-height: 0.95; text-wrap: balance; }
+.poster .page-head .post-meta { grid-column: 1 / -1; align-items: baseline; }
+.poster section { margin-top: 0; border-top: 0; }
+.poster .vf { padding-top: 0; }
+.poster .gb .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.25rem 1rem; flex-wrap: wrap; }
+.poster .page-head .p-head, .poster .page-head .p-back { grid-column: 1 / -1; }
+@media (max-width: 560px) {
+  .poster .page-head { grid-template-columns: minmax(0, 1fr); }
+  .poster .page-head .section-meta { margin-top: 0.5rem; }
+  .poster .page-title { font-size: clamp(2.5rem, 12vw, 3.5rem); }
+  .poster .p-back { justify-self: start; }
+}

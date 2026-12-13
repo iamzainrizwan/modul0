@@ -1,0 +1,13 @@
+---
+// a page's head tile on the poster: what you'd type to get here, the title,
+// a count, and a line on what's below (the slot)
+interface Props { title: string; cmd: string; meta?: string }
+const { title, cmd, meta } = Astro.props;
+const lede = Astro.slots.has('default');
+---
+<header class="tile page-head">
+  <p class="lab">{cmd}</p>
+  <h1 class="page-title">{title}</h1>
+  {meta && <span class="section-meta">{meta}</span>}
+  {lede && <p class="section-lede"><slot /></p>}
+</header>

@@ -5,6 +5,7 @@
 import Site from '../../layouts/Site.astro';
 import { person, featured, archive, type Project } from '../../data/profile';
 import { inline, plain } from '../../data/inline';
+import CmdLine from '../../components/CmdLine.astro';
 
 export function getStaticPaths() {
   const all = [...featured, ...archive];
@@ -36,55 +37,62 @@ const description = `${p.tagline}. ${summary}`.length > 180 ? `${p.tagline}. ${s
 ---
 
 <Site title={`${p.name} - ${person.name}`} description={description}>
-  <article class="proj">
-    <p class="proj-back"><a href={`${base}projects/`}><span aria-hidden="true">&lt;-</span> All projects</a></p>
-    <header class="proj-head">
-      <div class="proj-id">
+  <article class="poster">
+    <header class="tile page-head">
+      <p class="lab">cd projects/{p.slug}</p>
+      <a class="p-back" href={`${base}projects/`}><span aria-hidden="true">&lt;-</span> all projects</a>
+      <div class="p-head">
         {p.logo && <img class="proj-logo" src={`${base}${p.logo}`} width="96" height="96" alt="" />}
         <div>
-          <h1 class="page-title proj-title">{p.name}</h1>
+          <h1 class="page-title">{p.name}</h1>
           <p class="proj-tagline">{p.tagline}</p>
         </div>
       </div>
-      <dl class="proj-meta">
-        <div><dt>status</dt><dd><span class={`status status-${p.status}`}><span class="status-dot" aria-hidden="true" />{p.statusText}</span></dd></div>
-        <div><dt>year</dt><dd>{p.year}</dd></div>
-        <div><dt>{p.areas.length === 1 ? 'area' : 'areas'}</dt><dd>{p.areas.join(', ')}</dd></div>
-      </dl>
     </header>
 
-    <p class="proj-summary" set:html={inline(p.summary)} />
+    <dl class="tile strip">
+      <div><dt>status</dt><dd><span class={`status status-${p.status}`}><span class="status-dot" aria-hidden="true" />{p.statusText}</span></dd></div>
+      <div><dt>year</dt><dd>{p.year}</dd>{p.context && <dd class="sub">{p.context}</dd>}</div>
+      <div><dt>built with</dt><dd><ul class="stack">{p.stack.map((s) => <li>{s}</li>)}</ul></dd></div>
+      <div><dt>{p.areas.length === 1 ? 'area' : 'areas'}</dt><dd>{p.areas.join(', ')}</dd>{p.repo && <dd><a class="more-l" href={p.repo}>source on github <span aria-hidden="true">→</span></a></dd>}</div>
+    </dl>
+
+    <div class="tile full"><p class="p-sum" set:html={inline(p.summary)} /></div>
 
     {hero && (
-      <figure class="proj-shot proj-hero">
-        <a href={`${base}${hero.src}`}><img src={`${base}${hero.src}`} width={hero.width} height={hero.height} alt={hero.alt} /></a>
-        {hero.caption && <figcaption>{hero.caption}</figcaption>}
-      </figure>
+      <div class="tile full p-media">
+        <figure class="proj-shot proj-hero">
+          <a href={`${base}${hero.src}`}><img src={`${base}${hero.src}`} width={hero.width} height={hero.height} alt={hero.alt} /></a>
+          {hero.caption && <figcaption>{hero.caption}</figcaption>}
+        </figure>
+      </div>
     )}
 
     {viewfinder && (
-      <section class="vf" data-vf aria-label="Screenshots" style={`--ar: ${ar}`}>
-        <div class="vf-stage">
-          {images.map((s, i) => (
-            <figure class="proj-shot vf-shot" data-on={i === 0 ? '' : undefined}>
-              <a href={`${base}${s.src}`}><img src={`${base}${s.src}`} width={s.width} height={s.height} alt={s.alt} loading={i === 0 ? undefined : 'lazy'} /></a>
-              <figcaption><span class="vf-n">{i + 1}/{images.length}</span>{s.caption}</figcaption>
-            </figure>
-          ))}
-        </div>
-        <div class="vf-strip js-only" role="group" aria-label="Pick a screenshot (arrow keys move)">
-          {images.map((s, i) => (
-            <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`${i + 1} of ${images.length}: ${s.alt}`} tabindex={i === 0 ? 0 : -1}>
-              <img src={`${base}${s.src}`} width={s.width} height={s.height} alt="" loading="lazy" />
-            </button>
-          ))}
-        </div>
-      </section>
+      <div class="tile full p-media">
+        <section class="vf" data-vf aria-label="Screenshots" style={`--ar: ${ar}`}>
+          <div class="vf-stage">
+            {images.map((s, i) => (
+              <figure class="proj-shot vf-shot" data-on={i === 0 ? '' : undefined}>
+                <a href={`${base}${s.src}`}><img src={`${base}${s.src}`} width={s.width} height={s.height} alt={s.alt} loading={i === 0 ? undefined : 'lazy'} /></a>
+                <figcaption><span class="vf-n">{i + 1}/{images.length}</span>{s.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <div class="vf-strip js-only" role="group" aria-label="Pick a screenshot (arrow keys move)">
+            {images.map((s, i) => (
+              <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`${i + 1} of ${images.length}: ${s.alt}`} tabindex={i === 0 ? 0 : -1}>
+                <img src={`${base}${s.src}`} width={s.width} height={s.height} alt="" loading="lazy" />
+              </button>
+            ))}
+          </div>
+        </section>
+      </div>
     )}
 
     {p.details.length > 0 && (
-      <section class="proj-section" aria-labelledby="proj-details-h">
-        <h2 class="proj-h" id="proj-details-h">Details</h2>
+      <section class="tile full" aria-labelledby="proj-details-h">
+        <h2 class="t-h" id="proj-details-h">Details</h2>
         <ul class="details proj-details">
           {p.details.map((d) => <li set:html={inline(d)} />)}
         </ul>
@@ -92,8 +100,8 @@ const description = `${p.tagline}. ${summary}`.length > 180 ? `${p.tagline}. ${s
     )}
 
     {shots.length > 0 && (
-      <section class="proj-section" aria-labelledby="proj-shots-h">
-        <h2 class="proj-h" id="proj-shots-h">Screenshots</h2>
+      <section class="tile full p-media" aria-labelledby="proj-shots-h">
+        <h2 class="t-h" id="proj-shots-h">Screenshots</h2>
         <div class="proj-shots">
           {shots.map((s) => (
             <figure class="proj-shot">
@@ -105,18 +113,11 @@ const description = `${p.tagline}. ${summary}`.length > 180 ? `${p.tagline}. ${s
       </section>
     )}
 
-    <footer class="proj-foot">
-      <ul class="stack" aria-label="Built with">{p.stack.map((s) => <li>{s}</li>)}</ul>
-      <p class="proj-links">
-        {p.repo && <a class="btn btn-primary" href={p.repo}>Source on GitHub</a>}
-        {p.context && <span class="card-context">{p.context}</span>}
-      </p>
-    </footer>
-
-    <nav class="proj-nav" aria-label="More projects">
-      {prev ? <a class="proj-prev" href={page(prev)}><span class="proj-nav-dir"><span aria-hidden="true">&lt;-</span> previous</span><span class="proj-nav-name p-id">{prev.logo && <img class="p-logo p-logo-sm" src={`${base}${prev.logo}`} width="64" height="64" alt="" />}{prev.name}</span></a> : <span />}
-      {next && <a class="proj-next" href={page(next)}><span class="proj-nav-dir">next <span aria-hidden="true">-&gt;</span></span><span class="proj-nav-name p-id">{next.logo && <img class="p-logo p-logo-sm" src={`${base}${next.logo}`} width="64" height="64" alt="" />}{next.name}</span></a>}
+    <nav class="sub" aria-label="More projects">
+      {prev && <a class={`tile ${next ? 'c6' : 'full'} pn`} href={page(prev)}><span class="pn-d"><span aria-hidden="true">&lt;-</span> previous</span><span class="pn-n">{prev.logo && <img src={`${base}${prev.logo}`} width="64" height="64" alt="" />}{prev.name}</span></a>}
+      {next && <a class={`tile ${prev ? 'c6' : 'full'} pn next`} href={page(next)}><span class="pn-d">next <span aria-hidden="true">-&gt;</span></span><span class="pn-n">{next.logo && <img src={`${base}${next.logo}`} width="64" height="64" alt="" />}{next.name}</span></a>}
     </nav>
+    <CmdLine path={`~/projects/${p.slug}`} />
   </article>
 </Site>
 

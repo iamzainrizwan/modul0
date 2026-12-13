@@ -1,0 +1,16 @@
+---
+// the cv at a glance as a strip of four, on the page's columns (each over a
+// project tile's edge on home). home links on to cv/
+interface Props { link?: boolean }
+const { link = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<dl class="tile strip">
+  <div><dt>average</dt><dd class="xl">79.6%</dd><dd class="sub">predicted First</dd></div>
+  <div><dt>studying</dt><dd>Computer Science</dd><dd class="sub">King's College London, year 2</dd></div>
+  <div><dt>society</dt><dd>Treasurer</dd><dd class="sub">KCL Cyber Security Society</dd></div>
+  <div>
+    <dt>last internship</dt><dd>Infrastructure / Cloud</dd><dd class="sub">Elecosoft</dd>
+    {link && <dd><a class="more-l" href={`${base}cv/`}>open cv/ <span aria-hidden="true">→</span></a></dd>}
+  </div>
+</dl>

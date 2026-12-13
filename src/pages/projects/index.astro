@@ -1,16 +1,19 @@
 ---
 import Site from '../../layouts/Site.astro';
 import ProjectExplorer from '../../components/ProjectExplorer';
+import PageHead from '../../components/PageHead.astro';
+import CmdLine from '../../components/CmdLine.astro';
 import { person, featured, archive, areas } from '../../data/profile';
 ---
 
 <Site title={`Projects - ${person.name}`} description={`Everything ${person.name} has built: ${featured.length} featured projects and ${archive.length} more, filterable by area.`}>
-  <header class="page-head">
-    <h1 class="page-title">Projects</h1>
-    <span class="section-meta">{featured.length + archive.length} projects</span>
-  </header>
-  <p class="section-lede">Four I'd most like to talk about, in full, then everything else I've built, most recent first.</p>
-  <ProjectExplorer client:load featured={featured} archive={archive} areas={areas} />
+  <div class="poster">
+    <PageHead title="Projects" cmd="ls projects/" meta={`${featured.length + archive.length} projects`}>
+      Four I'd most like to talk about, in full, then everything else I've built, most recent first.
+    </PageHead>
+    <ProjectExplorer client:load featured={featured} archive={archive} areas={areas} />
+    <CmdLine path="~/projects" />
+  </div>
   <!-- a link to a card here (/projects/#project-x, in older posts) opens that
        project's own page instead. reruns after each router swap -->
   <script is:inline data-astro-rerun define:vars={{ slugs: [...featured, ...archive].map((p) => p.slug), base: import.meta.env.BASE_URL }}>

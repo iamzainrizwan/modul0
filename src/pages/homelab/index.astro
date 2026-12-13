@@ -1,6 +1,8 @@
 ---
 import Site from '../../layouts/Site.astro';
 import Pipeline from '../../components/Pipeline.astro';
+import PageHead from '../../components/PageHead.astro';
+import CmdLine from '../../components/CmdLine.astro';
 import { person, homelab } from '../../data/profile';
 import { inline } from '../../data/inline';
 
@@ -8,35 +10,55 @@ const ft = homelab.failureTest;
 ---
 
 <Site title={`Homelab - ${person.name}`} description="alexandria: the server my projects run on, the pipeline that deploys to it, and the monitor that watches it.">
-  <header class="page-head">
-    <h1 class="page-title">Homelab</h1>
-    <span class="section-meta">2 machines, 1 pipeline</span>
-  </header>
-  <p class="section-lede">
-    alexandria is where my projects actually run. Every change reaches it through a pipeline I built (s3ntry), and a
-    monitor I wrote tells me when something breaks.
-  </p>
-  <div id="pipeline">
-    <Pipeline />
+  <div class="poster">
+    <PageHead title="Homelab" cmd="ssh alexandria" meta="2 machines, 1 pipeline">
+      alexandria is where my projects actually run. Every change reaches it through a pipeline I built (s3ntry), and a
+      monitor I wrote tells me when something breaks.
+    </PageHead>
+
+    <section id="pipeline" aria-labelledby="pipeline-h">
+      <header class="tile section-head">
+        <h2 id="pipeline-h" class="section-h">Pipeline</h2>
+        <span class="section-meta">5 steps</span>
+      </header>
+      <div class="tile full pipe"><Pipeline /></div>
+    </section>
+
+    <section id="failure-drill" aria-labelledby="drill-h">
+      <header class="tile section-head">
+        <h2 id="drill-h" class="section-h">Failure drill</h2>
+        <span class="section-meta">{ft.trials} trials</span>
+      </header>
+      <dl class="readout">
+        <div><dt>Trials</dt><dd>{ft.trials}</dd></div>
+        <div><dt>Up/down changes caught</dt><dd>{ft.transitions}</dd></div>
+        <div><dt>Mean time to alert</dt><dd>{ft.meanAlert}</dd></div>
+        <div><dt>Poll interval</dt><dd>{ft.pollInterval}</dd></div>
+      </dl>
+      <div class="tile c9 drill-text">
+        <p>I stopped the live 1337 container five times at random points in the poll cycle and timed how long the Discord alert took to arrive, using a <a href={ft.script}>test script</a> and each message's timestamp.</p>
+        <p class="drill-finding">{ft.finding}</p>
+      </div>
+      <a class="tile c3 pu pn" href={ft.writeup}>
+        <span class="pn-d">the full write-up</span>
+        <span class="pn-n">raw timings <span aria-hidden="true">→</span></span>
+      </a>
+    </section>
+
+    <section id="machines" aria-labelledby="machines-h">
+      <header class="tile section-head">
+        <h2 id="machines-h" class="section-h">Machines</h2>
+        <span class="section-meta">{homelab.machines.length}</span>
+      </header>
+      <ul class="machines">
+        {homelab.machines.map((m) => (
+          <li class="machine">
+            <p class="machine-name">{m.name}<span>{m.role}</span></p>
+            <p set:html={inline(m.text)} />
+          </li>
+        ))}
+      </ul>
+    </section>
+    <CmdLine path="~/homelab" />
   </div>
-  <div class="drill" id="failure-drill">
-    <h2 class="sub-h">Failure drill</h2>
-    <p>I stopped the live 1337 container five times at random points in the poll cycle and timed how long the Discord alert took to arrive, using a <a href={ft.script}>test script</a> and each message's timestamp.</p>
-    <dl class="readout">
-      <div><dt>Trials</dt><dd>{ft.trials}</dd></div>
-      <div><dt>Up/down changes caught</dt><dd>{ft.transitions}</dd></div>
-      <div><dt>Mean time to alert</dt><dd>{ft.meanAlert}</dd></div>
-      <div><dt>Poll interval</dt><dd>{ft.pollInterval}</dd></div>
-    </dl>
-    <p class="drill-finding">{ft.finding}</p>
-    <p class="drill-link"><a href={ft.writeup}>Read the full write-up, with raw timings</a></p>
-  </div>
-  <ul class="machines" id="machines">
-    {homelab.machines.map((m) => (
-      <li class="machine">
-        <p class="machine-name">{m.name}<span>{m.role}</span></p>
-        <p set:html={inline(m.text)} />
-      </li>
-    ))}
-  </ul>
 </Site>

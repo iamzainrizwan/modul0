@@ -59,6 +59,19 @@ export `cv-master.tex` (it's a bullet store); the master is a source for facts o
   the name scrolls away and a bar fixed at the bottom (where you are, tap
   for top; the terminal; menu) opens the same tree upwards, clear of the
   safe-area inset; without js the tree sits under the name.
+- The poster (`src/styles/poster.css`): every page except `/terminal/`, 404,
+  admin and the fl4g page is one `<div class="poster">` (posts and project
+  pages: `<article class="poster">`) of `.tile`s on a 12-column grid whose
+  2px gaps show the ink as rules. Sections are subgrids, so tiles line up
+  across the page; span helpers `.c3`-`.c9`/`.full`, purple `.pu`, ink `.wh`,
+  `.lab` (a `$ command` label), `.more-l`, `.strip` (facts), `a.tile`
+  (whole tile turns purple). Lists that can end on a short row stretch the
+  last tile (`nth-child(3n+1):last-child`). Each page opens with
+  `PageHead.astro` and ends with `CmdLine.astro`, the command line that runs
+  what you type in the drop-down terminal. Things meant to line up share
+  columns or rows (home's facts, drill and project tiles; the productions
+  and writing halves share rows through `grid-template-rows: subgrid`).
+  Section numerals on the poster are solid purple mono.
 - `src/pages/index.astro` - home, the skim: hero, then a teaser per section
   (projects, homelab, cv, productions, writing, guestbook) that links to its
   full page, then contact. Zain wants home to stay rich for a skimming

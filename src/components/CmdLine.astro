@@ -1,0 +1,41 @@
+---
+// the command line at the foot of every poster page: what you type runs in
+// the drop-down terminal. before the drop-down has loaded, enter goes to
+// /terminal/ instead. js only (the terminal is)
+interface Props { path?: string }
+const { path = '~' } = Astro.props;
+---
+<form class="tile cmd js-only" data-cmd aria-label="Run a command in the terminal">
+  <label><span class="cmd-p" aria-hidden="true">zain@modul0:{path}$</span><input name="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="type a command. try help" aria-label="command" /></label>
+</form>
+
+<script>
+  // the router swaps pages in without reloading: wire each page's form once
+  function setupCmd() {
+    const form = document.querySelector<HTMLFormElement>('[data-cmd]');
+    if (!form || form.dataset.ready) return;
+    form.dataset.ready = '1';
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = form.querySelector('input')!;
+      const cmd = input.value.trim();
+      if (!cmd) return;
+      input.value = '';
+      input.blur();
+      if ((window as any).__quakeReady) window.dispatchEvent(new CustomEvent('modul0:terminal', { detail: { input: cmd, run: true } }));
+      else location.href = `${import.meta.env.BASE_URL}terminal/`;
+    });
+  }
+  setupCmd();
+  document.addEventListener('astro:page-load', setupCmd);
+</script>
+
+<style>
+  .cmd { grid-column: 1 / -1; padding: 0; }
+  .cmd label { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1.25rem; font-family: var(--mono); font-size: 1rem; cursor: text; }
+  .cmd-p { color: var(--purple); font-weight: 700; white-space: nowrap; }
+  .cmd input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); font: inherit; outline: none; caret-color: var(--purple); }
+  .cmd input::placeholder { color: var(--muted); }
+  .cmd:focus-within { box-shadow: inset 0 0 0 2px var(--purple); }
+  @media (max-width: 560px) { .cmd-p { display: none; } }
+</style>

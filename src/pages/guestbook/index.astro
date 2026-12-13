@@ -2,13 +2,18 @@
 import Site from '../../layouts/Site.astro';
 import { person } from '../../data/profile';
 import { api } from '../../data/api';
+import PageHead from '../../components/PageHead.astro';
+import CmdLine from '../../components/CmdLine.astro';
 ---
 
 <Site title={`Guestbook - ${person.name}`} description="Say hello, leave a review, or tell me what's broken.">
-  <h1 class="page-title">Guestbook</h1>
-  <p class="section-lede">Say hello, leave a review of the site, or tell me what's broken. Messages go up straight away.</p>
+  <div class="poster">
+  <PageHead title="Guestbook" cmd="tail guestbook">
+    Say hello, leave a review of the site, or tell me what's broken. Messages go up straight away.
+  </PageHead>
 
-  <form class="gb-form" id="sign" method="post" action={api ? `${api}/messages` : undefined} data-api={api}>
+  <form class="tile c5 pu gb-form" id="sign" method="post" action={api ? `${api}/messages` : undefined} data-api={api}>
+    <h2 class="t-h">say hello.</h2>
     <fieldset disabled={!api}>
       <legend class="sr-only">Sign the guestbook</legend>
       <label class="gb-field">
@@ -31,7 +36,7 @@ import { api } from '../../data/api';
     <p class="gb-note gb-live" role="status" aria-live="polite"></p>
   </form>
 
-  <section class="gb wall" id="wall" aria-labelledby="wall-h">
+  <section class="tile c7 gb wall" id="wall" aria-labelledby="wall-h">
     <header class="section-head">
       <h2 id="wall-h" class="sub-h">The wall</h2>
       <span class="section-meta" data-wall-meta>32 × 32</span>
@@ -63,7 +68,7 @@ import { api } from '../../data/api';
     )}
   </section>
 
-  <section class="gb" id="messages" aria-labelledby="messages-h">
+  <section class="tile full gb" id="messages" aria-labelledby="messages-h">
     <header class="section-head">
       <h2 id="messages-h" class="sub-h">Messages</h2>
       <span class="section-meta" data-gb-meta></span>
@@ -71,6 +76,8 @@ import { api } from '../../data/api';
     <ol class="gb-list" data-gb-list></ol>
     <noscript><p class="gb-empty">Messages load with JavaScript. Signing works without it.</p></noscript>
   </section>
+  <CmdLine path="~/guestbook" />
+  </div>
 </Site>
 
 <script>

@@ -1,6 +1,8 @@
 ---
 import Site from '../../layouts/Site.astro';
 import Productions from '../../components/Productions.astro';
+import PageHead from '../../components/PageHead.astro';
+import CmdLine from '../../components/CmdLine.astro';
 import { person, productions } from '../../data/profile';
 import { orgId } from '../../data/nav';
 
@@ -11,19 +13,21 @@ const groups = [...new Set(productions.map((p) => p.org))].map((org) => ({
 ---
 
 <Site title={`Productions - ${person.name}`} description={`Theatre productions ${person.name} has run lighting and sound for.`}>
-  <header class="page-head">
-    <h1 class="page-title">Productions</h1>
-    <span class="section-meta">{productions.length} named, about 15 in all</span>
-  </header>
-  <p class="section-lede">
-    Lighting and sound, from the booth. Lead technician for about 14 productions at Langley Grammar School, and lighting
-    operator with King’s Tech Crew at King’s.
-  </p>
-  {groups.map((g) => (
-    <section class="prod-group" id={orgId(g.org)} aria-label={g.org}>
-      <h2 class="sub-h">{g.org}</h2>
-      <Productions items={g.items} org={false} />
-    </section>
-  ))}
-  <p class="prod-note">These are the named ones. Smaller school events make up the rest of the 14.</p>
+  <div class="poster">
+    <PageHead title="Productions" cmd="cat productions.log" meta={`${productions.length} named, about 15 in all`}>
+      Lighting and sound, from the booth. Lead technician for about 14 productions at Langley Grammar School, and lighting
+      operator with King’s Tech Crew at King’s.
+    </PageHead>
+    {groups.map((g) => (
+      <section id={orgId(g.org)} aria-labelledby={`${orgId(g.org)}-h`}>
+        <header class="tile section-head">
+          <h2 id={`${orgId(g.org)}-h`} class="section-h">{g.org}</h2>
+          <span class="section-meta">{g.items.length} {g.items.length === 1 ? 'show' : 'shows'}</span>
+        </header>
+        <Productions items={g.items} org={false} />
+      </section>
+    ))}
+    <p class="tile full note">These are the named ones. Smaller school events make up the rest of the 14.</p>
+    <CmdLine path="~/productions" />
+  </div>
 </Site>
