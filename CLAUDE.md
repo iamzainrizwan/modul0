@@ -14,7 +14,9 @@ scripts in Site.astro and Terminal.astro and carried across router swaps.
 Colours only via tokens: `--void` is the paper, `--white` the ink. Zain's rules: square corners only (no border-radius anywhere), serif
 or monospace fonts only (Newsreader for reading/display, IBM Plex Mono for
 ui/terminal, never sans-serif), loud but minimal: hard 2px rules, hard offset
-shadows, solid purple blocks, no blur or glow.
+shadows, solid purple blocks, no blur or glow. Spacing sits on a 4px grid
+(2px for hairlines) and font sizes on one scale, both written at the top of
+`tokens.css`: new css picks from them, not in-between values.
 
 ## Accuracy is the top rule
 

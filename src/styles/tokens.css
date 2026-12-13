@@ -7,6 +7,10 @@
    (GUST font licence, from TeX Live, as woff2). it's only fetched by a page
    that has maths on it; without it phones fall back to a sans maths font. */
 @font-face { font-family: 'Latin Modern Math'; src: local('Latin Modern Math'), url('/fonts/latinmodern-math.woff2') format('woff2'); font-display: swap; }
+/* the grid: every margin, padding and gap is a multiple of 4px (0.25rem),
+   with 2px as the hairline step (the same width as the rules). font sizes
+   come from one scale: 12 14 16 18 20 24 28 32 40 48 56 64 80 96px. em and
+   vw values are relative on purpose and sit outside it. */
 :root {
   --void: #000;
   --raised: #000;
