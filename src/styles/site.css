@@ -137,7 +137,7 @@ kbd {
 .tree-toggle:hover { background: var(--purple); opacity: 0.35; }
 .tree-group > ul { margin: 0; }
 .tree-group:not(.is-open) > ul { display: none; }
-.tree-group.is-here > .tree-dir { color: var(--text); }
+.tree-group.is-here > .tree-dir:not([aria-current]) { color: var(--text); }
 /* children draw under the folder's own branch (none under the last one) */
 .tree .tree-group li a::before { content: '│  ├─ '; content: '│  ├─ ' / ''; }
 .tree .tree-group li:last-child a::before { content: '│  └─ '; content: '│  └─ ' / ''; }
@@ -942,7 +942,7 @@ html:not(.js) .js-only { display: none; }
 .article li::marker { color: var(--purple); }
 .article code { font-family: var(--mono); font-size: 0.8em; padding: 0 0.3em; border: 1px solid var(--line-strong); color: var(--text); }
 .article pre { margin: 0 0 1.5rem; padding: 1rem 1.25rem; border: var(--rule); overflow-x: auto; font-size: 0.75rem; line-height: 1.5; }
-.article pre code { padding: 0; border: none; }
+.article pre code { padding: 0; border: none; color: inherit; }
 .article blockquote { padding-left: 1rem; border-left: 4px solid var(--purple); }
 .article img { max-width: 100%; height: auto; border: var(--rule); }
 .article table { display: block; max-width: 100%; overflow-x: auto; margin: 0 0 1.75rem; border-collapse: collapse; font-size: 1rem; line-height: 1.45; }
