@@ -34,7 +34,7 @@ const minutes = Math.max(1, Math.round(words / 200));
       <p class="post-meta">
         <time datetime={post.data.date.toISOString()}>{longDate(post.data.date)}</time>
         <span>{minutes} min read</span>
-        <a class="more-l" href={`${base}blog/`}><span aria-hidden="true">&lt;-</span> all writing</a>
+        <a class="more-l" href={`${base}blog/`}><span aria-hidden="true">←</span> all writing</a>
       </p>
     </header>
     <div class="tile full post-body">
@@ -43,8 +43,8 @@ const minutes = Math.max(1, Math.round(words / 200));
       </div>
     </div>
     <nav class="sub" aria-label="More writing">
-      {older && <a class={`tile ${newer ? 'c6' : 'full'} pn`} href={`${base}blog/${older.id}/`}><span class="pn-d"><span aria-hidden="true">&lt;-</span> older</span><span class="pn-n">{older.data.title}</span></a>}
-      {newer && <a class={`tile ${older ? 'c6' : 'full'} pn next`} href={`${base}blog/${newer.id}/`}><span class="pn-d">newer <span aria-hidden="true">-&gt;</span></span><span class="pn-n">{newer.data.title}</span></a>}
+      {older && <a class={`tile ${newer ? 'c6' : 'full'} pn`} href={`${base}blog/${older.id}/`}><span class="pn-d"><span aria-hidden="true">←</span> older</span><span class="pn-n">{older.data.title}</span></a>}
+      {newer && <a class={`tile ${older ? 'c6' : 'full'} pn next`} href={`${base}blog/${newer.id}/`}><span class="pn-d">newer <span aria-hidden="true">→</span></span><span class="pn-n">{newer.data.title}</span></a>}
     </nav>
     <CmdLine path="~/writing" />
   </article>

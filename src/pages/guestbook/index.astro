@@ -28,7 +28,7 @@ import CmdLine from '../../components/CmdLine.astro';
       <div class="gb-hp" aria-hidden="true">
         <label>website <input name="website" tabindex="-1" autocomplete="off" /></label>
       </div>
-      <button class="btn btn-primary" type="submit">Sign the guestbook</button>
+      <button class="btn btn-primary" type="submit">sign the guestbook <span aria-hidden="true">→</span></button>
     </fieldset>
     {!api && <p class="gb-note gb-shown">The guestbook's offline in this build.</p>}
     <p class="gb-note" id="posted">Signed. Thanks!</p>
@@ -38,7 +38,7 @@ import CmdLine from '../../components/CmdLine.astro';
 
   <section class="tile c7 gb wall" id="wall" aria-labelledby="wall-h">
     <header class="section-head">
-      <h2 id="wall-h" class="sub-h">The wall</h2>
+      <h2 id="wall-h" class="section-h">The wall</h2>
       <span class="section-meta" data-wall-meta>32 × 32</span>
     </header>
     <p class="wall-lede">One pixel a day each, anywhere on it. Paint over whatever's there.</p>
@@ -70,7 +70,7 @@ import CmdLine from '../../components/CmdLine.astro';
 
   <section class="tile full gb" id="messages" aria-labelledby="messages-h">
     <header class="section-head">
-      <h2 id="messages-h" class="sub-h">Messages</h2>
+      <h2 id="messages-h" class="section-h">Messages</h2>
       <span class="section-meta" data-gb-meta></span>
     </header>
     <ol class="gb-list" data-gb-list></ol>

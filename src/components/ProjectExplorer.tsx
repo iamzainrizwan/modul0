@@ -46,9 +46,9 @@ function Featured({ p }: { p: Project }) {
         <div className="p-id">
           <Logo p={p} size="md" />
           <div>
-            <h2 className="feature-name">
+            <h3 className="feature-name">
               <a href={page(p)}>{p.name}</a>
-            </h2>
+            </h3>
             <p className="feature-tagline">{p.tagline}</p>
           </div>
         </div>
@@ -74,15 +74,15 @@ function Featured({ p }: { p: Project }) {
         <div className="feature-actions">
           {extra > 0 && (
             <button type="button" className="text-btn js-only" aria-expanded={all} aria-controls={listId} onClick={() => setAll(!all)}>
-              {all ? 'Show less' : `Show ${extra} more`}
+              {all ? 'show less' : `show ${extra} more`}
             </button>
           )}
           <a className="text-btn" href={page(p)} aria-label={`${p.name}: its own page`}>
-            Full page
+            page
           </a>
           {p.repo && (
             <a className="text-btn" href={p.repo}>
-              Source on GitHub
+              source
             </a>
           )}
         </div>
@@ -118,15 +118,15 @@ function ArchiveCard({ p, i, wipe }: { p: Project; i: number; wipe: boolean }) {
         <span className="card-actions">
           {expandable && (
             <button type="button" className="text-btn js-only" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
-              {open ? 'Less' : 'Details'}
+              {open ? 'less' : 'details'}
             </button>
           )}
           <a className="text-btn" href={page(p)} aria-label={`${p.name}: its own page`}>
-            Page
+            page
           </a>
           {p.repo && (
             <a className="text-btn" href={p.repo} aria-label={`${p.name} source on GitHub`}>
-              Source
+              source
             </a>
           )}
           {p.context && <span className="card-context">{p.context}</span>}
@@ -180,14 +180,19 @@ export default function ProjectExplorer({ featured, archive, areas }: { featured
   return (
     <div className="explorer">
       <div className="features" id="featured">
+        <header className="tile section-head">
+          <h2 className="section-h">Featured</h2>
+          <span className="section-meta">{featured.length} projects</span>
+        </header>
         {featured.map((p) => (
           <Featured key={p.slug} p={p} />
         ))}
       </div>
 
       <div className="archive" id="everything-else">
-        <div className="archive-head">
-          <h2 className="sub-h">Everything else</h2>
+        <header className="tile section-head archive-head">
+          <h2 className="section-h">Everything else</h2>
+          <span className="section-meta">{archive.length} projects</span>
           <div className="filters" role="group" aria-label="Filter projects by area">
             {(['All', ...areas] as const).map((a) => {
               const n = a === 'All' ? archive.length : count(a);
@@ -199,7 +204,7 @@ export default function ProjectExplorer({ featured, archive, areas }: { featured
               );
             })}
           </div>
-        </div>
+        </header>
         <p className="sr-only" aria-live="polite">{area === 'All' ? `Showing all ${shown.length} projects` : `Showing ${shown.length} ${area} projects`}</p>
         <ul className="cards">
           {shown.map((p, i) => (

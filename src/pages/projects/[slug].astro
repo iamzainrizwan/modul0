@@ -40,7 +40,7 @@ const description = `${p.tagline}. ${summary}`.length > 180 ? `${p.tagline}. ${s
   <article class="poster">
     <header class="tile page-head">
       <p class="lab">cd projects/{p.slug}</p>
-      <a class="p-back" href={`${base}projects/`}><span aria-hidden="true">&lt;-</span> all projects</a>
+      <a class="p-back" href={`${base}projects/`}><span aria-hidden="true">←</span> all projects</a>
       <div class="p-head">
         {p.logo && <img class="proj-logo" src={`${base}${p.logo}`} width="96" height="96" alt="" />}
         <div>
@@ -114,8 +114,8 @@ const description = `${p.tagline}. ${summary}`.length > 180 ? `${p.tagline}. ${s
     )}
 
     <nav class="sub" aria-label="More projects">
-      {prev && <a class={`tile ${next ? 'c6' : 'full'} pn`} href={page(prev)}><span class="pn-d"><span aria-hidden="true">&lt;-</span> previous</span><span class="pn-n">{prev.logo && <img src={`${base}${prev.logo}`} width="64" height="64" alt="" />}{prev.name}</span></a>}
-      {next && <a class={`tile ${prev ? 'c6' : 'full'} pn next`} href={page(next)}><span class="pn-d">next <span aria-hidden="true">-&gt;</span></span><span class="pn-n">{next.logo && <img src={`${base}${next.logo}`} width="64" height="64" alt="" />}{next.name}</span></a>}
+      {prev && <a class={`tile ${next ? 'c6' : 'full'} pn`} href={page(prev)}><span class="pn-d"><span aria-hidden="true">←</span> previous</span><span class="pn-n">{prev.logo && <img src={`${base}${prev.logo}`} width="64" height="64" alt="" />}{prev.name}</span></a>}
+      {next && <a class={`tile ${prev ? 'c6' : 'full'} pn next`} href={page(next)}><span class="pn-d">next <span aria-hidden="true">→</span></span><span class="pn-n">{next.logo && <img src={`${base}${next.logo}`} width="64" height="64" alt="" />}{next.name}</span></a>}
     </nav>
     <CmdLine path={`~/projects/${p.slug}`} />
   </article>
