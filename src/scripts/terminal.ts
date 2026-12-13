@@ -753,17 +753,19 @@ export function boot(terminal: HTMLElement, fs: Fs, opts: Options = {}) {
     lines.push(`<span class="dim">tip:</span> <a class="run" href="#" data-cmd="${escape(cmd)}">${escape(text)}</a>`);
   }
   lines.forEach((line, i) => setTimeout(() => print(line, undefined, '', i === lines.length - 1 ? 'entry' : 'entry boot'), i * delay));
-  setTimeout(ready, lines.length * delay);
+  // commands sent from the page wait for the boot lines, so they land after them
+  const booted = new Promise<void>((done) => setTimeout(() => (ready(), done()), lines.length * delay));
 
   return {
     focus: () => input.focus({ preventScroll: true }),
     // end whatever long egg is running (the drop-down closing)
     stop: () => egg?.(),
-    // run a command as if typed (the drop-down's tip)
-    run: (cmd: string) => {
-      run(cmd);
-      input.focus({ preventScroll: true });
-    },
+    // run a command as if typed (the drop-down's tip, home's command line)
+    run: (cmd: string) =>
+      booted.then(() => {
+        run(cmd);
+        input.focus({ preventScroll: true });
+      }),
     // put text on the command line, ready to finish and run (the page's / key)
     type: (text: string) => {
       input.value = text;

@@ -92,9 +92,9 @@ kbd {
   text-decoration: none;
 }
 .rail-name:hover { background: var(--purple); color: var(--void); --mark-sq: var(--void); }
-.rail-study { margin: 0; padding-top: 0.8rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--line); color: var(--muted); line-height: 1.45; }
+.rail-study { margin: 0; padding-top: 0.8rem; padding-bottom: 0.8rem; border-bottom: var(--rule); color: var(--muted); line-height: 1.45; }
 
-.tree { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.tree { padding: 1rem 0; border-bottom: var(--rule); }
 /* items run edge to edge so the active one is a full-width purple bar */
 .tree-root { display: block; padding: 0.18rem 1.25rem; color: var(--muted); text-decoration: none; }
 .tree-root:hover { background: var(--white); color: var(--void); }
@@ -150,7 +150,7 @@ kbd {
 /* the bottom bar is the narrow screens' nav (below) */
 .mbar { display: none; }
 
-.rail-facts { margin: 0; padding-top: 1rem; padding-bottom: 1rem; display: grid; gap: 0.8rem; border-bottom: 1px solid var(--line); }
+.rail-facts { margin: 0; padding-top: 1rem; padding-bottom: 1rem; display: grid; gap: 0.8rem; border-bottom: var(--rule); }
 .rail-facts dt { color: var(--muted); }
 .rail-facts dd { margin: 0.3rem 0 0; color: var(--text); line-height: 1.45; overflow-wrap: anywhere; }
 .rail-facts dd.mono { color: var(--purple); font-weight: 600; }
@@ -167,7 +167,7 @@ kbd {
 .uptime-maths td { padding: 0.1rem 0; white-space: nowrap; }
 .uptime-maths td:last-child { padding-left: 0.75rem; text-align: right; color: var(--purple); font-weight: 600; }
 
-.rail-links { list-style: none; margin: 0; padding-top: 1rem; padding-bottom: 1rem; display: flex; gap: 1rem; flex-wrap: wrap; }
+.rail-links { list-style: none; margin: 0; padding-top: 1rem; padding-bottom: 1rem; display: flex; gap: 1rem; flex-wrap: wrap; border-bottom: var(--rule); }
 .rail-links a { text-decoration: none; color: var(--soft); }
 .rail-links a:hover { color: var(--void); }
 
@@ -218,6 +218,11 @@ kbd {
 .rail-terminal { order: 2; margin-top: 0; }
 
 main { min-width: 0; padding: 0 clamp(1.25rem, 4vw, 3.5rem); }
+/* home is a grid of tiles (HomeBody, the "% poster"): it runs flush to the
+   rail and the edges so its 2px gutters meet the rail's rules, on a wider sheet */
+.shell:has(.poster) { max-width: 92rem; }
+main:has(> .poster) { padding: 0; }
+main:has(> .poster) .site-footer { margin: 0; padding-left: 1.25rem; padding-right: 1.25rem; border-top: 0; }
 
 /* narrow: the name sits at the top and scrolls away; the nav is a bar fixed
    at the bottom (where you are, the terminal, menu), and menu opens the

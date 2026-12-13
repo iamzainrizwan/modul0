@@ -25,6 +25,8 @@ export default function QuakeTerminal({ src }: { src: string }) {
   const opener = useRef<Element | null>(null);
   // text to put on the command line once it's open (the page's / key)
   const pending = useRef<string | null>(null);
+  // home's command line asks for its command to be run, not just typed
+  const runPending = useRef(false);
   // a new easter-egg nudge in the title bar every time it opens (none until
   // the first open, so the server render and hydration agree)
   const [tip, setTip] = useState<[string, string] | null>(null);
@@ -41,7 +43,9 @@ export default function QuakeTerminal({ src }: { src: string }) {
       }
     };
     const onOpen = (e: Event) => {
-      pending.current = (e as CustomEvent<{ input?: string }>).detail?.input ?? null;
+      const d = (e as CustomEvent<{ input?: string; run?: boolean }>).detail;
+      pending.current = d?.input ?? null;
+      runPending.current = !!d?.run;
       setOpen(true);
     };
     const warm = () => void load().catch(() => (loading.current = null));
@@ -70,7 +74,8 @@ export default function QuakeTerminal({ src }: { src: string }) {
           }
           engine.current?.focus();
           if (pending.current !== null) {
-            engine.current?.type(pending.current);
+            if (runPending.current) engine.current?.run(pending.current);
+            else engine.current?.type(pending.current);
             pending.current = null;
           }
         })
