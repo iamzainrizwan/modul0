@@ -37,7 +37,11 @@ guestbook, wall, visits.
   each `<time>`; set it there too. Check on the live api, not just the build.
 - **Bug: the homelab animation is buggy (not the admin).** It's the s3ntry
   pipeline diagram, `src/components/Pipeline.astro`, shown on `/homelab/` and
-  on home: a css pulse along the connectors that plays a pass, then again on
-  hover or focus. Zain reported it without saying what goes wrong, so ask him
+  on home; styles in `src/styles/site.css` (`.steps` to `packet-y`). The
+  steps light up in turn and a packet crosses to the alert box, for a set
+  number of passes, then again on hover or focus. First suspect, not tested:
+  hover switches `animation-iteration-count` to `infinite` on an animation
+  that already finished, so it picks up mid-cycle instead of from step 1,
+  and cuts off dead when the pointer leaves. Zain reported it without saying what goes wrong, so ask him
   for a screen recording (and the page and browser) before changing it, and
   check the fix in Firefox on both pages.
