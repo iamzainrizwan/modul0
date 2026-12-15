@@ -35,3 +35,9 @@ guestbook, wall, visits.
   (`.tick-belt :global(.tick-m time)`, `.gb-m :global(li time)` and the rest
   of those two groups). The refresh also drops the `datetime` attribute from
   each `<time>`; set it there too. Check on the live api, not just the build.
+- **Bug: the homelab animation is buggy (not the admin).** It's the s3ntry
+  pipeline diagram, `src/components/Pipeline.astro`, shown on `/homelab/` and
+  on home: a css pulse along the connectors that plays a pass, then again on
+  hover or focus. Zain reported it without saying what goes wrong, so ask him
+  for a screen recording (and the page and browser) before changing it, and
+  check the fix in Firefox on both pages.
