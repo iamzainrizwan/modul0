@@ -2,8 +2,7 @@
 // everything goes in with textContent, never innerHTML.
 export type Message = { id: number; name: string; message: string; created: string; poster?: string; reply?: string | null; replied?: string | null };
 
-const date = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+import { shortDate as date } from './date';
 
 export function renderMessages(list: HTMLElement, messages: Message[], extra?: (m: Message, li: HTMLLIElement) => void) {
   list.replaceChildren(

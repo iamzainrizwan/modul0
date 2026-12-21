@@ -25,16 +25,6 @@ guestbook, wall, visits.
 - **Retheme the admin.** `src/styles/admin.css` has its own look around the
   site's tokens; bring it in line with the poster the rest of the site uses
   (`src/styles/poster.css`). Ask Zain for the direction before building.
-- **Bug on home (not the admin): guestbook dates glued to the messages.** In
-  the ticker (`.tick-m`) and the "say hello" list (`.gb-m`), the date runs
-  into the text once the live refresh lands. The build's copy is fine. Cause:
-  the `<style>` in `src/components/HomeBody.astro` is scoped, so its rules
-  need Astro's `data-astro-cid-*` attribute, and the elements the refresh
-  script makes with `createElement` don't have it. They lose the margins,
-  the float and the colours. Fix: wrap the child selectors in `:global()`
-  (`.tick-belt :global(.tick-m time)`, `.gb-m :global(li time)` and the rest
-  of those two groups). The refresh also drops the `datetime` attribute from
-  each `<time>`; set it there too. Check on the live api, not just the build.
 - **Bug: the homelab animation is buggy (not the admin).** It's the s3ntry
   pipeline diagram, `src/components/Pipeline.astro`, shown on `/homelab/` and
   on home; styles in `src/styles/site.css` (`.steps` to `packet-y`). The

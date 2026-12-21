@@ -11,6 +11,7 @@ import { getPosts, longDate } from '../data/buildFs';
 import { inline } from '../data/inline';
 import { uptimeRows } from '../scripts/uptime';
 import { recentMessages } from '../data/messages';
+import { shortDate } from '../scripts/date';
 import { api } from '../data/api';
 import Facts from './Facts.astro';
 
@@ -20,7 +21,7 @@ const base = import.meta.env.BASE_URL;
 const ft = homelab.failureTest;
 const email = links[0];
 const rows = uptimeRows(person.birth);
-const short = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).toLowerCase();
+const short = (d: string) => shortDate(d, false).toLowerCase();
 const flat = (s: string) => s.replace(/\s+/g, ' ');
 const proj = (slug: string) => `${base}projects/${slug}/`;
 ---
@@ -31,7 +32,7 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
       <div class="tick-track" tabindex="0">
         <div class="tick-belt" data-belt>
           {messages.map((m) => (
-            <span class="tick-m"><b>{m.name}</b>: <q>{flat(m.message)}</q><time datetime={m.created}>{short(m.created)}</time></span>
+            <span class="tick-m"><b>{m.name}</b>: <q>{flat(m.message)}</q> <time datetime={m.created}>{short(m.created)}</time></span>
           ))}
         </div>
       </div>
@@ -167,7 +168,7 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
     </div>
     <ol class="gb-m" data-gb-latest>
       {messages.slice(0, 4).map((m) => (
-        <li><time datetime={m.created}>{short(m.created)}</time><b>{m.name}</b>: {flat(m.message)}</li>
+        <li><time datetime={m.created}>{short(m.created)}</time> <b>{m.name}</b>: {flat(m.message)}</li>
       ))}
     </ol>
   </section>
@@ -185,6 +186,7 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
 
 <script>
   import { uptimeParts } from '../scripts/uptime';
+  import { shortDate } from '../scripts/date';
 
   // home's moving parts. the router swaps pages in without reloading, so this
   // runs for every page it lands on (and once straight away); the marker
@@ -235,7 +237,7 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
         .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
         .then(({ messages }: { messages: { name: string; message: string; created: string }[] }) => {
           if (!messages.length) return;
-          const day = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }).toLowerCase();
+          const day = (d: string) => shortDate(d, false).toLowerCase();
           const flat = (s: string) => s.replace(/\s+/g, ' ');
           if (belt) {
             belt.replaceChildren(
@@ -247,8 +249,9 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
                 const q = document.createElement('q');
                 q.textContent = flat(m.message);
                 const t = document.createElement('time');
+                t.dateTime = m.created;
                 t.textContent = day(m.created);
-                s.append(b, ': ', q, t);
+                s.append(b, ': ', q, ' ', t);
                 return s;
               }),
             );
@@ -259,10 +262,11 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
             ...messages.slice(0, 4).map((m) => {
               const li = document.createElement('li');
               const t = document.createElement('time');
+              t.dateTime = m.created;
               t.textContent = day(m.created);
               const b = document.createElement('b');
               b.textContent = m.name;
-              li.append(t, b, ': ' + flat(m.message));
+              li.append(t, ' ', b, ': ' + flat(m.message));
               return li;
             }),
           );
@@ -287,10 +291,12 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
   .tick-belt { display: flex; width: max-content; white-space: nowrap; animation: belt var(--dur, 60s) linear infinite; }
   .tick-track:hover .tick-belt, .tick-track:focus .tick-belt { animation-play-state: paused; }
   @keyframes belt { to { transform: translateX(-50%); } }
-  .tick-m { padding-left: 2.5rem; }
-  .tick-m b { color: var(--purple); }
-  .tick-m q { color: var(--text); }
-  .tick-m time { margin-left: 0.5rem; color: var(--muted); }
+  /* the live refresh rebuilds these in js, without astro's scope attribute,
+     so everything inside the belt and the list is reached through :global */
+  .tick-belt :global(.tick-m) { padding-left: 2.5rem; }
+  .tick-belt :global(.tick-m b) { color: var(--purple); }
+  .tick-belt :global(.tick-m q) { color: var(--text); }
+  .tick-belt :global(.tick-m time) { margin-left: 0.5rem; color: var(--muted); }
   .tick-r { display: flex; align-items: center; padding: 0 1rem; border-left: var(--rule); color: var(--purple); font-weight: 700; text-decoration: none; white-space: nowrap; }
   .tick-r:hover, .tick-r:focus-visible { background: var(--purple); color: var(--void); }
   @media (prefers-reduced-motion: reduce) {
@@ -399,9 +405,9 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
   .gb-sign { align-self: flex-start; margin-top: auto; padding: 0.5rem 1rem; background: var(--void); color: var(--text); font-family: var(--mono); font-size: 0.875rem; font-weight: 700; text-decoration: none; }
   .gb-sign:hover, .gb-sign:focus-visible { background: var(--white); color: var(--void); }
   .gb-m { display: flex; flex-direction: column; justify-content: space-between; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
-  .gb-m li { padding: 0.5rem 0.75rem; background: var(--void); color: var(--text); font-family: var(--mono); font-size: 0.875rem; overflow-wrap: anywhere; }
-  .gb-m li b { color: var(--purple); }
-  .gb-m li time { float: right; margin-left: 0.75rem; font-size: 0.75rem; color: var(--muted); }
+  .gb-m :global(li) { padding: 0.5rem 0.75rem; background: var(--void); color: var(--text); font-family: var(--mono); font-size: 0.875rem; overflow-wrap: anywhere; }
+  .gb-m :global(li b) { color: var(--purple); }
+  .gb-m :global(li time) { float: right; margin-left: 0.75rem; font-size: 0.75rem; color: var(--muted); }
   .gb-m:empty { display: none; }
 
   /* contact: one strip */

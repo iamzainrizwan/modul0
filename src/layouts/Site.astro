@@ -16,6 +16,7 @@ import { cardFor } from '../data/og';
 import { ldJson } from '../data/seo';
 import { defaults as motion, testSite } from '../data/motion';
 import { ClientRouter } from 'astro:transitions';
+import { shortDate } from '../scripts/date';
 
 interface Props {
   title?: string;
@@ -167,7 +168,7 @@ const tree = await navTree(base);
           <p class="footer-sign">
             <ModMark /> modul0.dev<span data-views hidden> · <span data-views-n></span> visits</span>
             {build.short && (
-              <span class="footer-build"> · updated <time datetime={build.at} data-ago>{new Date(build.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}</time> · <a href={build.url} title="the commit this build came from">{build.short}</a></span>
+              <span class="footer-build"> · updated <time datetime={build.at} data-ago>{shortDate(build.at)}</time> · <a href={build.url} title="the commit this build came from">{build.short}</a></span>
             )}
           </p>
         </footer>
