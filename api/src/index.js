@@ -26,11 +26,15 @@
 //   DELETE /admin/drafts?slug=     delete one and its images                }
 //   PUT    /admin/drafts/images    {slug, name, base64}                     }
 //   GET    /admin/drafts/images?slug=&name=  one, as the image itself       }
+//   GET    /admin/docs             the admin's own notes, one json each:    }
+//                                  DOCS (the schedule, skipped messages)   }
+//   PUT    /admin/docs             save one: {name, text, updated}          }
 //   GET    /wall                   the pixel wall, plus how long until you can place
 //   GET    /wall.svg               the same as an image (the page without js)
 //   POST   /wall                   place one pixel: {x, y, color}, one a day each
 //   GET    /wall/history           every placement in order, for the replay
 //   GET    /admin/wall             recent placements with poster tags     } admin
+//   GET    /admin/wall/cells       who holds each cell now                }
 //   DELETE /wall?poster=tag        undo everything from one poster        }
 //   DELETE /wall?all=1             clear the wall                         }
 //
@@ -71,6 +75,8 @@ const FILE_MAX = 6_000_000; // bytes in one saved file (an image, after the page
 const DRAFT_MAX = 500_000; // bytes of markdown in one draft
 const DRAFT_IMAGE_MAX = 1_900_000; // bytes, under d1's 2 MB a value
 const DRAFTS_MAX = 50;
+const DOCS = ['schedule', 'skipped']; // what /admin/docs keeps
+const DOC_MAX = 200_000; // bytes in one
 const ORPHAN_DAYS = 7; // a draft image with no draft this long is let go (a post never saved)
 const SLUG = /^[a-z0-9][a-z0-9-]{0,80}$/;
 const IMAGE_NAME = /^[a-z0-9][a-z0-9._-]{0,80}\.(png|jpe?g|webp|gif)$/;
@@ -168,6 +174,8 @@ async function route(request, env, url, ctx) {
     ((pathname === '/admin/posts' || pathname === '/admin/content') && method === 'GET') ||
     (pathname === '/admin/files' && (method === 'PUT' || method === 'DELETE')) ||
     ((pathname === '/admin/drafts' || pathname === '/admin/drafts/images') && ['GET', 'PUT', 'DELETE'].includes(method)) ||
+    (pathname === '/admin/docs' && (method === 'GET' || method === 'PUT')) ||
+    (pathname === '/admin/wall/cells' && method === 'GET') ||
     ((pathname === '/admin/messages' || pathname === '/admin/wall' || pathname === '/admin/stats') && method === 'GET') ||
     (method === 'DELETE' && (one || pathname === '/messages' || pathname === '/wall')) ||
     (method === 'PUT' && replyTo);
@@ -183,6 +191,16 @@ async function route(request, env, url, ctx) {
     if (pathname === '/admin/files') return deleteFile(env, url.searchParams.get('path') ?? '', url.searchParams.get('sha') ?? '');
     if (pathname === '/admin/drafts') return drafts(request, env, url);
     if (pathname === '/admin/drafts/images') return draftImages(request, env, url);
+    if (pathname === '/admin/docs') return docs(request, env);
+    if (pathname === '/admin/wall/cells') {
+      // the newest placement on each cell: a scan of pixels, so only when the
+      // wall panel opens, never on the public path
+      const { results } = await env.DB.prepare(
+        `SELECT x, y, color, created, substr(ip_hash, 1, 8) AS poster FROM pixels
+         WHERE id IN (SELECT MAX(id) FROM pixels GROUP BY x, y)`,
+      ).all();
+      return json({ size: SIZE, cells: results });
+    }
     if (pathname === '/admin/wall') {
       const { results } = await env.DB.prepare(
         'SELECT id, x, y, color, created, substr(ip_hash, 1, 8) AS poster FROM pixels ORDER BY id DESC LIMIT ?',
@@ -645,6 +663,29 @@ async function drafts(request, env, url) {
      RETURNING updated`,
   ).bind(slug, text).first();
   return json({ ok: true, updated: row.updated });
+}
+
+// the admin's own notes, a json document each: here and not in the repo, which
+// is public. saving needs the version it was loaded at (`updated`, null for a
+// first save), so the phone can't overwrite what the laptop just wrote
+async function docs(request, env) {
+  if (request.method === 'GET') {
+    const { results } = await env.DB.prepare('SELECT name, text, updated FROM admin_docs').all();
+    return json({ docs: results });
+  }
+  const body = await readJson(request, DOC_MAX * 1.2);
+  if (!body) return json({ error: 'too-long' }, 413);
+  const name = String(body.name ?? '');
+  const text = String(body.text ?? '');
+  if (!DOCS.includes(name)) return json({ error: 'bad-request' }, 400);
+  if (new TextEncoder().encode(text).length > DOC_MAX) return json({ error: 'too-long' }, 413);
+  try { JSON.parse(text); } catch { return json({ error: 'bad-json' }, 400); }
+  const updated = typeof body.updated === 'string' && body.updated ? body.updated : null;
+  const now = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
+  const row = updated
+    ? await env.DB.prepare(`UPDATE admin_docs SET text = ?1, updated = ${now} WHERE name = ?2 AND updated = ?3 RETURNING updated`).bind(text, name, updated).first()
+    : await env.DB.prepare(`INSERT INTO admin_docs (name, text, updated) VALUES (?1, ?2, ${now}) ON CONFLICT (name) DO NOTHING RETURNING updated`).bind(name, text).first();
+  return row ? json({ ok: true, updated: row.updated }) : json({ error: 'stale' }, 409);
 }
 
 // images uploaded for a post that was never saved as a draft have nothing to

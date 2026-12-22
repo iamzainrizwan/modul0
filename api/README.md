@@ -82,10 +82,17 @@ sends the sha the post was loaded with, so an edit made elsewhere in between
 is refused rather than overwritten. Locally, `--var GITHUB_API:<url>` points
 it at a mock instead of GitHub.
 
+## The admin's notes
+
+`/admin/docs` keeps small private json documents (`DOCS` in `src/index.js`: the
+post schedule, and which messages need no reply) in the `admin_docs` table. A
+save sends the version it loaded, so a newer one is never overwritten. Needs
+the table: re-run `schema.sql` remotely before deploying.
+
 ## Moderating
 
-The wall's recent placements are on the same admin page, with a poster tag
-each: undo everything from one poster (the cells go back to whatever was
+The admin page draws the wall as it stands: pick a pixel to see its poster
+tag, then undo everything from one poster (the cells go back to whatever was
 under them), or clear the whole wall.
 
 Delete messages at https://modul0.dev/admin/ with the

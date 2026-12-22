@@ -89,3 +89,12 @@ CREATE TABLE IF NOT EXISTS draft_images (
   data BLOB NOT NULL,
   PRIMARY KEY (slug, name)
 );
+
+-- the admin's own notes, one json document a row (DOCS in src/index.js): the
+-- post schedule, and the messages marked as needing no reply. private, so
+-- never in the repo.
+CREATE TABLE IF NOT EXISTS admin_docs (
+  name TEXT PRIMARY KEY,
+  text TEXT NOT NULL,
+  updated TEXT NOT NULL
+);
