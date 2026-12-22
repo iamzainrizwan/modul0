@@ -70,6 +70,7 @@ const PLACE_MAX = 256; // bytes: a placement is {x, y, color}
 const HITS_DAYS = 90; // page loads kept for the stats
 const FL4G_PATH = '/fl4g_cl0udfr0n7_0ff3r/'; // the unlisted flag page: its finders are its hits
 const HIT_MAX = 512; // bytes: a hit is {path, ref}
+const RECENT_MAX = 1000; // page loads the stats send, for the visitor journeys
 const TOP_MAX = 15; // rows in each stats top list
 const FILE_MAX = 6_000_000; // bytes in one saved file (an image, after the page shrinks it)
 const DRAFT_MAX = 500_000; // bytes of markdown in one draft
@@ -521,7 +522,7 @@ async function stats(env, url) {
     q('SELECT path, COUNT(*) AS hits, COUNT(DISTINCT visitor) AS visitors FROM hits WHERE at >= ? GROUP BY path ORDER BY hits DESC LIMIT ?', TOP_MAX),
     q('SELECT ref, COUNT(*) AS hits FROM hits WHERE at >= ? AND ref IS NOT NULL GROUP BY ref ORDER BY hits DESC LIMIT ?', TOP_MAX),
     q('SELECT country, COUNT(DISTINCT visitor) AS visitors FROM hits WHERE at >= ? AND country IS NOT NULL GROUP BY country ORDER BY visitors DESC LIMIT ?', TOP_MAX),
-    q('SELECT at, path, ref, country, visitor FROM hits WHERE at >= ? ORDER BY at DESC LIMIT ?', LIST_MAX),
+    q('SELECT at, path, ref, country, visitor FROM hits WHERE at >= ? ORDER BY at DESC, id DESC LIMIT ?', RECENT_MAX),
   ]);
   return json({
     days,

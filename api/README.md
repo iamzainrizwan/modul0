@@ -66,7 +66,8 @@ for browsers sending Do Not Track or Global Privacy Control). A row keeps the
 time, the path, the referrer's host (other sites only), Cloudflare's country
 guess and the 8-character visitor tag; no IPs. Rows older than 90 days are
 pruned on each insert. The admin page reads them from `/admin/stats` (visits
-by day, top pages, referrers, countries, the latest 100 loads). Needs the
+by day, top pages, referrers, countries, the latest 1,000 loads, which the page groups into each
+visitor's journey). Needs the
 `hits` table: re-run `schema.sql` remotely before deploying.
 
 ## Posts and content

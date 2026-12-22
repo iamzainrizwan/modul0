@@ -33,7 +33,9 @@ edit, on a laptop and sometimes his phone.
 - **deploy.ts**: deploy state from github's public api, straight from the
   browser with no token (60 reads an hour), so it only polls during a deploy.
 - **jump.ts**: `/` jumps anywhere, `1` to `8` are the numbered panels.
-- **visits**: the `hits` table.
+- **visits**: the `hits` table. `journeys.ts` (tested) groups the newest 1,000
+  loads into each visitor's visits (30 quiet minutes starts a new one). A
+  visitor is a salted ip hash, so a shared network reads as one.
 
 ## To do
 

@@ -273,10 +273,13 @@ const files = [['profile', 'profile & links'], ['homelab', 'homelab'], ['product
         <table data-stats-refs><caption>referrers</caption><thead><tr><th>from</th><th>loads</th></tr></thead><tbody></tbody></table>
         <table data-stats-countries><caption>countries</caption><thead><tr><th>where</th><th>visitors</th></tr></thead><tbody></tbody></table>
       </div>
-      <details class="stats-table">
-        <summary data-stats-recent-sum>latest page loads</summary>
-        <ol class="gb-list stats-recent" data-stats-recent></ol>
-      </details>
+      <div class="jr-head">
+        <h2 class="ad-sub">Journeys <span data-jr-count></span></h2>
+        <input type="search" class="jr-q" placeholder="a visitor, page or referrer" aria-label="Filter journeys" autocomplete="off" spellcheck="false" data-jr-q />
+        <label class="jr-moved"><input type="checkbox" data-jr-moved /> more than one page</label>
+      </div>
+      <ol class="jr" data-jr></ol>
+      <p class="adm-note">A visitor is a hash of an IP address, so people on the same network (campus wifi) show up as one. Half an hour without a page load starts a new visit. The time after a page is how long until the next one.</p>
     </section>
   </main>
 

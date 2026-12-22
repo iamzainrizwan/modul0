@@ -1,6 +1,8 @@
 // visits: page loads over 7, 30 or 90 days from the worker's hits table
 import { call, explain } from './api';
-import { say, el, fmt, plural, when } from './ui';
+import { say, el, button, fmt, plural } from './ui';
+import { journeys, find, lasted, type Hit, type Visitor, type Visit } from './journeys';
+import { ago } from './time';
 
 export type Stats = {
   days: number; views: number; hits: number; visitors: number;
@@ -8,7 +10,7 @@ export type Stats = {
   pages: { path: string; hits: number; visitors: number }[];
   refs: { ref: string; hits: number }[];
   countries: { country: string; visitors: number }[];
-  recent: { at: string; path: string; ref: string | null; country: string | null; visitor: string }[];
+  recent: Hit[]; // newest first
 };
 export let stats: Stats | null = null;
 let days = 30;
@@ -32,6 +34,57 @@ function fill(sel: string, rows: (string | number)[][], empty: string) {
   );
   if (!rows.length) body.append(el('tr', {}, el('td', { colspan: '3', text: empty })));
 }
+
+// ---- journeys: each visitor's pages, in the order they opened them ----
+const PAGE = 20;
+let people: Visitor[] = [];
+let shown = PAGE;
+const base = document.querySelector<HTMLElement>('[data-login]')!.dataset.base ?? '/';
+const search = $<HTMLInputElement>('[data-jr-q]');
+const movedOnly = $<HTMLInputElement>('[data-jr-moved]');
+const clock = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+function trail(v: Visit) {
+  const total = (Date.parse(v.end) - Date.parse(v.start)) / 1000;
+  return el('div', { class: 'jr-visit' },
+    el('p', { class: 'jr-when' }, el('time', { datetime: v.start, text: clock.format(new Date(v.start)) }), ...(total ? [el('span', { text: lasted(total) })] : [])),
+    el('ol', { class: 'jr-steps' },
+      ...(v.ref ? [el('li', { class: 'jr-ref', text: `from ${v.ref}` })] : []),
+      ...v.steps.map((s) => el('li', {},
+        el('a', { href: base + s.path.replace(/^\/+/, ''), target: '_blank', rel: 'noopener', text: s.path }),
+        ...(s.times > 1 ? [el('span', { text: `×${s.times}` })] : []),
+        ...(s.stay !== null ? [el('span', { text: lasted(s.stay) })] : []),
+      )),
+    ),
+  );
+}
+// the newest few; a regular's older ones wait behind a button
+const RECENT = 4;
+function visits(v: Visitor) {
+  const box = el('div', {}, ...v.visits.slice(0, RECENT).map(trail));
+  const older = v.visits.slice(RECENT);
+  if (older.length) {
+    const more = button(`${plural(older.length, 'older visit', 'older visits')}`, () => more.replaceWith(...older.map(trail)), 'text-btn jr-older');
+    box.append(more);
+  }
+  return box;
+}
+function drawJourneys() {
+  const found = find(people, search.value, movedOnly.checked);
+  $('[data-jr-count]').textContent = found.length === people.length ? plural(people.length, 'visitor', 'visitors') : `${fmt(found.length)} of ${plural(people.length, 'visitor', 'visitors')}`;
+  const list = $('[data-jr]');
+  list.replaceChildren(...found.slice(0, shown).map((v) => el('li', {},
+    el('div', { class: 'jr-who' },
+      button(v.id, () => { search.value = search.value === v.id ? '' : v.id; shown = PAGE; drawJourneys(); }),
+      el('p', { text: [v.country, ago(v.last)].filter(Boolean).join(' · ') }),
+      el('p', { text: `${plural(v.visits.length, 'visit', 'visits')}, ${plural(v.loads, 'page load', 'page loads')}` }),
+    ),
+    visits(v),
+  )));
+  if (!found.length) list.append(el('li', { class: 'ov-empty', text: people.length ? 'None match.' : 'No page loads yet.' }));
+  if (found.length > shown) list.append(el('li', { class: 'jr-more' }, button(`show ${Math.min(PAGE, found.length - shown)} more`, () => { shown += PAGE; drawJourneys(); })));
+}
+for (const n of [search, movedOnly]) n.addEventListener('input', () => { shown = PAGE; drawJourneys(); });
 
 export async function loadStats() {
   const s = (stats = await call<Stats>(`/admin/stats?days=${days}`));
@@ -60,15 +113,9 @@ export async function loadStats() {
   fill('[data-stats-pages]', s.pages.map((p) => [p.path, p.hits, p.visitors]), 'No page loads yet.');
   fill('[data-stats-refs]', s.refs.map((r) => [r.ref, r.hits]), 'No referrers yet.');
   fill('[data-stats-countries]', s.countries.map((c) => [c.country, c.visitors]), 'Nothing yet.');
-  $('[data-stats-recent-sum]').textContent = `latest ${plural(s.recent.length, 'page load', 'page loads')}`;
-  $('[data-stats-recent]').replaceChildren(
-    ...s.recent.map((h) =>
-      el('li', {},
-        el('span', { text: h.path }),
-        el('span', { class: 'gb-poster', text: [when(h.at), h.ref && `from ${h.ref}`, h.country, `visitor ${h.visitor}`].filter(Boolean).join(' · ') }),
-      ),
-    ),
-  );
+people = journeys(s.recent);
+  shown = PAGE;
+  drawJourneys();
 }
 
 document.querySelectorAll<HTMLButtonElement>('[data-panel=visits] [data-days]').forEach((b) =>

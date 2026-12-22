@@ -390,8 +390,28 @@ html.md-focus-on, html.md-focus-on body { overflow: hidden; }
 .stats td { padding: 0.25rem 0.5rem 0.25rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .stats td:first-child { max-width: 16rem; }
 .stats td[style] { padding-left: 0.5rem; background: linear-gradient(to right, color-mix(in srgb, var(--purple) 35%, transparent) var(--bar), transparent var(--bar)); }
-.stats-recent { margin-top: 0.75rem; }
-.stats-recent li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.25rem; font-family: var(--mono); font-size: 0.75rem; padding: 0.5rem 0; }
+/* journeys: who on the left, each visit's pages in order on the right */
+.jr-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin: 1.5rem -1rem 0; padding: 0.5rem 1rem; border-top: var(--rule); border-bottom: var(--rule); }
+.jr-head .ad-sub { padding: 0; }
+.jr-q { flex: 0 1 18rem; min-width: 0; margin-left: auto; padding: 0.25rem 0.75rem; border: 1px solid var(--line-strong); background: var(--void); color: var(--text); font-family: var(--mono); font-size: 0.75rem; }
+.jr-moved { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--mono); font-size: 0.75rem; cursor: pointer; }
+.jr-moved input { appearance: none; width: 1rem; height: 1rem; margin: 0; border: 2px solid var(--text); background: var(--void); cursor: pointer; }
+.jr-moved input:checked { background: var(--purple); box-shadow: inset 0 0 0 2px var(--void); }
+.jr .jr-older { margin: 0.5rem 0 0; padding: 0; }
+.jr { list-style: none; margin: 0 -1rem; padding: 0; font-family: var(--mono); font-size: 0.75rem; }
+.jr > li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0 1rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--line-strong); }
+.jr > .ov-empty, .jr > .jr-more { display: block; }
+.jr-who p { margin: 0; color: var(--muted); }
+.jr-who .text-btn { font-size: 0.875rem; }
+.jr-visit { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0 1rem; }
+.jr-visit + .jr-visit { margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--line); }
+.jr-when { display: flex; flex-wrap: wrap; gap: 0 0.75rem; margin: 0; padding-top: 0.125rem; }
+.jr-when span, .jr-steps span { color: var(--muted); }
+.jr-steps { display: flex; flex-wrap: wrap; gap: 0.25rem 0; margin: 0; padding: 0; list-style: none; }
+.jr-steps li { display: inline-flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.jr-steps li + li::before { content: '→' / ''; margin-left: 0.5rem; color: var(--purple); font-weight: 700; }
+.jr-steps a { padding: 0 0.5rem; border: 1px solid var(--line-strong); text-decoration: none; overflow-wrap: anywhere; min-width: 0; }
+.jr-ref { color: var(--soft); }
 
 /* what sits inside a hovered (purple) link; a tap isn't a hover */
 @media (hover: hover) {
@@ -453,6 +473,9 @@ html.md-focus-on, html.md-focus-on body { overflow: hidden; }
   .md-meta .gb-field input { height: 2rem; }
   .md-preview { padding: 0 1rem 1.5rem; }
 
+  .jr > li, .jr-visit { grid-template-columns: minmax(0, 1fr); }
+  .jr-visit { margin-top: 0.5rem; gap: 0.25rem; }
+  .jr-q { flex: 1 1 100%; margin-left: 0; }
   .adm-list li { grid-template-columns: minmax(0, 1fr) auto; }
   .adm-list-title { grid-column: 1 / -1; }
   .ov-list a { grid-template-columns: minmax(0, 1fr); padding: 0.5rem; }
