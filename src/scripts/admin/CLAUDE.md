@@ -1,30 +1,44 @@
 # admin dashboard (`/admin/`)
 
-Layout `src/layouts/Admin.astro`, styles `src/styles/admin.css`, one module
-per panel here, panels picked by url hash: overview, posts, content,
-guestbook, wall, visits.
+Layout `src/layouts/Admin.astro`, page `src/pages/admin/index.astro`, styles
+`src/styles/admin.css` (the poster, `poster.css`, at a tool's density). One
+module per panel here, picked by url hash in `main.ts`: overview, posts,
+schedule, content, guestbook, wall, visits. Zain mostly uses it to write and
+edit, on a laptop and sometimes his phone.
 
-- posts: split markdown | preview in the blog's `.article` styles via
-  `marked`. Images are shrunk to 1600px webp in the browser and committed to
-  `public/blog/<slug>/`. Editor parts live in `editor/`; the link picker is
-  fed by the `data-site-links` json the admin page builds.
-- content: a form generated from each `src/data/content/*.json`, or raw json.
-- visits: the `hits` table.
+- **overview**: what to pick up next (drafts, the next post due, messages
+  with no reply, visits, the last deploy). Drawn from the other panels' data.
+- **posts**: split markdown | preview in the blog's `.article` styles via
+  `marked`. Images are shrunk to 1600px webp in the browser. Save keeps a
+  draft private and a live post live; Publish / Unpublish is its own button
+  (`save(flip)`; the hidden `draft` checkbox is only state). Editor parts live
+  in `editor/`; the link picker is fed by the `data-site-links` json the admin
+  page builds.
+- **the text box** is `editor/area.ts`: one interface over the plain textarea
+  or codemirror with vim keys (`editor/vim.ts`, `@replit/codemirror-vim`).
+  Never touch either directly from `posts.ts`. Vim is on by default for a
+  mouse and keyboard, off on a phone (which never downloads it), remembered
+  per browser. In normal and visual mode vim gets every key except ctrl+s,
+  ctrl+k, ctrl+space, alt+enter and ctrl+shift+f. `:w :q :q! :wq :x` work.
+- **schedule**: `plan.ts` is the logic (tested), `schedule.ts` the panel.
+  Autosaves. A row whose slug is a real post or draft takes its title, date
+  and state from that. Posts can be backdated, so `due` (write by) is separate
+  from the post's date. Never in the repo: it's public.
+- **content**: a form generated from each `src/data/content/*.json`
+  (`form.ts`), or raw json. cv, homelab and terminal open a tab at a time.
+  `projects.ts` is the searchable list and one project a screen, previewed by
+  the site's own card components (`src/components/ProjectPreview.tsx`).
+- **docs.ts**: the worker's `/admin/docs`, private json notes in d1 (the
+  schedule, the messages marked "no reply needed"). A stale save is refused.
+- **deploy.ts**: deploy state from github's public api, straight from the
+  browser with no token (60 reads an hour), so it only polls during a deploy.
+- **jump.ts**: `/` jumps anywhere, `1` to `8` are the numbered panels.
+- **visits**: the `hits` table.
 
 ## To do
 
-- **Post schedule section.** The admin needs its own panel for what goes up
-  when. Until then the schedule is a draft with the slug `post-schedule`
-  (a markdown table that must never be published). The panel should show each
-  post's date, slug, state (live, draft, not started) and when to write it,
-  edited in place. Read dates and state from the real posts and drafts where
-  they exist, so the two can't drift. Posts may be backdated, so keep the date
-  on the post separate from the day it's due to be written. The schedule stays
-  in D1, never in this repo (it's public). Once the panel works, move the
-  draft's rows and publishing notes over, then delete the draft.
-- **Retheme the admin.** `src/styles/admin.css` has its own look around the
-  site's tokens; bring it in line with the poster the rest of the site uses
-  (`src/styles/poster.css`). Ask Zain for the direction before building.
+- The `post-schedule` draft can be deleted once its rows are in the schedule
+  panel (it offers to bring them in). It must never be published.
 - **Bug: the homelab animation is buggy (not the admin).** It's the s3ntry
   pipeline diagram, `src/components/Pipeline.astro`, shown on `/homelab/` and
   on home; styles in `src/styles/site.css` (`.steps` to `packet-y`). The

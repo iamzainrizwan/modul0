@@ -15,10 +15,11 @@ import { picker, type SiteLink } from './editor/picker';
 import { enter, tab, pasteLink } from './editor/lists';
 import { images as imagesIn, imageMd, toFigures, codeRanges, type Img } from './editor/figures';
 import { colour } from './editor/highlight';
-import { tops } from './editor/mirror';
+import { makeArea } from './editor/area';
 import { smarten } from './editor/smart';
 import { math } from './editor/math';
 import { publish } from './publish';
+import { expectDeploy } from './deploy';
 
 export let posts: RepoFile[] = []; // live, on github
 export let drafts: Draft[] = []; // private, in d1
@@ -29,7 +30,13 @@ const DRAFT_IMAGE_MAX = 1_900_000; // a draft's images sit in d1, 2 MB a value
 
 const form = document.querySelector<HTMLFormElement>('[data-post-form]')!;
 const index = document.querySelector<HTMLElement>('[data-post-index]')!;
-const area = form.querySelector('textarea')!;
+const area = makeArea(form.querySelector<HTMLElement>('.md-write')!, form.querySelector('textarea')!, {
+  save: () => save(),
+  quit(force) {
+    if (force) { store.drop(open); saved = text(); }
+    location.hash = 'posts';
+  },
+});
 const preview = form.querySelector<HTMLElement>('[data-preview]')!;
 const base = document.querySelector<HTMLElement>('[data-login]')!.dataset.base ?? '/';
 const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
@@ -82,10 +89,11 @@ function showIndex() {
 
 export function routePosts(sub: string) {
   const target = sub ? `posts/${sub}` : 'posts';
+  document.body.classList.toggle('adm-editing', !!sub);
   if (!form.hidden && target !== open && dirty()) {
     if (!confirm('Throw away the unsaved changes?')) {
       history.replaceState(null, '', `#${open}`);
-      return;
+      return document.body.classList.add('adm-editing');
     }
     store.drop(open);
   }
@@ -101,6 +109,14 @@ export function routePosts(sub: string) {
   const d = sub === 'new' || post ? null : drafts.find((p) => p.name === sub) ?? null;
   if (sub !== 'new' && !post && !d) return say(`There's no post called ${sub}.`, true);
   edit(post, d, target);
+}
+
+// a new post with what the schedule already knows filled in
+let prefill: { slug: string; title: string; date: string } | null = null;
+export function startPost(from: { slug: string; title: string; date: string }) {
+  prefill = from;
+  if (location.hash === '#posts/new') return routePosts('new');
+  location.hash = 'posts/new';
 }
 
 function edit(live: RepoFile | null, d: Draft | null, hash: string) {
@@ -121,12 +137,20 @@ function edit(live: RepoFile | null, d: Draft | null, hash: string) {
   form.hidden = false;
   saved = text();
   slugTouched = false;
+  if (!post && prefill) {
+    field('title').value = prefill.title;
+    field('slug').value = prefill.slug;
+    slugTouched = !!prefill.slug;
+    if (prefill.date) field('date').value = prefill.date;
+  }
+  prefill = null;
   area.scrollTop = 0;
   preview.scrollTop = 0;
   offerBackup();
   state();
   render();
   (post ? area : field('title')).focus({ preventScroll: true });
+  useVim(vimWanted());
   // a draft's images are in d1, so the preview fetches them with the token
   for (const name of d?.images ?? []) {
     const url = `${base}blog/${d!.name}/${name}`;
@@ -141,6 +165,9 @@ function state() {
   if (!name && !dirty()) parts.pop();
   form.querySelector('[data-post-state]')!.textContent = parts.join(' · ');
   form.classList.toggle('md-dirty', dirty());
+  // live: save changes, or take it down. otherwise: keep it private, or publish
+  form.querySelector('[data-post-save]')!.textContent = current ? 'Save' : 'Save draft';
+  form.querySelector('[data-post-publish]')!.textContent = current ? 'Unpublish' : 'Publish';
 }
 
 // the preview: the post as the blog draws it (.article), from marked. each
@@ -221,7 +248,7 @@ const shown = (n: HTMLElement) => n.offsetParent !== null && n.clientHeight > 0;
 function measure() {
   if (geom) return geom;
   const els = [...pvBody.querySelectorAll<HTMLElement>('[data-at]')];
-  const at = tops(area, els.map((e) => Number(e.dataset.at)));
+  const at = area.tops(els.map((e) => Number(e.dataset.at)));
   const origin = preview.getBoundingClientRect().top - preview.scrollTop;
   const to = els.map((e) => e.getBoundingClientRect().top - origin - 16);
   const maxA = area.scrollHeight - area.clientHeight;
@@ -247,7 +274,7 @@ function follow(y: number, from: number[], to: number[]) {
 }
 let expect = { area: -1, preview: -1 }; // where a scroll we set will land, so it isn't followed back
 function sync(from: 'area' | 'preview') {
-  if (!shown(area) || !shown(preview)) return;
+  if (!area.visible || !shown(preview)) return;
   const g = measure();
   const [src, dst, a, b] = from === 'area' ? [area, preview, g.a, g.b] as const : [preview, area, g.b, g.a] as const;
   const y = Math.round(follow(src.scrollTop, a, b));
@@ -284,13 +311,9 @@ preview.addEventListener('click', (e) => {
 });
 
 // ---- the toolbar ----
-// insertText keeps ctrl+z working; setRangeText is the fallback
 function put(text: string, start = area.selectionStart, end = area.selectionEnd, select?: [number, number]) {
   area.focus();
-  area.setSelectionRange(start, end);
-  // an empty insert leaves chrome's caret a character early: delete instead
-  const done = text ? document.execCommand('insertText', false, text) : start === end || document.execCommand('delete');
-  if (!done) area.setRangeText(text, start, end, 'end');
+  area.replace(text, start, end);
   if (select) area.setSelectionRange(start + select[0], start + select[1]);
   render();
 }
@@ -335,6 +358,10 @@ let tabLeaves = false; // esc, then tab: tab moves focus even in a list
 area.addEventListener('keydown', (e) => {
   if (pick.keys(e)) return e.preventDefault();
   const mod = e.ctrlKey || e.metaKey;
+  // vim's normal and visual modes keep their own keys: only the ones vim has
+  // no use for there (ctrl+k, ctrl+space, alt+enter) are ours
+  const ours = (mod && !e.altKey && !e.shiftKey && (e.key.toLowerCase() === 'k' || e.code === 'Space')) || (e.key === 'Enter' && e.altKey);
+  if (area.vim && (e.key === 'Escape' || (!area.typing && !ours))) return;
   if (e.key === 'Escape') {
     tabLeaves = true;
     if (form.classList.contains('md-focus')) focusMode(false);
@@ -343,6 +370,11 @@ area.addEventListener('keydown', (e) => {
   if (e.key === 'Tab' && !mod && !e.altKey) {
     if (tabLeaves) return void (tabLeaves = false);
     if (tab(area, put, e.shiftKey)) e.preventDefault();
+    else if (area.vim && !e.shiftKey) {
+      // insert mode types it; esc, then tab, leaves the box
+      e.preventDefault();
+      put('  ');
+    }
     return;
   }
   tabLeaves = false;
@@ -371,22 +403,27 @@ area.addEventListener('keydown', (e) => {
     ACTIONS[key]();
   }
 });
-area.addEventListener('input', () => pick.update('type'));
+area.addEventListener('input', () => pick.update(area.typing ? 'type' : 'move'));
 area.addEventListener('blur', () => (tabLeaves = false));
-for (const ev of ['keyup', 'mouseup', 'focus']) area.addEventListener(ev, () => { pick.update('move'); where(); });
+for (const ev of ['keyup', 'mouseup', 'focus'] as const) area.addEventListener(ev, () => { pick.update('move'); where(); });
 
+// caught on the way down, before vim sees them
 form.addEventListener('keydown', (e) => {
   const mod = e.ctrlKey || e.metaKey;
-  if (mod && !e.shiftKey && e.key.toLowerCase() === 's') {
+  // enter in vim's : or / box is vim's, not the form's submit
+  if (e.key === 'Enter' && (e.target as Element).closest('.cm-vim-panel')) e.preventDefault();
+  if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 's') {
     e.preventDefault();
+    e.stopPropagation();
     form.requestSubmit();
   }
   if (mod && e.shiftKey && !e.altKey && e.key.toLowerCase() === 'f') {
     e.preventDefault();
+    e.stopPropagation();
     focusMode(!form.classList.contains('md-focus'));
   }
-  if (e.key === 'Escape' && e.target !== area && !pick.isOpen() && form.classList.contains('md-focus')) focusMode(false);
-});
+  if (e.key === 'Escape' && !area.host.contains(e.target as Node) && !pick.isOpen() && form.classList.contains('md-focus')) focusMode(false);
+}, true);
 // write | preview, for screens too narrow for both (and focus mode)
 function view(v: 'write' | 'preview') {
   split.dataset.view = v;
@@ -441,9 +478,43 @@ function where() {
   const picked = area.selectionEnd > pos ? countWords(v.slice(pos, area.selectionEnd)) : 0;
   const mins = Math.max(1, Math.round(total / WPM));
   statusWords.textContent = `${plural(total, 'word', 'words')}${picked ? ` (${plural(picked, 'word', 'words')} selected)` : ''} · ${mins} min read`;
-  statusHint.textContent = document.activeElement !== area ? '' : imageAt(pos) ? 'alt+enter: alt text, caption, size' : pick.inLink() && !pick.isOpen() ? 'ctrl+space: link to the site' : '';
+  statusHint.textContent = !area.focused ? '' : imageAt(pos) ? 'alt+enter: alt text, caption, size' : pick.inLink() && !pick.isOpen() ? 'ctrl+space: link to the site' : '';
 }
-document.addEventListener('selectionchange', () => document.activeElement === area && where());
+document.addEventListener('selectionchange', () => area.focused && where());
+
+// ---- vim: on by default with a keyboard and mouse, off on a phone; this
+// browser remembers the choice ----
+const VIM = 'modul0-admin-vim';
+const vimBtn = form.querySelector<HTMLButtonElement>('[data-md-vim]')!;
+const vimMode = form.querySelector<HTMLElement>('[data-md-mode]')!;
+const vimWanted = () => {
+  let kept: string | null = null;
+  try { kept = localStorage.getItem(VIM); } catch {}
+  return kept ? kept === 'on' : matchMedia('(pointer: fine)').matches;
+};
+area.onLayout(() => (geom = null));
+area.onMode(() => {
+  vimBtn.setAttribute('aria-pressed', String(area.vim));
+  form.classList.toggle('md-vim', area.vim);
+  vimMode.hidden = !area.vim;
+  vimMode.textContent = area.mode;
+  vimMode.dataset.mode = area.mode;
+});
+async function useVim(on: boolean) {
+  vimBtn.setAttribute('aria-pressed', String(on));
+  try {
+    await area.setVim(on);
+  } catch {
+    vimBtn.setAttribute('aria-pressed', 'false');
+    say('Couldn’t load the vim keys, so this is the plain editor.', true);
+  }
+}
+vimBtn.addEventListener('click', () => {
+  const on = !area.vim;
+  try { localStorage.setItem(VIM, on ? 'on' : 'off'); } catch {}
+  area.focus();
+  useVim(on);
+});
 
 // broken links to the site and images without alt text, like an ide's problems
 const problemsBtn = form.querySelector<HTMLButtonElement>('[data-md-problems-btn]')!;
@@ -486,7 +557,7 @@ function lint() {
       b.addEventListener('click', () => {
         area.focus();
         area.setSelectionRange(f.at, f.end);
-        const y = tops(area, [f.at])[0];
+        const y = area.tops([f.at])[0];
         area.scrollTop = Math.max(0, y - area.clientHeight / 3);
       });
       li.append(b, ` ${f.text}`);
@@ -599,7 +670,7 @@ restoreBar.querySelector('[data-md-restore-yes]')!.addEventListener('click', () 
   field('title').value = f.title;
   field('date').value = f.date;
   field('description').value = f.description;
-  field('draft').checked = f.draft;
+  field('draft').checked = !current; // publishing is its own button
   area.value = b.body ?? f.body; // exactly as typed
   render();
   area.focus();
@@ -717,12 +788,12 @@ area.addEventListener('paste', (e) => {
 area.addEventListener('dragover', (e) => {
   if (e.dataTransfer?.types.includes('Files')) {
     e.preventDefault();
-    area.classList.add('md-drop');
+    area.host.classList.add('md-drop');
   }
 });
-area.addEventListener('dragleave', () => area.classList.remove('md-drop'));
+area.addEventListener('dragleave', () => area.host.classList.remove('md-drop'));
 area.addEventListener('drop', (e) => {
-  area.classList.remove('md-drop');
+  area.host.classList.remove('md-drop');
   const files = [...(e.dataTransfer?.files ?? [])];
   if (!files.length) return;
   e.preventDefault();
@@ -755,21 +826,30 @@ function afterSave(slug: string, body: string, live: RepoFile | null, d: Draft |
   }
 }
 
-form.addEventListener('submit', async (e) => {
+form.addEventListener('submit', (e) => {
   e.preventDefault();
-  if (!form.reportValidity()) return;
-  if (uploading) return say('Wait for the upload to finish.', true);
-  if (saving) return;
+  save();
+});
+form.querySelector('[data-post-publish]')!.addEventListener('click', () => save(true));
+
+// save as it is (a draft stays private, a live post stays live), or `flip` it:
+// publish a draft, unpublish a live post. true once it's saved
+async function save(flip = false): Promise<boolean> {
+  const fail = (why: string) => (say(why, true), false);
+  if (!form.reportValidity()) return false;
+  if (uploading) return fail('Wait for the upload to finish.');
+  if (saving) return false;
   const slug = field('slug').value;
   const isNew = !current && !draft;
-  if (isNew && [...posts, ...drafts].some((p) => p.name === slug)) return say(`There's already a post called ${slug}.`, true);
+  if (isNew && [...posts, ...drafts].some((p) => p.name === slug)) return fail(`There's already a post called ${slug}.`);
+  field('draft').checked = flip ? !!current : !current;
   const body = text();
   const path = `${dir}/${slug}.md`;
   saving = true;
   try {
     if (field('draft').checked) {
       // a live post ticked back to draft comes off the site
-      if (current && !confirm(`Unpublish ${slug}? It comes off the live site and back to your private drafts. Its images stay public.`)) return;
+      if (current && !confirm(`Unpublish ${slug}? It comes off the live site and back to your private drafts. Its images stay public.`)) return false;
       const updated = await saveDraft(slug, body, draft?.updated);
       const d: Draft = { name: slug, text: body, updated, images: [...draftNames(slug)] };
       drafts = [...drafts.filter((p) => p.name !== slug), d];
@@ -778,9 +858,11 @@ form.addEventListener('submit', async (e) => {
         posts = posts.filter((p) => p.name !== slug);
       }
       afterSave(slug, body, null, d);
-      return say(`Saved ${slug} privately. Drafts never touch GitHub.`);
+      if (flip) expectDeploy();
+      say(flip ? `Unpublished ${slug}. It's a private draft again.` : `Saved ${slug} privately.`);
+      return true;
     }
-    if (draft && !confirm(`Publish ${slug}? It's committed to the public repo and goes live in about two minutes.`)) return;
+    if (flip && !confirm(`Publish ${slug}? It's committed to the public repo and goes live in about two minutes.`)) return false;
     // only the images the post still uses: the rest go with the draft
     const names = [...draftNames(slug)].filter((n) => body.includes(`/blog/${slug}/${n}`));
     const { sha, dropped } = await publish(
@@ -802,14 +884,18 @@ form.addEventListener('submit', async (e) => {
       draftImageNames.delete(slug);
     }
     afterSave(slug, body, post, null);
-    if (!dropped) return say(`Published ${slug}, but couldn't remove its private draft. Save again to retry.`, true);
-    say(`Saved ${slug}. Live in about two minutes.`);
+    expectDeploy();
+    if (!dropped) return fail(`Published ${slug}, but couldn't remove its private draft. Save again to retry.`);
+    say(`${flip ? 'Published' : 'Saved'} ${slug}. The top bar says when it's live.`);
+    return true;
   } catch (err) {
-    say(explain(err), true);
+    return fail(explain(err));
   } finally {
     saving = false;
+    field('draft').checked = !current; // a cancelled or failed publish is still a draft
+    state();
   }
-});
+}
 
 form.querySelector('[data-post-delete]')!.addEventListener('click', async () => {
   const target = current ?? draft;
@@ -822,6 +908,7 @@ form.querySelector('[data-post-delete]')!.addEventListener('click', async () => 
     if (current) {
       await deleteFile(current.path, current.sha);
       posts = posts.filter((p) => p !== current);
+      expectDeploy();
     } else {
       await deleteDraft(target.name);
       drafts = drafts.filter((p) => p !== target);

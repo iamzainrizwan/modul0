@@ -37,7 +37,7 @@ export function explain(e: unknown): string {
   if (e.status === 401) return 'Wrong token.';
   if (e.status === 429) return 'Too many requests: wait a minute.';
   if (e.code === 'conflict') return 'That changed on GitHub since it loaded (or the name is taken). Reload and try again.';
-  if (e.code === 'stale') return 'This draft was saved from another tab since it loaded. Copy your text somewhere, reload, and merge.';
+  if (e.code === 'stale') return 'This was saved from another tab or device since it loaded. Copy your changes somewhere, reload, and merge.';
   if (e.code === 'no-github') return 'Editing needs the worker’s GITHUB_TOKEN secret.';
   if (e.code === 'bad-json') return 'That isn’t valid JSON.';
   if (e.code === 'too-long') return 'That’s too big to save.';
@@ -75,3 +75,9 @@ export async function draftImage(slug: string, name: string): Promise<Blob> {
 
 export const deleteFile = (path: string, sha: string) =>
   call(`/admin/files?path=${encodeURIComponent(path)}&sha=${sha}`, { method: 'DELETE' });
+
+// the admin's own notes (the schedule, skipped messages): json, in d1
+export type Doc = { name: string; text: string; updated: string };
+export const loadDocs = () => call<{ docs: Doc[] }>('/admin/docs').then((d) => d.docs);
+export const saveDoc = (name: string, text: string, updated: string | null) =>
+  call<{ updated: string }>('/admin/docs', { method: 'PUT', body: JSON.stringify({ name, text, updated }) }).then((d) => d.updated);

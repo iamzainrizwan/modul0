@@ -3,6 +3,7 @@
 // site's tokens and type so the post preview looks like the real thing
 import '../styles/tokens.css';
 import '../styles/site.css';
+import '../styles/poster.css';
 import '../styles/admin.css';
 import ModMark from '../components/ModMark.astro';
 
@@ -13,7 +14,7 @@ const base = import.meta.env.BASE_URL;
 <html lang="en-GB">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#000000" />
     <meta name="robots" content="noindex" />
     <title>Admin - modul0</title>
@@ -24,6 +25,7 @@ const base = import.meta.env.BASE_URL;
   </head>
   <body class="adm">
     <script is:inline>
+      document.documentElement.classList.add('js');
       // same theme as the site (src/scripts/theme.ts): dark unless chosen light
       try {
         if (localStorage.getItem('modul0-theme') === 'light') {

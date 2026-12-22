@@ -4,7 +4,7 @@
 //   ctrl+k: a search box under the caret; pick a page, or paste any url.
 //   it links the selected text, or the page's own title if nothing's selected
 // arrows choose, enter or tab inserts, esc closes.
-import { caretBox } from './mirror';
+import type { Area } from './area';
 import { codeRanges } from './figures';
 
 export type SiteLink = { path: string; title: string; kind: string; hint?: string; old?: boolean };
@@ -46,7 +46,7 @@ export function rank(links: SiteLink[], query: string) {
   return scored.sort((a, b) => b.s - a.s || a.i - b.i).slice(0, MAX).map((x) => x.l);
 }
 
-export function picker(area: HTMLTextAreaElement, host: HTMLElement, links: () => SiteLink[], put: Put, origin: string) {
+export function picker(area: Area, host: HTMLElement, links: () => SiteLink[], put: Put, origin: string) {
   const box = document.createElement('div');
   box.className = 'md-pick';
   box.hidden = true;
@@ -138,7 +138,7 @@ export function picker(area: HTMLTextAreaElement, host: HTMLElement, links: () =
 
   function place() {
     const at = mode === 'inline' && ctx ? ctx.start : sel[0];
-    const c = caretBox(area, at);
+    const c = area.caretBox(at);
     const a = area.getBoundingClientRect();
     const h = host.getBoundingClientRect();
     const w = Math.min(30 * 16, h.width - 16);
@@ -284,7 +284,7 @@ export function picker(area: HTMLTextAreaElement, host: HTMLElement, links: () =
     return false;
   }
 
-  area.addEventListener('blur', () => setTimeout(() => mode === 'inline' && document.activeElement !== area && close(), 0));
+  area.addEventListener('blur', () => setTimeout(() => mode === 'inline' && !area.focused && close(), 0));
   area.addEventListener('scroll', () => mode && place());
   window.addEventListener('resize', () => mode && place());
 

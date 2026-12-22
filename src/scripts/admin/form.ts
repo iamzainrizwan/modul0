@@ -19,7 +19,18 @@ const title = (o: Obj, i: number) => String(['name', 'title', 'org', 'label', 'g
 // an empty copy of a value, for a new array item
 const blank = (v: Json): Json => (Array.isArray(v) ? [] : isObj(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, blank(x)])) : typeof v === 'number' ? 0 : typeof v === 'boolean' ? false : '');
 
-export function buildForm(root: Obj, hints: Hints, changed: () => void): HTMLElement {
+// `only`: just these of the root's keys (a tab of a bigger file)
+export function buildForm(root: Json, hints: Hints, changed: () => void, only?: string[]): HTMLElement {
+  return forms(hints, changed).object(root as Obj, '', undefined, only);
+}
+// one item of an array, on its own
+export function buildItem(arr: Json[], i: number, path: string, hints: Hints, changed: () => void): HTMLElement {
+  return forms(hints, changed).object(arr[i] as Obj, `${path}.*`, arr.filter(isObj));
+}
+// an empty one, shaped like the last
+export const blankLike = (arr: Json[]): Json => (arr.length ? blank(arr[arr.length - 1]) : {});
+
+function forms(hints: Hints, changed: () => void) {
   // a text field; optional keys (missing from some siblings) vanish when emptied
   function text(parent: Obj | Json[], key: string | number, path: string, name: string, optional = false) {
     const value = String((parent as any)[key] ?? '');
@@ -76,11 +87,12 @@ export function buildForm(root: Obj, hints: Hints, changed: () => void): HTMLEle
     return scalar(parent, key, path, String(key), false);
   }
 
-  function object(o: Obj, path: string, siblings: Obj[] = [o]) {
+  function object(o: Obj, path: string, siblings: Obj[] = [o], only?: string[]) {
     // every key any sibling has, so a missing optional field can be filled in
     const keys = [...new Set(siblings.flatMap((s) => Object.keys(s)))];
     const box = el('div', { class: 'cf-obj' });
     for (const k of keys) {
+      if (only && !only.includes(k)) continue;
       const optional = siblings.some((s) => !(k in s));
       if (!(k in o)) {
         // shaped like a sibling's: an absent string field shows empty
@@ -163,5 +175,5 @@ export function buildForm(root: Obj, hints: Hints, changed: () => void): HTMLEle
     return box;
   }
 
-  return object(root, '');
+  return { object };
 }

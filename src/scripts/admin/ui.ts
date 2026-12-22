@@ -3,7 +3,11 @@ export function say(text: string, err = false) {
   const live = document.querySelector<HTMLElement>('[data-live]')!;
   live.textContent = text;
   live.classList.toggle('adm-err', err);
+  // good news clears itself; a problem stays until the next thing happens
+  clearTimeout(quiet);
+  if (text && !err) quiet = window.setTimeout(() => (live.textContent = ''), 8000);
 }
+let quiet = 0;
 
 type Props = { class?: string; text?: string; [attr: string]: string | boolean | undefined };
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props = {}, ...kids: (Node | string)[]) {

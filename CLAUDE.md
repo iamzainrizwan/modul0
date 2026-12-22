@@ -216,7 +216,7 @@ export `cv-master.tex` (it's a bullet store); the master is a source for facts o
   `description`, optional `draft: true` (hides it in production). Drafts
   never go to GitHub (the repo's history is public and shows every edit):
   they live in the worker's D1 (`drafts`, `draft_images`), edited from the
-  admin, and unticking draft publishes (images committed first, then the
+  admin, and its Publish button publishes (images committed first, then the
   post, then the draft deleted). The worker refuses to commit a post marked
   `draft: true`. The gitignored `src/content/blog/drafts/` is for local
   drafts (dev only, same slug); D1 is the source once a draft is there. Schema in
@@ -284,8 +284,9 @@ accuracy rule: don't add facts there that profile.ts doesn't have.
 ## Commands
 
 No linter. `npm test` (node's own runner,
-no deps; node >= 22.6) covers the two things that must not break quietly:
-the worker's draft guard (`api/src/draft.js`) and the admin's publish order
+no deps; node >= 22.6) covers the things that must not break quietly:
+the worker's draft guard (`api/src/draft.js`), the post schedule
+(`src/scripts/admin/plan.ts`) and the admin's publish order
 (`src/scripts/admin/publish.ts`). Otherwise the checks are `npm run build`
 passing plus the screenshot pass below.
 `astro.config.mjs` reads `SITE`/`BASE` env vars (defaults: modul0.dev, `/`)

@@ -6,6 +6,8 @@
 //   pasting a url over selected text makes it a link
 import { codeRanges } from './figures';
 
+type Text = { readonly value: string; readonly selectionStart: number; readonly selectionEnd: number };
+
 type Put = (text: string, start: number, end: number, select?: [number, number]) => void;
 const ITEM = /^(\s*(?:>\s?)*)(\s*)([-*+]|\d{1,9}[.)])([ \t]+)(\[[ xX]\][ \t]+)?/;
 const QUOTE = /^(\s*(?:>[ \t]?)+)/;
@@ -17,7 +19,7 @@ function lineAt(v: string, pos: number) {
 }
 
 // the start and end of every line the selection touches
-function lines(area: HTMLTextAreaElement) {
+function lines(area: Text) {
   const v = area.value;
   const s = lineAt(v, area.selectionStart).s;
   // a selection ending at the very start of a line doesn't take that line
@@ -26,7 +28,7 @@ function lines(area: HTMLTextAreaElement) {
   return { s, e };
 }
 
-export function enter(area: HTMLTextAreaElement, put: Put): boolean {
+export function enter(area: Text, put: Put): boolean {
   const v = area.value;
   const pos = area.selectionStart;
   if (pos !== area.selectionEnd) return false;
@@ -54,7 +56,7 @@ export function enter(area: HTMLTextAreaElement, put: Put): boolean {
   return true;
 }
 
-export function tab(area: HTMLTextAreaElement, put: Put, out: boolean): boolean {
+export function tab(area: Text, put: Put, out: boolean): boolean {
   const v = area.value;
   const { s, e } = lines(area);
   const block = v.slice(s, e);
@@ -92,7 +94,7 @@ export function tab(area: HTMLTextAreaElement, put: Put, out: boolean): boolean 
 }
 
 // a url pasted over selected text (one line, not a url itself) links it
-export function pasteLink(area: HTMLTextAreaElement, put: Put, text: string, local: (u: string) => string): boolean {
+export function pasteLink(area: Text, put: Put, text: string, local: (u: string) => string): boolean {
   const url = text.trim();
   if (!/^(https?:\/\/|mailto:)\S+$/.test(url)) return false;
   const s = area.selectionStart;

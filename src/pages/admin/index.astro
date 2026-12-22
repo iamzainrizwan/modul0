@@ -3,6 +3,7 @@ import Admin from '../../layouts/Admin.astro';
 import { api } from '../../data/api';
 import { cards } from '../../data/og';
 import { featured, archive } from '../../data/profile';
+import ProjectPreview from '../../components/ProjectPreview';
 const base = import.meta.env.BASE_URL;
 // everything a post can link to on the site, for the editor's link picker
 // (src/scripts/admin/editor/picker.ts) and its broken-link check. sections are
@@ -23,50 +24,61 @@ const siteLinks = [
   // forwards to the page, so the link check accepts it; the picker doesn't offer it
   ...[...featured, ...archive].map((p) => ({ path: `${base}projects/#project-${p.slug}`, title: p.name, kind: 'project', old: true })),
 ];
-// the content files, in the order the nav lists them (src/data/content/*.json)
-const content = [
-  ['profile', 'profile & links'],
-  ['projects', 'projects'],
-  ['homelab', 'homelab'],
-  ['cv', 'cv'],
-  ['productions', 'productions'],
-  ['terminal', 'terminal files'],
-];
+// the panels, in nav order. the first eight have a number key; the smaller
+// content files sit under them. `short`: the phone's bottom bar
+const nav = [
+  ['overview', 'overview', true],
+  ['posts', 'posts', true],
+  ['schedule', 'schedule', false],
+  ['content/projects', 'projects', true],
+  ['content/cv', 'cv', false],
+  ['guestbook', 'guestbook', true],
+  ['wall', 'wall', false],
+  ['visits', 'visits', false],
+] as const;
+const files = [['profile', 'profile & links'], ['homelab', 'homelab'], ['productions', 'productions'], ['terminal', 'terminal files']];
 ---
 
 <Admin>
-  <form slot="top" class="adm-login" data-login data-api={api} data-base={base}>
-    <label>
-      <span class="sr-only">admin token</span>
-      <input name="token" type="password" placeholder="admin token" autocomplete="current-password" required disabled={!api} />
-    </label>
-    <button class="btn btn-primary" type="submit" disabled={!api}>Log in</button>
-    <button class="btn" type="button" data-logout hidden>Log out</button>
-  </form>
+  <Fragment slot="top">
+    <button class="top-jump" type="button" data-jump>jump to… <kbd>/</kbd></button>
+    <a class="top-deploy" data-deploy target="_blank" rel="noopener" hidden></a>
+    <button class="text-btn top-out" type="button" data-logout>log out</button>
+  </Fragment>
 
   <nav class="adm-nav" aria-label="Admin">
-    <a href="#overview">overview</a>
-    <a href="#posts">posts</a>
-    <p class="adm-nav-group">content</p>
-    {content.map(([id, label]) => <a class="adm-sub" href={`#content/${id}`}>{label}</a>)}
-    <a href="#guestbook">guestbook</a>
-    <a href="#wall">wall</a>
-    <a href="#visits">visits</a>
+    {nav.map(([id, label], i) => <a href={`#${id}`} data-key={i + 1} data-name={label}><i aria-hidden="true">{i + 1}</i>{label}</a>)}
+    <p class="adm-nav-group">$ ls content/</p>
+    {files.map(([id, label]) => <a class="adm-sub" href={`#content/${id}`} data-name={label}>{label}</a>)}
     <a class="adm-out" href={base}>view the site ↗</a>
   </nav>
 
   <main class="adm-main">
-    <p class="adm-live" role="status" aria-live="polite" data-live>{api ? 'Log in with the worker’s ADMIN_TOKEN. It’s only kept in this browser.' : 'The API isn’t set in this build (PUBLIC_API), so there’s nothing to manage.'}</p>
+    <p class="adm-live" role="status" aria-live="polite" data-live></p>
     <noscript><p>The admin needs JavaScript.</p></noscript>
 
+    <form class="adm-login" data-login data-api={api} data-base={base}>
+      <h1 class="adm-h">Log in</h1>
+      <p class="adm-note">{api ? 'The worker’s ADMIN_TOKEN. It’s only kept in this browser.' : 'The API isn’t set in this build (PUBLIC_API), so there’s nothing to manage.'}</p>
+      <label>
+        <span class="sr-only">admin token</span>
+        <input name="token" type="password" placeholder="admin token" autocomplete="current-password" required disabled={!api} />
+      </label>
+      <button class="btn btn-primary" type="submit" disabled={!api}>Log in</button>
+    </form>
+
     <section data-panel="overview" aria-labelledby="ov-h" hidden>
-      <h1 id="ov-h" class="adm-h">Overview</h1>
-      <div class="adm-tiles" data-tiles></div>
-      <p class="adm-actions">
+      <header class="adm-head">
+        <h1 id="ov-h" class="adm-h">Overview</h1>
         <a class="btn btn-primary" href="#posts/new">New post</a>
-        <a class="btn" href="#content/profile">Edit profile</a>
-        <a class="btn" href="#guestbook">Messages</a>
-      </p>
+      </header>
+      <div class="poster ov">
+        <section class="tile c8"><h2 class="lab">ls drafts/</h2><div data-ov="drafts"></div></section>
+        <section class="tile c4 pu"><h2 class="lab">next --up</h2><div data-ov="next"></div></section>
+        <section class="tile c6"><h2 class="lab">guestbook --unanswered</h2><div data-ov="messages"></div></section>
+        <section class="tile c3"><h2 class="lab">visits --today</h2><div data-ov="visits"></div></section>
+        <section class="tile c3"><h2 class="lab">deploy --last</h2><div data-ov="deploy"></div></section>
+      </div>
     </section>
 
     <section data-panel="posts" aria-labelledby="posts-h" hidden>
@@ -75,24 +87,25 @@ const content = [
           <h1 id="posts-h" class="adm-h">Posts</h1>
           <a class="btn btn-primary" href="#posts/new">New post</a>
         </header>
-        <p class="adm-note">Drafts are private: they're kept by the worker, never on GitHub, since the repo and its history are public. Unticking draft publishes: the post and its images are committed to <code>main</code>, and the site redeploys in about two minutes.</p>
         <ol class="adm-list" data-post-list></ol>
+        <p class="adm-note">Drafts are private: the worker keeps them, never GitHub, since the repo and its history are public. Publishing commits the post and its images to <code>main</code>.</p>
       </div>
       <form class="md-editor" data-post-form hidden>
         <header class="md-bar">
-          <a class="text-btn" href="#posts">← all posts</a>
+          <a class="text-btn" href="#posts">← posts</a>
           <span class="md-state" data-post-state></span>
           <span class="md-bar-end">
-            <button class="btn" type="button" data-post-delete>Delete</button>
-            <button class="btn btn-primary" type="submit">Save</button>
+            <button class="text-btn" type="button" data-post-delete>delete</button>
+            <button class="btn" type="button" data-post-publish>Publish</button>
+            <button class="btn btn-primary" type="submit" data-post-save>Save draft</button>
           </span>
         </header>
         <div class="md-meta">
           <label class="gb-field"><span>title</span><input name="title" required autocomplete="off" /></label>
-          <label class="gb-field"><span>slug <em>/blog/slug/</em></span><input name="slug" required pattern="[a-z0-9][a-z0-9\-]{0,80}" autocomplete="off" spellcheck="false" /></label>
+          <label class="gb-field"><span>slug</span><input name="slug" required pattern="[a-z0-9][a-z0-9\-]{0,80}" autocomplete="off" spellcheck="false" /></label>
           <label class="gb-field"><span>date</span><input name="date" type="date" required /></label>
-          <label class="gb-field md-desc"><span>description <em>under the title in lists and link previews</em></span><input name="description" required autocomplete="off" /></label>
-          <label class="md-draft"><input name="draft" type="checkbox" /> draft</label>
+          <label class="gb-field md-desc"><span>description <em>in lists and link previews</em></span><input name="description" required autocomplete="off" /></label>
+          <input name="draft" type="checkbox" hidden />
         </div>
         <div class="md-tools" role="toolbar" aria-label="Formatting">
           <button type="button" data-md="bold" title="bold (ctrl+b)"><b>B</b></button>
@@ -110,7 +123,8 @@ const content = [
               <button type="button" data-md-view="write" aria-pressed="true">write</button>
               <button type="button" data-md-view="preview" aria-pressed="false">preview</button>
             </span>
-            <button type="button" data-md-focus aria-pressed="false" title="focus mode (ctrl+shift+f, esc leaves)">focus</button>
+            <button type="button" data-md-vim aria-pressed="false" title="vim keys (:w saves, :q leaves)">vim</button>
+            <button type="button" data-md-focus aria-pressed="false" title="focus mode (ctrl+shift+f)">focus</button>
           </span>
         </div>
         <p class="md-restore" data-md-restore role="status" hidden>
@@ -119,10 +133,9 @@ const content = [
           <button type="button" class="text-btn" data-md-restore-no>Throw it away</button>
         </p>
         <div class="md-split" data-view="write">
-          <label class="md-pane md-write">
-            <span class="sr-only">markdown</span>
-            <textarea name="body" spellcheck="true" placeholder="Write in markdown. Paste or drop images straight in."></textarea>
-          </label>
+          <div class="md-pane md-write">
+            <textarea name="body" aria-label="markdown" spellcheck="true" placeholder="Write in markdown. Paste or drop images straight in."></textarea>
+          </div>
           <div class="md-pane md-preview" data-preview aria-label="Preview">
             <article class="article">
               <header><h1 data-pv-title></h1><time data-pv-date></time></header>
@@ -131,6 +144,7 @@ const content = [
           </div>
         </div>
         <footer class="md-status">
+          <span class="md-mode" data-md-mode hidden></span>
           <span data-md-pos>ln 1, col 1</span>
           <span data-md-words></span>
           <span class="md-status-hint" data-md-hint></span>
@@ -147,7 +161,10 @@ const content = [
               <dt>enter</dt><dd>carries a list on; twice ends it</dd>
               <dt>tab / shift+tab</dt><dd>indent list items or selected lines (esc, then tab, leaves the box)</dd>
               <dt>alt+enter</dt><dd>on an image: alt text, caption, size</dd>
-              <dt>ctrl+shift+f</dt><dd>focus mode; esc leaves</dd>
+              <dt>ctrl+shift+f</dt><dd>focus mode, and back</dd>
+              <dt>vim: :w :q :wq</dt><dd>save, back to posts, both; :q! drops changes</dd>
+              <dt>vim: "+y "+p</dt><dd>the system clipboard</dd>
+              <dt>vim: gj gk</dt><dd>move by the lines you see in a long paragraph</dd>
             </dl>
           </details>
         </footer>
@@ -174,8 +191,19 @@ const content = [
       <script is:inline type="application/json" data-site-links set:html={JSON.stringify(siteLinks).replaceAll('<', '\\' + 'u003c')} />
     </section>
 
-    <section data-panel="content" aria-labelledby="content-h" hidden>
+    <section data-panel="schedule" aria-labelledby="plan-h" hidden>
       <header class="adm-head">
+        <h1 id="plan-h" class="adm-h">Schedule</h1>
+        <span class="adm-head-end"><span class="md-state" role="status" data-plan-state></span><button class="btn" type="button" data-plan-add disabled>Add a post</button></span>
+      </header>
+      <div class="pl-offers" data-plan-offers hidden></div>
+      <div class="pl" data-plan-rows></div>
+      <label class="gb-field pl-notes"><span>publishing notes</span><textarea data-plan-notes rows="8" disabled></textarea></label>
+      <p class="adm-note">Saves as you type, privately. A row whose slug is a real post or draft takes its title, date and state from it.</p>
+    </section>
+
+    <section data-panel="content" aria-labelledby="content-h" hidden>
+      <header class="adm-head adm-stick">
         <h1 id="content-h" class="adm-h" data-content-title>Content</h1>
         <span class="adm-head-end">
           <span class="adm-switch" role="group" aria-label="Edit as">
@@ -186,31 +214,52 @@ const content = [
           <button class="btn btn-primary" type="button" data-content-save disabled>Save</button>
         </span>
       </header>
-      <p class="adm-note">Text can hold <code>[text](url)</code> links (<code>#project-x</code> links to that project's page). The terminal files are html. Saving commits to <code>main</code>; live in about two minutes.</p>
-      <div class="cf" data-content-form></div>
+      <nav class="adm-tabs" aria-label="Parts" data-content-tabs hidden></nav>
+      <div class="cf-split">
+        <div class="cf" data-content-form></div>
+        <aside class="pr-preview" data-project-preview aria-label="Preview" hidden>
+          <p class="lab">on projects/</p>
+          <div class="poster"><ProjectPreview client:visible /></div>
+        </aside>
+      </div>
       <label class="gb-field cf-json" hidden><span class="sr-only">json</span><textarea data-content-json spellcheck="false"></textarea></label>
+      <p class="adm-note">Text can hold <code>[text](url)</code> links (<code>#project-x</code> goes to that project's page). The terminal files are html. Saving commits to <code>main</code> and redeploys.</p>
     </section>
 
     <section data-panel="guestbook" aria-labelledby="gb-h" hidden>
-      <h1 id="gb-h" class="adm-h">Guestbook</h1>
-      <ol class="gb-list gb-admin" data-gb-list></ol>
+      <header class="adm-head">
+        <h1 id="gb-h" class="adm-h">Guestbook</h1>
+        <span class="adm-switch" role="group" aria-label="Show">
+          <button type="button" data-gb-filter="open" aria-pressed="true">unanswered</button>
+          <button type="button" data-gb-filter="all" aria-pressed="false">all</button>
+        </span>
+      </header>
+      <ol class="gb-list" data-gb-list></ol>
     </section>
 
     <section data-panel="wall" aria-labelledby="wall-h" hidden>
       <header class="adm-head">
         <h1 id="wall-h" class="adm-h">Wall</h1>
-        <button type="button" class="btn" data-wall-clear>Clear the whole wall</button>
+        <button type="button" class="text-btn" data-wall-clear>clear the whole wall</button>
       </header>
-      <ol class="gb-list wall-admin" data-wall-list></ol>
+      <div class="poster wl">
+        <div class="tile c7"><div class="wl-box"><canvas tabindex="0" role="application" aria-label="The pixel wall: arrow keys move between cells" aria-describedby="wall-info"></canvas></div></div>
+        <div class="tile c5 wl-side">
+          <h2 class="lab">who --placed</h2>
+          <div id="wall-info" data-wall-info aria-live="polite"></div>
+          <h2 class="lab">tail wall.log</h2>
+          <ol class="wl-log" data-wall-list></ol>
+        </div>
+      </div>
     </section>
 
     <section data-panel="visits" class="stats" aria-labelledby="stats-h" hidden>
       <header class="adm-head">
         <h1 id="stats-h" class="adm-h">Visits</h1>
-        <p class="stats-range" role="group" aria-label="Range">
-          <button type="button" class="text-btn" data-days="7">7d</button>
-          <button type="button" class="text-btn" data-days="30" aria-pressed="true">30d</button>
-          <button type="button" class="text-btn" data-days="90">90d</button>
+        <p class="adm-switch" role="group" aria-label="Range">
+          <button type="button" data-days="7" aria-pressed="false">7d</button>
+          <button type="button" data-days="30" aria-pressed="true">30d</button>
+          <button type="button" data-days="90" aria-pressed="false">90d</button>
         </p>
       </header>
       <p class="stats-sum" data-stats-sum></p>
@@ -230,6 +279,17 @@ const content = [
       </details>
     </section>
   </main>
+
+  <nav class="adm-bar" aria-label="Panels">
+    {nav.filter((n) => n[2]).map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+    <button type="button" data-jump>more</button>
+  </nav>
+
+  <dialog class="jump" data-jump-dlg aria-label="Jump to">
+    <input type="text" role="combobox" aria-label="Jump to" aria-expanded="true" aria-autocomplete="list" aria-controls="jump-list" placeholder="a post, project or panel" autocomplete="off" spellcheck="false" />
+    <ul class="md-pick-list" id="jump-list" role="listbox" aria-label="Places"></ul>
+    <p class="md-pick-foot">↑↓ choose · enter go · esc close · 1 to 8 go straight to a panel</p>
+  </dialog>
 </Admin>
 
 <script>

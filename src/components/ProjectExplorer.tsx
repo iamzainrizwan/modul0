@@ -36,7 +36,7 @@ function Stack({ items }: { items: string[] }) {
   );
 }
 
-function Featured({ p }: { p: Project }) {
+export function Featured({ p }: { p: Project }) {
   const [all, setAll] = useState(false);
   const listId = useId();
   const extra = p.details.length - PREVIEW;
@@ -91,7 +91,7 @@ function Featured({ p }: { p: Project }) {
   );
 }
 
-function ArchiveCard({ p, i, wipe }: { p: Project; i: number; wipe: boolean }) {
+export function ArchiveCard({ p, i, wipe }: { p: Project; i: number; wipe: boolean }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const expandable = p.details.length > 0;
