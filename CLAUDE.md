@@ -73,12 +73,13 @@ export `cv-master.tex` (it's a bullet store); the master is a source for facts o
   and writing halves share rows through `grid-template-rows: subgrid`).
   Section numerals on the poster are solid purple mono.
 - `src/pages/index.astro` - home, the skim (`HomeBody.astro`, the "%
-  poster"): a ticker of the latest guestbook messages (fetched at build by
-  `src/data/messages.ts`, refreshed live where the api answers), the % mark
-  and hero, the facts strip (`Facts.astro`), open to work beside the uptime
-  block (`#uptime`, where the rail's uptime jumps on home), then a section
-  per page (projects, homelab with the drill, productions and writing side
-  by side, guestbook) that links to its full page, contact, and the command
+  poster"): the % mark and hero (one paragraph: the strip under it has the
+  degree and society), the facts strip (`Facts.astro`), open to work, which is
+  also `#contact` (the ask beside email, linkedin and github), then a section
+  per page (projects, homelab with the drill, productions and writing side by
+  side, guestbook) that links to its full page, a ticker of the latest
+  guestbook messages under the guestbook tile (fetched at build by
+  `src/data/messages.ts`, refreshed live where the api answers), and the command
   line. Zain wants home to stay rich for a skimming recruiter, so sections
   carry the strongest facts, not just links. The fl4g page opens on
   `HomeBodyClassic.astro`, the previous home (its animation takes that one

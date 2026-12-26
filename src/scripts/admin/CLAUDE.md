@@ -42,8 +42,8 @@ edit, on a laptop and sometimes his phone.
 - The `post-schedule` draft can be deleted once its rows are in the schedule
   panel (it offers to bring them in). It must never be published.
 - **Bug: the homelab animation is buggy (not the admin).** It's the s3ntry
-  pipeline diagram, `src/components/Pipeline.astro`, shown on `/homelab/` and
-  on home; styles in `src/styles/site.css` (`.steps` to `packet-y`). The
+  pipeline diagram, `src/components/Pipeline.astro`, shown on `/homelab/`
+  and the fl4g page; styles in `src/styles/site.css` (`.steps` to `packet-y`). The
   steps light up in turn and a packet crosses to the alert box, for a set
   number of passes, then again on hover or focus. First suspect, not tested:
   hover switches `animation-iteration-count` to `infinite` on an animation

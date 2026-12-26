@@ -4,12 +4,10 @@
 // still the skim: each section carries its strongest facts and links to its
 // full page. (the fl4g page opens on HomeBodyClassic, the previous home: its
 // animation takes that one apart section by section.)
-import Pipeline from './Pipeline.astro';
 import CmdLine from './CmdLine.astro';
 import { person, links, featured, archive, homelab, productions } from '../data/profile';
 import { getPosts, longDate } from '../data/buildFs';
 import { inline } from '../data/inline';
-import { uptimeRows } from '../scripts/uptime';
 import { recentMessages } from '../data/messages';
 import { shortDate } from '../scripts/date';
 import { api } from '../data/api';
@@ -19,27 +17,11 @@ const posts = await getPosts();
 const messages = await recentMessages();
 const base = import.meta.env.BASE_URL;
 const ft = homelab.failureTest;
-const email = links[0];
-const rows = uptimeRows(person.birth);
 const short = (d: string) => shortDate(d, false).toLowerCase();
 const flat = (s: string) => s.replace(/\s+/g, ' ');
 const proj = (slug: string) => `${base}projects/${slug}/`;
 ---
 <div class="poster" data-home data-api={api}>
-  {messages.length > 0 && (
-    <div class="tile tick" aria-label="Latest guestbook messages">
-      <a class="tick-l" href={`${base}guestbook/`}><span class="op" aria-hidden="true">%</span><span class="tick-lt">tail guestbook</span></a>
-      <div class="tick-track" tabindex="0">
-        <div class="tick-belt" data-belt>
-          {messages.map((m) => (
-            <span class="tick-m"><b>{m.name}</b>: <q>{flat(m.message)}</q> <time datetime={m.created}>{short(m.created)}</time></span>
-          ))}
-        </div>
-      </div>
-      <a class="tick-r" href={`${base}guestbook/#sign`}>sign it <span aria-hidden="true">→</span></a>
-    </div>
-  )}
-
   <div class="tile mark">
     <div class="mark-svg" aria-hidden="true">
       <svg viewBox="2 2 28 28" width="320" height="320"><rect x="4" y="4" width="9" height="9" /><rect x="19" y="19" width="9" height="9" /><polygon points="4,28 8,28 28,4 24,4" /></svg>
@@ -52,35 +34,23 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
     <p class="lab">whoami</p>
     <h1 id="about-h" class="hero-name">{person.name.split(' ')[0].toLowerCase()}<br />{person.name.split(' ').slice(1).join(' ').toLowerCase()}</h1>
     <p class="hero-head">I like <b>breaking</b> things (CTFs) and building things that don't break.</p>
-    <div class="hero-intro">
-      {person.intro.map((p) => <p set:html={inline(p)} />)}
-    </div>
+    <!-- the strip below carries the degree and the society, so only what he builds -->
+    <p class="hero-intro" set:html={inline(person.intro[1])} />
   </section>
 
   <Facts link />
 
-  <div class="tile pu otw">
-    <p class="lab">status</p>
-    <p class="otw-big"><span class="status-dot" aria-hidden="true"></span>open to work</p>
-    <p class="otw-t">{person.lookingFor}</p>
-    <div class="otw-acts">
-      <a href={email.href}>email me</a>
-      {links.slice(1).map((l) => <a href={l.href}>{l.label.toLowerCase()}</a>)}
+  <!-- open to work is also the contact section: the ask, then where to send it -->
+  <section class="tile pu otw" id="contact" aria-labelledby="contact-h">
+    <div class="otw-l">
+      <p class="lab">status</p>
+      <h2 class="otw-big" id="contact-h"><span class="status-dot" aria-hidden="true"></span>open to work</h2>
+      <p class="otw-t">{person.lookingFor}</p>
     </div>
-  </div>
-
-  <div class="tile wh up" id="uptime" data-birth={person.birth}>
-    <p class="lab">uptime -v · t = now - {person.birth}</p>
-    <dl class="up-grid">
-      {rows.map(([unit, expr, value]) => (
-        <div>
-          <dt class="sr-only">{unit}</dt>
-          <dd><b><span data-u={unit}>{value}</span><i>{unit}</i></b><code>{expr.split('%').flatMap((part, i) => (i ? [<span class="op">%</span>, part] : [part]))}</code></dd>
-        </div>
-      ))}
-    </dl>
-    <p class="up-foot">every unit is a remainder: what's left once the bigger ones are taken out.</p>
-  </div>
+    <div class="otw-acts">
+      {links.map((l) => <a href={l.href}><span>{l.label.toLowerCase()}</span><b>{l.text}</b></a>)}
+    </div>
+  </section>
 
   <header class="tile section-head" id="projects">
     <h2 class="section-h">Projects</h2>
@@ -109,7 +79,6 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
       wrote tells me when something breaks. Then I broke it on purpose to time the alerts.
     </p>
   </header>
-  <div class="tile pipe"><Pipeline /></div>
   <div class="tile pu drill" id="failure-drill">
     <p class="lab">s3ntry drill --summary</p>
     <dl class="drill-n">
@@ -159,40 +128,34 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
   </section>
 
   <section class="tile pu gb" aria-labelledby="guestbook-h">
-    <div class="gb-l">
-      <header class="section-head" id="guestbook">
-        <h2 id="guestbook-h" class="section-h">say hello.</h2>
-      </header>
-      <p>Leave a review of the site, or tell me what's broken. It goes up straight away.</p>
-      <a class="gb-sign" href={`${base}guestbook/#sign`}>sign the guestbook <span aria-hidden="true">→</span></a>
-    </div>
-    <ol class="gb-m" data-gb-latest>
-      {messages.slice(0, 4).map((m) => (
-        <li><time datetime={m.created}>{short(m.created)}</time> <b>{m.name}</b>: {flat(m.message)}</li>
-      ))}
-    </ol>
-  </section>
-
-  <section class="tile contact" aria-labelledby="contact-h">
-    <header class="section-head" id="contact">
-      <h2 id="contact-h" class="section-h">Contact</h2>
-      <span class="section-meta">email is fastest</span>
+    <header class="section-head" id="guestbook">
+      <h2 id="guestbook-h" class="section-h">say hello.</h2>
     </header>
-    {links.map((l) => <a href={l.href}><span>{l.label}</span>{l.text}</a>)}
+    <p>Leave a review of the site, or tell me what's broken. It goes up straight away.</p>
+    <a class="gb-sign" href={`${base}guestbook/#sign`}>sign the guestbook <span aria-hidden="true">→</span></a>
   </section>
+  {messages.length > 0 && (
+    <div class="tile tick" aria-label="Latest guestbook messages">
+      <a class="tick-l" href={`${base}guestbook/`}><span class="op" aria-hidden="true">%</span><span class="tick-lt">tail guestbook</span></a>
+      <div class="tick-track" tabindex="0">
+        <div class="tick-belt" data-belt>
+          {messages.map((m) => (
+            <span class="tick-m"><b>{m.name}</b>: <q>{flat(m.message)}</q> <time datetime={m.created}>{short(m.created)}</time></span>
+          ))}
+        </div>
+      </div>
+    </div>
+  )}
 
   <CmdLine />
 </div>
 
 <script>
-  import { uptimeParts } from '../scripts/uptime';
   import { shortDate } from '../scripts/date';
 
-  // home's moving parts. the router swaps pages in without reloading, so this
+  // the guestbook ticker. the router swaps pages in without reloading, so this
   // runs for every page it lands on (and once straight away); the marker
-  // stops a double setup, and the clock stops when home is swapped out
-  let clock: ReturnType<typeof setInterval> | undefined;
-
+  // stops a double setup
   function setupHome() {
     const root = document.querySelector<HTMLElement>('.poster[data-home]');
     if (!root || root.dataset.ready) return;
@@ -212,22 +175,6 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
       b.style.setProperty('--dur', `${b.scrollWidth / 2 / 55}s`);
     };
     if (belt) loop(belt);
-
-    // the uptime block ticks; each unit is its own remainder
-    const block = root.querySelector<HTMLElement>('#uptime');
-    if (block) {
-      const birth = block.dataset.birth!;
-      const pad = (n: number) => String(n).padStart(2, '0');
-      const cells = [...block.querySelectorAll<HTMLElement>('[data-u]')];
-      const tick = () => {
-        const u = uptimeParts(birth) as Record<string, number>;
-        cells.forEach((c) => (c.textContent = c.dataset.u === 'y' || c.dataset.u === 'd' ? String(u[c.dataset.u!]) : pad(u[c.dataset.u!])));
-      };
-      tick();
-      clearInterval(clock);
-      clock = setInterval(tick, 1000);
-      block.addEventListener('animationend', () => block.classList.remove('is-flash'));
-    }
 
     // fresher messages where the api answers us (the live site); the build's
     // copy stays otherwise. textContent only: these are strangers' words
@@ -257,19 +204,6 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
             );
             loop(belt);
           }
-          const list = root.querySelector<HTMLElement>('[data-gb-latest]');
-          list?.replaceChildren(
-            ...messages.slice(0, 4).map((m) => {
-              const li = document.createElement('li');
-              const t = document.createElement('time');
-              t.dateTime = m.created;
-              t.textContent = day(m.created);
-              const b = document.createElement('b');
-              b.textContent = m.name;
-              li.append(t, ' ', b, ': ' + flat(m.message));
-              return li;
-            }),
-          );
         })
         .catch(() => {});
     }
@@ -278,7 +212,6 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
 
   setupHome();
   document.addEventListener('astro:page-load', setupHome);
-  document.addEventListener('astro:before-swap', () => clearInterval(clock));
 </script>
 
 <style>
@@ -292,13 +225,11 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
   .tick-track:hover .tick-belt, .tick-track:focus .tick-belt { animation-play-state: paused; }
   @keyframes belt { to { transform: translateX(-50%); } }
   /* the live refresh rebuilds these in js, without astro's scope attribute,
-     so everything inside the belt and the list is reached through :global */
+     so everything inside the belt is reached through :global */
   .tick-belt :global(.tick-m) { padding-left: 2.5rem; }
   .tick-belt :global(.tick-m b) { color: var(--purple); }
   .tick-belt :global(.tick-m q) { color: var(--text); }
   .tick-belt :global(.tick-m time) { margin-left: 0.5rem; color: var(--muted); }
-  .tick-r { display: flex; align-items: center; padding: 0 1rem; border-left: var(--rule); color: var(--purple); font-weight: 700; text-decoration: none; white-space: nowrap; }
-  .tick-r:hover, .tick-r:focus-visible { background: var(--purple); color: var(--void); }
   @media (prefers-reduced-motion: reduce) {
     .tick-belt { animation: none; }
     .tick-track { overflow-x: auto; }
@@ -314,34 +245,25 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
   .flag b { color: var(--purple); white-space: nowrap; }
   .flag:hover, .flag:focus-visible { color: var(--text); }
   .flag:hover b, .flag:focus-visible b { background: var(--purple); color: var(--void); }
-  .hero { grid-column: 6 / -1; padding: 2rem 2rem 1.75rem; }
+  .hero { grid-column: 6 / -1; display: flex; flex-direction: column; justify-content: center; padding: 2rem; }
   .hero .lab { margin-bottom: 1rem; }
   .hero-name { margin: 0; font-family: var(--serif); font-size: clamp(3rem, 6.4vw, 6rem); font-weight: 800; line-height: 0.85; letter-spacing: -0.05em; }
   .hero-head { margin: 1rem 0 0; max-width: 30ch; font-family: var(--serif); font-size: clamp(1.25rem, 2vw, 1.75rem); line-height: 1.25; }
   .hero-head b { padding: 0 0.1em; background: var(--purple); color: var(--void); font-weight: 800; }
-  .hero-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); font-size: 1rem; line-height: 1.6; color: var(--soft); }
-  .hero-intro p { margin: 0; }
+  .hero-intro { margin: 1.5rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--line); font-size: 1.125rem; line-height: 1.6; color: var(--soft); }
 
-  /* open to work + the uptime block: both spread to fill the row */
-  .otw { grid-column: 1 / 6; display: flex; flex-direction: column; }
+  /* open to work: the ask on the left, the links on the hero's right-hand edge */
+  .otw { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; row-gap: 1.25rem; padding: 1.5rem 0; }
+  .otw-l { grid-column: 1 / 6; padding: 0 1.25rem; }
   .otw-big { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-family: var(--serif); font-size: 2.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
   .otw-big .status-dot { width: 0.7rem; height: 0.7rem; background: var(--void); }
-  .otw-t { margin: 0.75rem 0 1rem; font-family: var(--mono); font-size: 0.875rem; line-height: 1.5; }
-  .otw-acts { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: auto; }
-  .otw-acts a { padding: 0.5rem 0.75rem; background: var(--void); color: var(--text); font-family: var(--mono); font-size: 0.875rem; font-weight: 700; text-decoration: none; }
-  .otw-acts a:hover, .otw-acts a:focus-visible { background: var(--white); color: var(--void); }
-  .up { grid-column: 6 / -1; display: flex; flex-direction: column; scroll-margin: 2rem; }
-  .up.is-flash { animation: up-flash 1.2s steps(1, end); }
-  @keyframes up-flash { 0%, 50% { outline: 6px solid var(--purple); outline-offset: -6px; } 25%, 75% { outline: none; } }
-  .up-grid { display: grid; grid-template-columns: repeat(5, 1fr); margin: auto 0; border-top: 2px solid var(--void); }
-  .up-grid > div { padding: 0.75rem 0.25rem 0.25rem 0; border-right: 1px solid color-mix(in srgb, var(--void) 25%, transparent); }
-  .up-grid > div:last-child { border-right: 0; }
-  .up-grid dd { margin: 0; }
-  .up-grid b { display: block; font-family: var(--mono); font-size: clamp(2rem, 3.9vw, 4rem); font-weight: 700; line-height: 1; letter-spacing: -0.05em; }
-  .up-grid i { margin-left: 0.1em; font-size: 0.45em; font-style: normal; letter-spacing: 0; }
-  .up-grid code { display: block; margin-top: 0.25rem; font-family: var(--mono); font-size: 0.75rem; white-space: nowrap; }
-  .up-grid .op { margin: 0; padding: 0 0.2em; background: var(--void); color: var(--purple); }
-  .up-foot { margin: 1rem 0 0; font-family: var(--mono); font-size: 0.75rem; }
+  .otw-t { margin: 0.75rem 0 0; font-family: var(--mono); font-size: 0.875rem; line-height: 1.5; }
+  .otw-acts { grid-column: 6 / -1; display: flex; flex-direction: column; gap: 0.25rem; padding: 0 2rem; }
+  .otw-acts a { display: grid; grid-template-columns: 6rem minmax(0, 1fr); align-items: baseline; padding: 0.75rem 1rem; background: var(--void); color: var(--text); font-family: var(--mono); font-size: 0.875rem; text-decoration: none; }
+  .otw-acts span { color: var(--muted); }
+  .otw-acts b { font-weight: 700; overflow-wrap: anywhere; }
+  .otw-acts a:hover, .otw-acts a:focus-visible { background: var(--white); }
+  .otw-acts a:is(:hover, :focus-visible) :is(span, b) { color: var(--void); }
 
   /* projects */
   /* the four tiles share their rows: status, name, line and stack sit level */
@@ -363,8 +285,6 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
   .also .more-l { margin-left: auto; }
 
   /* homelab */
-  .pipe { grid-column: 1 / -1; }
-  .pipe :global(.pipeline) { margin: 0; }
   /* on the page's columns: each number sits over a project tile's edge */
   .drill { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; row-gap: 0.5rem; padding-left: 0; padding-right: 0; }
   .drill .lab { grid-column: 1 / -1; margin: 0; padding: 0 1.25rem; }
@@ -381,46 +301,26 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
      their items line up across the page whatever each one's length */
   .half { grid-column: span 6; grid-row: span 6; display: grid; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
   .half-ul { grid-row: span 3; display: grid; grid-template-rows: subgrid; row-gap: 0; }
-  .half .section-head { padding: 0 0 0.75rem; }
-  .half-l { margin: 0 0 1rem; font-size: 1rem; line-height: 1.5; color: var(--soft); }
+  .half { padding: 1.5rem 1.25rem; }
+  .half .section-head { padding: 0 0 1rem; }
+  .half-l { margin: 0 0 1.5rem; font-size: 1rem; line-height: 1.5; color: var(--soft); }
   .half-ul { margin: 0; padding: 0; list-style: none; }
-  .half-ul li { display: flex; flex-direction: column; padding: 0.75rem 0; border-top: 1px solid var(--line); }
+  .half-ul li { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.25rem 0; border-top: 1px solid var(--line); }
   .li-m { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
-  .li-h { font-family: var(--serif); font-size: 1.25rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+  .li-h { font-family: var(--serif); font-size: 1.5rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
   .li-s { font-family: var(--mono); font-size: 0.75rem; color: var(--soft); }
-  .li-a { align-self: flex-start; font-size: 1.25rem; line-height: 1.2; text-decoration: none; }
+  .li-a { align-self: flex-start; font-family: var(--serif); font-size: 1.5rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-decoration: none; }
   .li-a:hover, .li-a:focus-visible { background: var(--purple); color: var(--void); }
-  .li-d { margin-top: 0.125rem; font-size: 1rem; line-height: 1.4; color: var(--soft); }
-  .half > .more-l { align-self: end; justify-self: start; margin-top: 0.75rem; }
+  .li-d { font-size: 1rem; line-height: 1.4; color: var(--soft); }
+  .half > .more-l { align-self: end; justify-self: start; margin-top: 0.5rem; }
 
-  /* guestbook, full width: the ask on the left, the latest messages on the right */
-  .gb { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding-left: 0; padding-right: 0; }
-  .gb-l { grid-column: 1 / 6; padding: 0 1.25rem; }
-  .gb-m { grid-column: 6 / -1; padding: 0 1.25rem !important; }
-  .gb-l { display: flex; flex-direction: column; }
-  .gb .section-head { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0.25rem 0.75rem; align-items: baseline; padding: 0 0 0.5rem; }
-  .gb .section-head::before { font-size: 1.125rem; color: var(--void); }
-  .gb .section-h { font-size: 2rem; }
-  .gb-l p { margin: 0 0 1rem; font-family: var(--mono); font-size: 0.875rem; line-height: 1.5; }
-  .gb-sign { align-self: flex-start; margin-top: auto; padding: 0.5rem 1rem; background: var(--void); color: var(--text); font-family: var(--mono); font-size: 0.875rem; font-weight: 700; text-decoration: none; }
+  /* guestbook: one row, the ask and the button; the ticker runs under it */
+  .gb { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 2rem; padding: 1.5rem 1.25rem; }
+  .gb .section-head { display: flex; align-items: baseline; gap: 0.75rem; padding: 0; }
+  .gb .section-head::before { color: var(--void); }
+  .gb p { flex: 1 1 20rem; margin: 0; font-family: var(--mono); font-size: 0.875rem; line-height: 1.5; }
+  .gb-sign { padding: 0.75rem 1rem; background: var(--void); color: var(--text); font-family: var(--mono); font-size: 0.875rem; font-weight: 700; text-decoration: none; }
   .gb-sign:hover, .gb-sign:focus-visible { background: var(--white); color: var(--void); }
-  .gb-m { display: flex; flex-direction: column; justify-content: space-between; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
-  .gb-m :global(li) { padding: 0.5rem 0.75rem; background: var(--void); color: var(--text); font-family: var(--mono); font-size: 0.875rem; overflow-wrap: anywhere; }
-  .gb-m :global(li b) { color: var(--purple); }
-  .gb-m :global(li time) { float: right; margin-left: 0.75rem; font-size: 0.75rem; color: var(--muted); }
-  .gb-m:empty { display: none; }
-
-  /* contact: one strip */
-  .contact { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: stretch; padding: 0; }
-  .contact > a { grid-column: span 4; }
-  .contact .section-head { grid-column: 1 / -1; display: flex; justify-content: flex-start; align-items: baseline; gap: 0.25rem 0.75rem; flex-wrap: wrap; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); }
-  .contact .section-head::before { font-size: 1.125rem; letter-spacing: -0.02em; }
-  .contact .section-h { font-size: 1.25rem; }
-  .contact > a { display: flex; flex-direction: column; justify-content: center; padding: 1rem 1.25rem; border-left: 1px solid var(--line); font-family: var(--mono); font-size: 0.875rem; text-decoration: none; overflow-wrap: break-word; }
-  .contact > a:nth-of-type(1) { border-left: 0; }
-  .contact > a span { font-size: 0.75rem; color: var(--muted); }
-  .contact > a:hover, .contact > a:focus-visible { background: var(--purple); color: var(--void); }
-  .contact > a:hover span, .contact > a:focus-visible span { color: var(--void); }
 
   /* ---------- narrower ---------- */
   @media (max-width: 1180px) {
@@ -428,9 +328,11 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
     .mark { grid-column: 1 / -1; padding: 1.25rem; }
     .mark-svg svg { max-height: 9rem; }
     .hero { grid-column: 1 / -1; }
-    .otw, .up, .half { grid-column: 1 / -1; }
+    .otw-l, .otw-acts, .half { grid-column: 1 / -1; }
+    .otw-acts { padding: 0 1.25rem; }
     .half { grid-row: auto; display: flex; flex-direction: column; }
     .half-ul { display: flex; flex-direction: column; }
+    .half > .more-l { align-self: flex-start; }
     .drill-n { grid-column: 1 / -1; }
     .drill-n > div { grid-column: span 3; }
     .drill-f { grid-column: 1 / -1; margin-top: 0.75rem; }
@@ -439,18 +341,13 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
     .mark { grid-column: 1 / -1; padding: 1.25rem; }
     .mark-svg svg { max-height: 9rem; }
     .hero { grid-column: 1 / -1; padding: 1.5rem 1.25rem; }
-    .hero-intro { grid-template-columns: 1fr; gap: 1rem; }
-    .gb-l, .gb-m { grid-column: 1 / -1; }
-    .gb-m { margin-top: 1.25rem; }
-    .contact > a { grid-column: 1 / -1; }
-    .contact > a { border-left: 0; border-top: 1px solid var(--line); }
-    .contact > a:nth-of-type(1) { border-top: 0; }
   }
   @media (max-width: 560px) {
     .proj { grid-column: 1 / -1; }
-    .tick-lt, .tick-r { display: none; }
-    .up-grid b { font-size: 1.75rem; }
-    .up-grid code { display: none; }
+    .tick-lt { display: none; }
+    .otw-big { font-size: 2rem; }
+    .otw-acts a { grid-template-columns: 1fr; }
+    .otw-acts b { font-size: 0.75rem; }
     .drill-n { row-gap: 0.75rem; }
     .drill-n > div { grid-column: span 6; }
     .also .more-l { margin-left: 0; }
