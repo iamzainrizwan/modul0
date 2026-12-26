@@ -113,37 +113,64 @@ export function headline(el: HTMLElement): () => void {
 }
 
 // ---------- the page builds itself: tiles snap in like tmux panes ----------
-// only when the boot plays. the boot screen breaks up over the rail and the
-// big %, then the other tiles on screen appear one at a time. the sheet goes
-// dark under them meanwhile (it's the ink the rules are made of), so each tile
-// draws its own. any key, tap or scroll finishes it.
-const PANE = 90;
+// the boot screen breaks up over the rail and the big %, then the other tiles
+// on screen appear one at a time; the rest do the same as you scroll to them.
+// without a boot the first screen is just there. the sheet goes dark under the
+// tiles until the last one's in (it's the ink the rules are made of), so each
+// tile draws its own. hidden with opacity, so they can still be read out,
+// found and tabbed to (focus shows them at once).
+const PANE = 90; // ms between tiles
 
 export function buildIn(poster: HTMLElement): () => void {
-  if (!html.dataset.boot || reduced()) return () => {};
-  const panes = [...poster.querySelectorAll<HTMLElement>(':scope > .tile:not(.mark), :scope > .strip > div')].filter(
-    (el) => el.getBoundingClientRect().top < innerHeight,
-  );
+  if (reduced()) return () => {};
+  const booting = !!html.dataset.boot;
+  const top = (el: Element) => el.getBoundingClientRect().top;
+  const all = [...poster.querySelectorAll<HTMLElement>(':scope > .tile:not(.mark), :scope > .strip > div')];
+  const off = new Set(booting ? all : all.filter((el) => top(el) >= innerHeight));
+  if (!off.size) return () => {};
   poster.classList.add('building');
-  panes.forEach((p) => p.classList.add('pane-off'));
+  off.forEach((p) => p.classList.add('pane-off'));
+
+  let queue: HTMLElement[] = [];
   let timer: number | undefined;
-  const quick = ['keydown', 'pointerdown', 'wheel', 'touchmove'];
-  const finish = () => {
-    clearTimeout(timer);
-    cancel();
-    panes.forEach((p) => p.classList.remove('pane-off'));
-    poster.classList.remove('building');
-    quick.forEach((e) => window.removeEventListener(e, finish));
+  const show = (p: HTMLElement) => {
+    p.classList.remove('pane-off');
+    off.delete(p);
+    io.unobserve(p);
+    if (!off.size) stop();
   };
   const next = () => {
-    const p = panes.shift();
-    if (!p) return finish();
-    p.classList.remove('pane-off');
-    timer = window.setTimeout(next, PANE);
+    timer = undefined;
+    const p = queue.shift();
+    if (!p) return;
+    if (off.has(p)) show(p);
+    // a long queue (a fast scroll) goes quicker, so it never lags behind
+    if (queue.length) timer = window.setTimeout(next, Math.min(PANE, 500 / queue.length));
   };
-  const cancel = afterBoot(() => {
-    quick.forEach((e) => window.addEventListener(e, finish, { passive: true }));
-    timer = window.setTimeout(next, PANE * 2);
-  });
-  return finish;
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting, boundingClientRect } of entries) {
+        const p = target as HTMLElement;
+        if (isIntersecting) queue.push(p);
+        else if (boundingClientRect.bottom < 0) show(p); // jumped past it
+      }
+      queue = all.filter((p) => queue.includes(p) && off.has(p)); // page order
+      if (queue.length && timer === undefined) timer = window.setTimeout(next, PANE);
+    },
+    { rootMargin: '0px 0px -8% 0px' },
+  );
+  const focus = (e: FocusEvent) => {
+    for (const p of [...off]) if (p.contains(e.target as Node)) show(p);
+  };
+  poster.addEventListener('focusin', focus);
+  const cancel = afterBoot(() => off.forEach((p) => io.observe(p)));
+  function stop() {
+    clearTimeout(timer);
+    cancel?.();
+    io.disconnect();
+    poster.removeEventListener('focusin', focus);
+    off.forEach((p) => p.classList.remove('pane-off'));
+    poster.classList.remove('building');
+  }
+  return stop;
 }

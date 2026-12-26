@@ -76,7 +76,7 @@ export `cv-master.tex` (it's a bullet store); the master is a source for facts o
   poster"): the % mark and hero (one paragraph: the strip under it has the
   degree and society; `src/scripts/hero.ts` retypes the headline's word and
   brackets, from `phrases` in HomeBody, sourced like everything else, and snaps
-  the tiles in like tmux panes after the boot), the facts strip (`Facts.astro`), open to work, which is
+  the tiles in like tmux panes, after the boot and as you scroll), the facts strip (`Facts.astro`), open to work, which is
   also `#contact` (the ask beside email, linkedin and github), then a section
   per page (projects, homelab with the drill, productions and writing side by
   side, guestbook) that links to its full page, a ticker of the latest

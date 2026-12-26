@@ -277,7 +277,8 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
   /* the entrance: see buildIn in src/scripts/hero.ts */
   .poster.building { background: var(--void); }
   .poster.building > :global(.tile:not(.pane-off)) { box-shadow: 0 0 0 2px var(--white); }
-  .poster :global(.pane-off), .poster :global(.pane-off *) { visibility: hidden; }
+  .poster :global(.pane-off) { opacity: 0; }
+  @media print { .poster :global(.pane-off) { opacity: 1; } }
   .hero-intro { margin: 1.5rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--line); font-size: 1.125rem; line-height: 1.6; color: var(--soft); }
 
   /* open to work: the ask on the left, the links on the hero's right-hand edge */

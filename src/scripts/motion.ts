@@ -113,7 +113,8 @@ function page() {
   io = seen;
   if (reveal) {
     for (const el of document.querySelectorAll<HTMLElement>(REVEAL)) {
-      if (!ours(el) || onScreen(el)) continue;
+      // home's tiles snap in whole (buildIn in hero.ts)
+      if (!ours(el) || onScreen(el) || el.closest('[data-home]')) continue;
       el.style.setProperty('--i', String(index(el)));
       el.classList.add('px');
       seen.observe(el);
