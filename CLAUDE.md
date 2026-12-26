@@ -74,9 +74,9 @@ export `cv-master.tex` (it's a bullet store); the master is a source for facts o
   Section numerals on the poster are solid purple mono.
 - `src/pages/index.astro` - home, the skim (`HomeBody.astro`, the "%
   poster"): the % mark and hero (one paragraph: the strip under it has the
-  degree and society; a second after the boot the mark's squares break into 60
-  cells each and become the uptime's minutes and seconds, hover turns it back
-  into the solid %: `src/scripts/markclock.ts`), the facts strip (`Facts.astro`), open to work, which is
+  degree and society; `src/scripts/hero.ts` retypes the headline's word and
+  brackets, from `phrases` in HomeBody, sourced like everything else, and snaps
+  the tiles in like tmux panes after the boot), the facts strip (`Facts.astro`), open to work, which is
   also `#contact` (the ask beside email, linkedin and github), then a section
   per page (projects, homelab with the drill, productions and writing side by
   side, guestbook) that links to its full page, a ticker of the latest
@@ -168,7 +168,7 @@ export `cv-master.tex` (it's a bullet store); the master is a source for facts o
   the ? list and the footer), and never fire in inputs, the wall canvas or
   `[role=application]`. Purple bars get ink focus rings. Nothing loops
   forever on its own (the homelab diagrams play a pass, then on hover/focus;
-  home's ticker and the % clock are the exceptions).
+  home's ticker and headline are the exceptions).
 - `src/scripts/uptime.ts` - the uptime maths, shared by the rail's `Uptime`
   island (a `<details>` that opens into the remainders) and the terminal.
 - The % motif: `ModMark.astro` (two squares + slash; squares use `--mark-sq`,
@@ -327,7 +327,7 @@ and uses `trailingSlash: 'always'`, so internal links end in `/`.
 - Publishing and safety: never publish his K-number or student ID. Experiment on the
   test site first, then he picks. No features that
   invite pentesting (no public CTF), and nothing on alexandria is publicly reachable.
-- Terminal and site design: animations never dissolve page text (boot outros excepted) and nothing loops forever (home's ticker and % clock excepted).
+- Terminal and site design: animations never dissolve page text (boot outros excepted) and nothing loops forever (home's ticker and headline excepted).
   Square corners, serif and mono only, hard edges, no blur or glow.
 - Secrets: `ADMIN_TOKEN`, `IP_SALT`, `DISCORD_WEBHOOK` and `GITHUB_TOKEN` are set with
   `wrangler secret put`; `CLOUDFLARE_API_TOKEN` and `ACCOUNT_ID` are GitHub repo secrets.
