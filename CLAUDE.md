@@ -131,9 +131,11 @@ export `cv-master.tex` (it's a bullet store); the master is a source for facts o
   q or esc: `yes`, the fork bomb, `hack`, `cmatrix`, `snake` (best score per
   browser), `mod n` (cells where n divides the index, a row at a time), `lf` (`ranger`;
   a file manager over every project's screenshots and logo, from
-  `shots` in fs.json, hjkl/arrows, enter opens the project). The engine keeps `rm -rf /` (sets `html[data-broken]`: the page
-  tears, a fixed `body::after` cover blacks out and lifts, then "restored in
-  Ns", the real downtime), `sl`, `vim` (stuck until `:q`), `ls -a` / `.secrets`,
+  `shots` in fs.json, hjkl/arrows, enter opens the project). The engine keeps `rm -rf /` (`src/scripts/rm.ts`:
+  the drop-down shrinks to a strip, what's on screen is deleted a piece at a
+  time, then the panic and the restore; only `visibility` changes, and
+  `html[data-rm]` says which part it's at),
+  `sl`, `vim` (stuck until `:q`), `ls -a` / `.secrets`,
   `echo $SHELL`, `man man`, `git push`/`blame`, `reboot` (replays the boot on
   a real load of home) and `shutdown`, each counted with `found(id)`. A new
   egg goes in `EGGS` too. Keep their jokes free of facts about Zain's setup
@@ -143,6 +145,19 @@ export `cv-master.tex` (it's a bullet store); the master is a source for facts o
   Loud eggs only; the quiet ones stay unhinted. `help` is two pages
   (`COMMANDS`, then `MORE` for `help more`): keep the first page to the way
   around, and don't let it grow past about ten.
+- The page as physical stuff (`src/scripts/play/`, css in `play.css`):
+  `drop` (gravity.ts, matter-js, loaded on first use) piles the tiles up to
+  throw about; they stay in the grid and only get transforms, so esc restores
+  them. `windows.ts` finds other modul0 windows over a BroadcastChannel and
+  tiles can be thrown between them (it learns which side they're on from the
+  mouse: pages can't read window positions on Wayland). `peel.ts`: a tile's
+  hover corner folds back to an editor for its html and css, this tab only.
+  `lx` is a lighting desk (lx.ts). Html typed or sent from another window
+  always goes through `clean.ts` (the admin shares this origin). `live.ts`:
+  other visitors' cursors, or a replay of the last one's when alone, over a
+  websocket to `api/src/live.js` (a Durable Object, on the api worker and on
+  the test site's own, `deploy/test/worker.js`); positions only, no
+  identity stored, off for DNT/GPC and reduced motion, and from the ? list.
 - Page keys (Site.astro): `j`/`k` jump between headings, `gg`/`G`, and `/`
   opens the terminal on `grep ` (`modul0:terminal` with `detail.input`), `?`
   opens `dialog.keys` (every key; hints at the hidden commands without naming
@@ -266,7 +281,7 @@ anything without js, everything off for reduced motion.
 
 Any branch except main deploys to https://modul0-test.modul0.workers.dev
 (`.github/workflows/test.yml`, `deploy/test/wrangler.toml`: a Worker serving
-`dist` as static files, noindex, guestbook offline). Last push wins. Built
+`dist` as static files plus its own live cursors, noindex, guestbook offline). Last push wins. Built
 with `PUBLIC_TEST=1`: the boot replays on every load and the visit count
 shows a labelled sample.
 

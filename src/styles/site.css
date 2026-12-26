@@ -1222,9 +1222,14 @@ html[data-boot='pending'] .boot-cover { display: block; position: fixed; inset: 
 .quake-scrim { position: fixed; inset: 0; z-index: 899; background: var(--scrim); }
 @media (max-width: 560px) { .quake-hint { display: none; } .quake-close { margin-left: auto; } .quake { height: 75vh; } }
 
-/* rm -rf / in the terminal takes the page with it (keyframes in terminal.css) */
-html[data-broken] .shell { animation: brk 1.3s step-end both; }
-@media (prefers-reduced-motion: reduce) { html[data-broken] .shell { animation: none; } }
+/* rm -rf / in the terminal takes the page with it (src/scripts/rm.ts): the
+   drop-down shrinks to a strip so you can watch, then it all goes */
+html[data-rm] { overflow: hidden; }
+html[data-rm] .quake { height: 13rem; }
+html[data-rm] .quake-scrim { display: none; }
+html[data-rm='bare'] .poster { background: none; border-color: transparent; }
+html[data-rm='bare'] .rail, html[data-rm] .live-layer { visibility: hidden; }
+html[data-rm='gone'] :is(.shell, .quake) { visibility: hidden; }
 
 /* even out line lengths so headings and facts never strand one word */
 .hero-h, .section-h, .feature-name, .card-name, .tl-role, .award-what, .page-title, .article h1, .article h2, .open p { text-wrap: balance; }

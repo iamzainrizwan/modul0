@@ -11,6 +11,7 @@
 //   GET    /views                  the count
 //   POST   /views                  count this visit (once per visitor per day)
 //   POST   /hit                    log a page load: {path, ref} (kept HITS_DAYS)
+//   GET    /live?path=             live cursors, a websocket (live.js)
 //   GET    /fl4g                   how many people have found the fl4g page
 //   GET    /admin/stats?days=n     visits by day, top pages, referrers,     } admin
 //                                  countries and the latest page loads     }
@@ -50,6 +51,8 @@
 // ips are never stored, only a salted hash.
 
 import { isDraft, imageTime } from './draft.js';
+import { Live, connect } from './live.js';
+export { Live };
 
 const NAME_MAX = 40;
 const MESSAGE_MAX = 500;
@@ -95,6 +98,13 @@ export default {
   async fetch(request, env, ctx) {
     const cors = corsHeaders(request, env);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+
+    // a websocket's response can't be touched, so it skips the headers below.
+    // browsers send Origin with it, and nothing else checks who's asking
+    if (new URL(request.url).pathname === '/live') {
+      if (!allowedOrigin(request, env)) return json({ error: 'forbidden' }, 403);
+      return connect(request, env);
+    }
 
     try {
       const res = await route(request, env, new URL(request.url), ctx);

@@ -7,3 +7,6 @@ priv/
 
 # blog drafts stay on this machine; move a post up to src/content/blog/ to publish it
 src/content/blog/drafts/
+
+# wrangler's local cache (it holds this machine's rough location)
+.wrangler/

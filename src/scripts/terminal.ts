@@ -319,26 +319,28 @@ export function boot(terminal: HTMLElement, fs: Fs, opts: Options = {}) {
     return rows.map((r) => `<div>${r}</div>`).join('') + (more ? `<span class="dim">...and ${more} more</span>` : '');
   }
 
-  // the site deletes itself, goes dark for a beat, and comes back
-  function breakSite(raw: string, promptAt: string) {
+  // the site deletes itself, a piece at a time, and comes back (rm.ts)
+  async function breakSite(raw: string, promptAt: string) {
     print('', raw, promptAt);
     form.hidden = true;
-    const d = reduced() ? 0 : 110;
-    DOOMED.forEach((p, i) => setTimeout(() => print(`<span class="dim">removed '${p}'</span>`, undefined, '', 'entry boot'), i * d));
-    let down = 0;
-    setTimeout(() => {
-      print(error('kernel panic - not syncing: the site is gone'), undefined, '', 'entry boot');
-      if (!reduced()) document.documentElement.dataset.broken = '';
-      down = performance.now();
-    }, DOOMED.length * d);
-    setTimeout(() => {
-      delete document.documentElement.dataset.broken;
-      // the real downtime, measured
-      print(`restored from backup in ${((performance.now() - down) / 1000).toFixed(1)}s. told you: things that don't break.`);
-      found('rm');
-      form.hidden = false;
-      input.focus({ preventScroll: true });
-    }, DOOMED.length * d + (reduced() ? 0 : 1300));
+    let ms = 0;
+    if (reduced()) DOOMED.forEach((p) => print(`<span class="dim">removed '${p}'</span>`, undefined, '', 'entry boot'));
+    else {
+      // the lines are aria-hidden: there are dozens, and it all comes back
+      const log = print('<pre aria-hidden="true"></pre>', undefined, '', 'entry').querySelector('pre')!;
+      try {
+        const { wipe } = await import('./rm');
+        ms = await wipe((l) => {
+          log.textContent += `${l}\n`;
+          scroll();
+        });
+      } catch {}
+    }
+    // the real downtime, measured
+    print(`restored from backup in ${(ms / 1000).toFixed(1)}s. told you: things that don't break.`);
+    found('rm');
+    form.hidden = false;
+    input.focus({ preventScroll: true });
   }
 
   // vim: everything is an editor command now
@@ -606,6 +608,19 @@ export function boot(terminal: HTMLElement, fs: Fs, opts: Options = {}) {
         print('', raw, promptAt);
         egg = lf(ctx, fs.shots ?? [], fs.base, escape);
         return;
+      // these two happen on the page (src/scripts/play/), so the terminal gets out of the way
+      case 'drop':
+      case 'lx':
+        if (!opts.scroller || !document.querySelector('main > .poster')) out = error(`${command}: there's no page here to ${command === 'drop' ? 'drop' : 'light'}. try it in the drop-down on the <a href="${fs.base}">home page</a>`);
+        else if (command === 'drop' && reduced()) out = 'gravity: disabled. you asked for less motion.';
+        else {
+          print(command === 'drop' ? 'gravity: on. esc puts it back.' : 'lx: desk up. esc closes it.', raw, promptAt);
+          found(command);
+          opts.onExit?.();
+          window.dispatchEvent(new Event(`modul0:${command}`));
+          return;
+        }
+        break;
       case 'mod':
         print('', raw, promptAt);
         egg = mod(ctx, args[0] ?? '', escape, error);

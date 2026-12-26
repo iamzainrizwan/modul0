@@ -3,6 +3,7 @@ import '../styles/tokens.css';
 import '../styles/terminal.css';
 import '../styles/site.css';
 import '../styles/poster.css';
+import '../styles/play.css';
 import { person, links, featured, archive } from '../data/profile';
 import BootSequence from '../components/BootSequence';
 import QuakeTerminal from '../components/QuakeTerminal';
@@ -193,6 +194,7 @@ const tree = await navTree(base);
         <div><dt><kbd>esc</kbd></dt><dd>close whatever's open</dd></div>
       </dl>
       <p class="keys-toggle"><button type="button" class="text-btn" data-keys-toggle>turn page keys off</button> <span>(single-letter keys can clash with screen readers and your own shortcuts)</span></p>
+      <p class="keys-toggle"><button type="button" class="text-btn" data-cursors-toggle>turn other people's cursors off</button> <span>(you see their pointer and they see yours. the last path on each page is kept to replay, never whose it was)</span></p>
       <p class="keys-more">In the terminal, <code>help</code> lists the commands. Not all of them: try what you'd try on a real one, and <code>eggs</code> keeps score. Found a flag? You know what to do with it.</p>
     </dialog>
     <script is:inline define:vars={{ api, testSite }}>
@@ -233,7 +235,9 @@ const tree = await navTree(base);
       import { initMotion } from '../scripts/motion';
       import { getTheme, setTheme } from '../scripts/theme';
       import { logHit } from '../scripts/hit';
+      import { initPlay } from '../scripts/play';
       initMotion();
+      initPlay();
       logHit();
       document.addEventListener('astro:page-load', logHit);
 

@@ -1,0 +1,82 @@
+/* ---------- the page as physical stuff (src/scripts/play/) ---------- */
+
+/* gravity: tiles move with transforms, over the rail; copies from another
+   window sit in their own layer. the sheet behind them goes dark */
+html.phys { overflow-x: hidden; }
+html.phys body { overflow-x: clip; }
+html.phys-down main { position: relative; z-index: 5; }
+html.phys-down .poster { background: none; border-color: transparent; }
+.phys-tile { cursor: grab !important; touch-action: none; user-select: none; -webkit-user-select: none; will-change: transform; }
+html.phys-down .phys-tile { box-shadow: 0 0 0 3px var(--white) !important; }
+html.phys-held, html.phys-held * { cursor: grabbing !important; }
+.phys-layer { position: fixed; inset: 0; z-index: 800; overflow: hidden; pointer-events: none; }
+.phys-copy { position: absolute; left: 0; top: 0; pointer-events: auto; background: var(--void); box-shadow: 0 0 0 3px var(--white); }
+.phys-copy > .poster { position: absolute; top: 0; background: none; border: 0; }
+.phys-bar { position: fixed; top: 0; right: 0; z-index: 850; display: flex; align-items: stretch; max-width: 100%; border: var(--rule); border-width: 0 0 2px 2px; background: var(--void); font-family: var(--mono); font-size: 0.75rem; }
+.phys-bar span { padding: 0.5rem 0.75rem; color: var(--soft); }
+.phys-bar button { padding: 0.5rem 0.75rem; border: 0; background: var(--purple); color: var(--void); font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.phys-bar button:hover { background: var(--white); }
+.phys-bar button:focus-visible { outline: 3px solid var(--void); outline-offset: -5px; }
+.phys-bar kbd { color: inherit; border-color: currentColor; }
+
+@media (max-width: 560px) { .phys-bar span { display: none; } }
+@media (hover: none) { .phys-bar kbd { display: none; } }
+
+/* peel: the corner, the fold and the editor */
+.peel-corner { position: absolute; z-index: 40; width: 28px; height: 28px; cursor: grab; background: linear-gradient(135deg, var(--purple) 0 50%, var(--void) 50%); clip-path: polygon(0 100%, 0 0, 100% 0, 100% 100%); border: 2px solid var(--white); border-width: 2px 0 0 2px; touch-action: none; }
+.peel-corner:hover { background: linear-gradient(135deg, var(--white) 0 50%, var(--void) 50%); }
+.peel-corner.held { opacity: 0; cursor: grabbing; }
+.peel-under { position: absolute; z-index: 41; box-sizing: border-box; margin: 0; padding: 1rem; overflow: hidden; pointer-events: none; background: var(--void); color: var(--purple); font-family: var(--mono); font-size: 0.75rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.peel-flap { position: absolute; z-index: 42; overflow: visible; pointer-events: none; }
+.peel-flap polygon { fill: var(--purple); stroke: var(--white); stroke-width: 2; stroke-linejoin: miter; }
+.peeled { outline: 3px dashed var(--purple); outline-offset: -3px; }
+.peel-ed { position: fixed; z-index: 860; box-sizing: border-box; width: min(36rem, calc(100vw - 24px)); border: var(--rule); background: var(--void); box-shadow: 8px 8px 0 var(--purple); font-family: var(--mono); font-size: 0.75rem; }
+.peel-bar { display: flex; align-items: center; gap: 0.75rem; padding: 0.25rem 0.75rem; background: var(--purple); color: var(--void); }
+.peel-bar span { margin-right: auto; }
+.peel-bar button, .lx-bar button { padding: 0 0.5rem; border: 0; background: none; color: var(--void); font: inherit; font-weight: 700; line-height: 2; cursor: pointer; }
+.peel-bar button:hover, .lx-bar button:hover { background: var(--void); color: var(--purple); }
+.peel-bar button:focus-visible, .lx-bar button:focus-visible { outline: 3px solid var(--void); outline-offset: -3px; }
+.peel-ed label { display: block; padding: 0.5rem 0.75rem; color: var(--muted); }
+.peel-ed textarea { display: block; box-sizing: border-box; width: 100%; height: 9rem; margin-top: 0.25rem; padding: 0.5rem; border: 1px solid var(--line-strong); border-radius: 0; background: var(--void); color: var(--text); font: inherit; line-height: 1.5; resize: vertical; }
+.peel-ed textarea[data-css] { height: 6.5rem; }
+.peel-ed textarea:focus-visible { outline: 2px solid var(--purple); outline-offset: 0; }
+
+/* the lighting desk. a filter would trap fixed children, so it's only on
+   while the desk is */
+html[data-lx] { --purple: color-mix(in srgb, #a769ff var(--lx-purple, 100%), #8c8c8c); }
+html[data-lx][data-theme='light'] { --purple: color-mix(in srgb, #6a2bd9 var(--lx-purple, 100%), #585858); }
+html[data-lx] .rail { filter: brightness(var(--lx-rail, 1)); }
+/* narrow: the site's bar is fixed inside the rail, so its parts dim instead */
+@media (max-width: 1000px) {
+  html[data-lx] .rail { filter: none; }
+  html[data-lx] .rail :is(.rail-name, .theme-toggle, .mbar) { filter: brightness(var(--lx-rail, 1)); }
+}
+html[data-lx] main { filter: brightness(var(--lx-page, 1)); }
+html[data-lx], html[data-lx] body { background: #000; }
+.lx { position: fixed; right: 16px; bottom: 16px; z-index: 870; box-sizing: border-box; width: min(24rem, calc(100vw - 32px)); border: 2px solid var(--white); background: var(--void); box-shadow: 8px 8px 0 var(--purple); font-family: var(--mono); font-size: 0.75rem; }
+html[data-lx][data-theme='light'] .lx { outline: 2px solid var(--void); }
+.lx-bar { display: flex; align-items: center; gap: 0.75rem; padding: 0.25rem 0.75rem; background: var(--purple); color: var(--void); }
+.lx-bar span { margin-right: auto; }
+.lx-body { display: grid; gap: 1rem; padding: 1rem; }
+.lx-faders { display: grid; gap: 0.75rem; }
+.lx-faders label { display: grid; grid-template-columns: 4rem minmax(0, 1fr) 2rem; align-items: center; gap: 0.75rem; }
+.lx-faders output { text-align: right; color: var(--purple); font-weight: 700; }
+.lx-faders input { appearance: none; width: 100%; height: 1.5rem; margin: 0; background: linear-gradient(var(--line-strong), var(--line-strong)) center / 100% 2px no-repeat; cursor: pointer; }
+.lx-faders input::-moz-range-thumb { width: 12px; height: 24px; border: 0; border-radius: 0; background: var(--white); }
+.lx-faders input::-webkit-slider-thumb { appearance: none; width: 12px; height: 24px; background: var(--white); }
+.lx-faders input:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+.lx-keys { display: grid; grid-template-columns: 1fr 2fr; gap: 0.5rem; }
+.lx-keys button { padding: 0.75rem; border: 2px solid var(--white); background: var(--void); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+.lx-keys [data-go] { border-color: var(--purple); background: var(--purple); color: var(--void); font-size: 1rem; }
+.lx-keys button:hover, .lx-keys [aria-pressed='true'] { background: var(--white); color: var(--void); }
+.lx-keys button:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+
+/* other people's cursors: a square pointer; the last visitor's is an outline */
+.live-layer { position: fixed; inset: 0; z-index: 55; overflow: hidden; pointer-events: none; }
+.live { position: absolute; left: 0; top: 0; width: 12px; height: 12px; background: var(--purple); box-shadow: 0 0 0 2px var(--void), 0 0 0 4px var(--white); }
+.live[hidden] { display: none; }
+.live.ghost { background: none; box-shadow: 0 0 0 2px var(--muted); opacity: 0.6; }
+.live.blip { animation: live-blip 0.5s steps(4, end) both; }
+@keyframes live-blip { to { opacity: 0; } }
+@media (max-width: 1000px) { .lx { bottom: calc(var(--mbar-h, 3rem) + 16px + env(safe-area-inset-bottom)); } }
+@media print { .live-layer, .phys-bar, .peel-corner, .lx { display: none; } }

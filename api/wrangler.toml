@@ -19,6 +19,15 @@ database_name = "modul0"
 # from `npx wrangler d1 create modul0`
 database_id = "6b1a9a38-cfad-41b4-a68e-b13992bf7ab0"
 
+# live cursors (src/live.js)
+[[durable_objects.bindings]]
+name = "LIVE"
+class_name = "Live"
+
+[[migrations]]
+tag = "live"
+new_sqlite_classes = ["Live"]
+
 # secrets (not in this file): ADMIN_TOKEN, deletes messages;
 # IP_SALT, salts the ip hashes; GITHUB_TOKEN, a fine-grained token with
 # contents read/write on the modul0 repo only, for the post editor. set each with `npx wrangler secret put NAME`.

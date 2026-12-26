@@ -98,41 +98,17 @@
 .terminal .sl pre { display: inline-block; color: var(--purple); animation: sl-go 5s steps(60, end) both; }
 @keyframes sl-go { from { transform: translateX(100vw); } to { transform: translateX(-100%); } }
 
-/* rm -rf /: the page (and the terminal) jolts sideways and inverts while a
-   black cover tears across the screen in bands, goes solid, then lifts top
-   down: the site redrawn. hard frames like everything else. the cover is a
-   fixed pseudo-element, so it tracks the screen, not the page.
-   html[data-broken] is set by terminal.ts; never for reduced motion */
-html[data-broken] .terminal { animation: brk 1.3s step-end both; }
-html[data-broken] body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  pointer-events: none;
-  background: var(--void);
-  animation: brk-cover 1.3s step-end both;
-}
-@keyframes brk {
-  0% { transform: translate(-16px, 4px); filter: invert(1); }
-  6% { transform: translate(12px, -6px); filter: none; }
-  12% { transform: translate(-6px, 0); }
-  18% { transform: skewX(-8deg); filter: invert(1); }
-  24% { transform: translate(20px, 0); filter: none; }
-  30%, 100% { transform: none; filter: none; }
-}
-@keyframes brk-cover {
-  0% { clip-path: inset(12% 0 70% 0); }
-  6% { clip-path: inset(45% 0 35% 0); }
-  12% { clip-path: inset(4% 0 78% 0); }
-  18% { clip-path: inset(58% 0 12% 0); }
-  24% { clip-path: inset(28% 0 44% 0); }
-  30% { clip-path: inset(0); }
-  75% { clip-path: inset(34% 0 0 0); }
-  83% { clip-path: inset(67% 0 0 0); }
-  91%, 100% { clip-path: inset(100% 0 0 0); }
-}
-@media (prefers-reduced-motion: reduce) { .terminal .sl pre, html[data-broken] .terminal, html[data-broken] body::after { animation: none; } html[data-broken] body::after { display: none; } }
+@media (prefers-reduced-motion: reduce) { .terminal .sl pre { animation: none; } }
+
+/* rm -rf / (src/scripts/rm.ts): each piece turns solid for a beat before it
+   goes, then a dark screen with a cursor, the panic and the restore */
+.rm-hit { background: var(--purple) !important; color: var(--purple) !important; }
+.rm-hit * { visibility: hidden !important; }
+svg.rm-hit > * { visibility: visible !important; fill: var(--purple); }
+html[data-rm='gone'] .terminal { visibility: hidden; }
+.rm-dark { position: fixed; inset: 0; z-index: 1000; padding: 1.25rem; background: #000; color: #fff; }
+.rm-dark pre { margin: 0; font-family: var(--mono); font-size: 0.875rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rm-dark pre::after { content: ''; display: inline-block; width: 0.6em; height: 1em; vertical-align: -0.15em; background: #fff; }
 
 /* easter eggs (eggs.ts) */
 .terminal .egg-new { padding: 0 0.4em; background: var(--purple); color: var(--void); font-weight: 700; }

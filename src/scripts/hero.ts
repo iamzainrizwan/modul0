@@ -163,12 +163,14 @@ export function buildIn(poster: HTMLElement): () => void {
     for (const p of [...off]) if (p.contains(e.target as Node)) show(p);
   };
   poster.addEventListener('focusin', focus);
+  poster.addEventListener('modul0:showall', stop);
   const cancel = afterBoot(() => off.forEach((p) => io.observe(p)));
   function stop() {
     clearTimeout(timer);
     cancel?.();
     io.disconnect();
     poster.removeEventListener('focusin', focus);
+    poster.removeEventListener('modul0:showall', stop);
     off.forEach((p) => p.classList.remove('pane-off'));
     poster.classList.remove('building');
   }

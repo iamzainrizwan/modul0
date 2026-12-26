@@ -43,6 +43,10 @@ export const EGGS: [id: string, name: string][] = [
   ['matrix', 'cmatrix'],
   ['snake', 'snake'],
   ['lf', 'lf'],
+  ['drop', 'drop'],
+  ['windows', 'a tile thrown into another window'],
+  ['peel', 'a tile peeled'],
+  ['lx', 'lx'],
   ['reboot', 'reboot'],
   ['shutdown', 'shutdown'],
 ];
@@ -67,6 +71,8 @@ const TIPS: [string, string, string][] = [
   ['coffee', 'try brew coffee', 'brew coffee'],
   ['mod', 'try mod 7', 'mod 7'],
   ['lf', 'try lf: every screenshot', 'lf'],
+  ['drop', 'try drop', 'drop'],
+  ['lx', 'try lx: the lights', 'lx'],
 ];
 
 // a nudge toward an egg you haven't found yet: [text, command]. never the

@@ -12,3 +12,6 @@ CLAUDE.md has the rules that apply site-wide (secrets, schema re-runs).
 - Replies: Zain can reply to a message from the admin page (`replies`
   table, joined into `/messages`, shown under it as "↳ zain"); deleting a
   message deletes its reply.
+- Live cursors (`src/live.js`): one Durable Object holds every websocket and
+  relays checked whole numbers between people on the same page. It stores only
+  the last pointer path per page. The test site's worker uses the same file.
