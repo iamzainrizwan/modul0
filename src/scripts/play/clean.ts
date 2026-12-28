@@ -1,4 +1,4 @@
-// html from the peel editor or another window, made inert before it goes on
+// html from the peel editor, made inert before it goes on
 // the page: this origin also holds the admin, so no scripts, handlers, forms
 // or frames, whatever someone's been talked into pasting
 const DROP = 'script, style, link, meta, base, iframe, frame, object, embed, form, input, textarea, select, button, astro-island, animate, set, animateTransform, animateMotion, foreignObject';

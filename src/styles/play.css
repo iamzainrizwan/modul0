@@ -1,7 +1,7 @@
 /* ---------- the page as physical stuff (src/scripts/play/) ---------- */
 
-/* gravity: tiles move with transforms, over the rail; copies from another
-   window sit in their own layer. the sheet behind them goes dark */
+/* gravity: tiles move with transforms, over the rail, and the
+   sheet behind them goes dark */
 html.phys { overflow-x: hidden; }
 html.phys body { overflow-x: clip; }
 html.phys-down main { position: relative; z-index: 5; }
@@ -9,9 +9,6 @@ html.phys-down .poster { background: none; border-color: transparent; }
 .phys-tile { cursor: grab !important; touch-action: none; user-select: none; -webkit-user-select: none; will-change: transform; }
 html.phys-down .phys-tile { box-shadow: 0 0 0 3px var(--white) !important; }
 html.phys-held, html.phys-held * { cursor: grabbing !important; }
-.phys-layer { position: fixed; inset: 0; z-index: 800; overflow: hidden; pointer-events: none; }
-.phys-copy { position: absolute; left: 0; top: 0; pointer-events: auto; background: var(--void); box-shadow: 0 0 0 3px var(--white); }
-.phys-copy > .poster { position: absolute; top: 0; background: none; border: 0; }
 .phys-bar { position: fixed; top: 0; right: 0; z-index: 850; display: flex; align-items: stretch; max-width: 100%; border: var(--rule); border-width: 0 0 2px 2px; background: var(--void); font-family: var(--mono); font-size: 0.75rem; }
 .phys-bar span { padding: 0.5rem 0.75rem; color: var(--soft); }
 .phys-bar button { padding: 0.5rem 0.75rem; border: 0; background: var(--purple); color: var(--void); font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; }
@@ -31,7 +28,8 @@ html.phys-held, html.phys-held * { cursor: grabbing !important; }
 .peel-flap polygon { fill: var(--purple); stroke: var(--white); stroke-width: 2; stroke-linejoin: miter; }
 .peeled { outline: 3px dashed var(--purple); outline-offset: -3px; }
 .peel-ed { position: fixed; z-index: 860; box-sizing: border-box; width: min(36rem, calc(100vw - 24px)); border: var(--rule); background: var(--void); box-shadow: 8px 8px 0 var(--purple); font-family: var(--mono); font-size: 0.75rem; }
-.peel-bar { display: flex; align-items: center; gap: 0.75rem; padding: 0.25rem 0.75rem; background: var(--purple); color: var(--void); }
+.peel-bar { display: flex; align-items: center; gap: 0.75rem; padding: 0.25rem 0.75rem; background: var(--purple); color: var(--void); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.peel-bar.held { cursor: grabbing; }
 .peel-bar span { margin-right: auto; }
 .peel-bar button, .lx-bar button { padding: 0 0.5rem; border: 0; background: none; color: var(--void); font: inherit; font-weight: 700; line-height: 2; cursor: pointer; }
 .peel-bar button:hover, .lx-bar button:hover { background: var(--void); color: var(--purple); }

@@ -148,12 +148,10 @@ export `cv-master.tex` (it's a bullet store); the master is a source for facts o
 - The page as physical stuff (`src/scripts/play/`, css in `play.css`):
   `drop` (gravity.ts, matter-js, loaded on first use) piles the tiles up to
   throw about; they stay in the grid and only get transforms, so esc restores
-  them. `windows.ts` finds other modul0 windows over a BroadcastChannel and
-  tiles can be thrown between them (it learns which side they're on from the
-  mouse: pages can't read window positions on Wayland). `peel.ts`: a tile's
-  hover corner folds back to an editor for its html and css, this tab only.
-  `lx` is a lighting desk (lx.ts). Html typed or sent from another window
-  always goes through `clean.ts` (the admin shares this origin). `live.ts`:
+  them. `peel.ts`: a tile's hover corner folds back to an editor for its html
+  and css, this tab only, which opens beside the tile and drags by its title
+  bar. Html typed there always goes through `clean.ts` (the admin shares this
+  origin). `lx` is a lighting desk (lx.ts). `live.ts`:
   other visitors' cursors, or a replay of the last one's when alone, over a
   websocket to `api/src/live.js` (a Durable Object, on the api worker and on
   the test site's own, `deploy/test/worker.js`); positions only, no

@@ -44,7 +44,6 @@ export const EGGS: [id: string, name: string][] = [
   ['snake', 'snake'],
   ['lf', 'lf'],
   ['drop', 'drop'],
-  ['windows', 'a tile thrown into another window'],
   ['peel', 'a tile peeled'],
   ['lx', 'lx'],
   ['reboot', 'reboot'],

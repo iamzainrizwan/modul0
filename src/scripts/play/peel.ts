@@ -15,16 +15,29 @@ const ok = (el: HTMLElement) =>
 
 // ---------- the source ----------
 const SECRET = "<!-- you peeled the logo off. this is what's left: the remainder. -->\n";
-const source = (el: HTMLElement) => {
-  const c = el.cloneNode(true) as HTMLElement;
-  c.querySelectorAll('[data-dup]').forEach((n) => n.remove());
-  const s = c.innerHTML
-    .replace(/ data-astro-[\w-]+(="[^"]*")?/g, '')
-    .replace(/></g, '>\n<')
-    .replace(/^[ \t]+/gm, '')
-    .trim();
-  return (el.matches('.mark') ? SECRET : '') + s;
-};
+// a line per element where that can't change the layout (blocks, grid and flex
+// items, svg shapes); running text stays on one line, or typing would add spaces
+function write(n: Node, pad: string): string {
+  if (n instanceof Text) return n.data.replace(/\s+/g, ' ').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  if (!(n instanceof Element) || n.matches('[data-dup]')) return '';
+  const tag = (n.cloneNode(false) as Element).outerHTML.replace(/ data-astro-[\w-]+(="[^"]*")?/g, '');
+  const end = tag.endsWith(`</${n.localName}>`) ? `</${n.localName}>` : '';
+  const inner = inside(n, `${pad}  `);
+  return tag.slice(0, tag.length - end.length) + (inner.startsWith('\n') ? `${inner}\n${pad}` : inner) + end;
+}
+function inside(el: Element, pad: string): string {
+  const cs = getComputedStyle(el);
+  if (cs.whiteSpace.startsWith('pre')) return el.innerHTML;
+  const kids = [...el.childNodes].filter((n) => (n instanceof Text ? n.data.trim() : n instanceof Element));
+  const apart =
+    kids.some((n) => n instanceof Element) &&
+    (/flex|grid/.test(cs.display) ||
+      /^(svg|g|defs)$/.test(el.localName) ||
+      kids.every((n) => n instanceof Element && !/^(inline|contents|none)/.test(getComputedStyle(n).display)));
+  if (!apart) return [...el.childNodes].map((n) => write(n, pad)).join('').trim();
+  return kids.map((n) => write(n, pad).trim()).filter(Boolean).map((l) => `\n${pad}${l}`).join('');
+}
+const source = (el: HTMLElement) => (el.matches('.mark') ? SECRET : '') + inside(el, '').trim();
 const PROPS = ['background-color', 'color', 'padding', 'font-size', 'text-align'];
 const styles = (el: HTMLElement) => {
   const cs = getComputedStyle(el);
@@ -190,13 +203,23 @@ export function initPeel() {
 }
 
 // ---------- the editor ----------
-const originals = new WeakMap<HTMLElement, { nodes: ChildNode[]; html: string; css: string }>();
+const originals = new WeakMap<HTMLElement, { nodes: ChildNode[]; html: string; css: string; set: string[] }>();
 let shutEditor: (() => void) | undefined;
+let spot: P | undefined; // where it was last dragged to
+
+// beside the tile, wherever covers least of it
+function beside(r: DOMRect, w: number, h: number): P {
+  const spots: P[] = [[r.left, r.bottom + 8], [r.left, r.top - h - 16], [r.right + 8, r.top], [r.left - w - 16, r.top]];
+  const over = ([x, y]: P) => Math.max(0, Math.min(x + w, r.right) - Math.max(x, r.left)) * Math.max(0, Math.min(y + h, r.bottom) - Math.max(y, r.top));
+  return spots.map((q) => onScreen(q, w, h)).reduce((a, b) => (over(b) < over(a) ? b : a));
+}
+// the 16 leaves room for its shadow
+const onScreen = ([x, y]: P, w: number, h: number): P => [Math.max(8, Math.min(innerWidth - w - 16, x)), Math.max(8, Math.min(innerHeight - h - 16, y))];
 
 export function edit(el: HTMLElement) {
   if (!ok(el)) return;
   shutEditor?.();
-  if (!originals.has(el)) originals.set(el, { nodes: [...el.childNodes], html: source(el), css: styles(el) });
+  if (!originals.has(el)) originals.set(el, { nodes: [...el.childNodes], html: source(el), css: styles(el), set: [] });
   const o = originals.get(el)!;
   // astro scopes css with an attribute on every element: what you type gets it too
   const scope = el.getAttributeNames().filter((a) => a.startsWith('data-astro-cid'));
@@ -214,12 +237,36 @@ export function edit(el: HTMLElement) {
   c.value = el.dataset.peeledCss ?? o.css;
   document.body.append(ed);
 
-  // under the tile, else over it, else wherever's left; always on screen
-  const r = el.getBoundingClientRect();
   const { offsetWidth: w, offsetHeight: t } = ed;
-  const y = r.bottom + 8 + t < innerHeight ? r.bottom + 8 : r.top - 8 - t > 0 ? r.top - 8 - t : innerHeight - t - 16;
-  ed.style.left = `${Math.max(8, Math.min(innerWidth - w - 16, r.left))}px`;
-  ed.style.top = `${Math.max(8, y)}px`;
+  const put = (q: P) => {
+    const at = onScreen(q, ed.offsetWidth, ed.offsetHeight);
+    ed.style.left = `${at[0]}px`;
+    ed.style.top = `${at[1]}px`;
+    return at;
+  };
+  put(spot ?? beside(el.getBoundingClientRect(), w, t));
+
+  // its title bar drags it about
+  const on = new AbortController();
+  const bar = ed.querySelector<HTMLElement>('.peel-bar')!;
+  let grab: { id: number; dx: number; dy: number } | undefined;
+  // keeps the caret where it was, and nothing gets selected
+  bar.addEventListener('mousedown', (e) => e.preventDefault());
+  bar.addEventListener('pointerdown', (e) => {
+    if (e.button || grab || (e.target as HTMLElement).closest('button')) return;
+    const r = ed.getBoundingClientRect();
+    grab = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top };
+    bar.setPointerCapture(e.pointerId);
+    bar.classList.add('held');
+  });
+  bar.addEventListener('pointermove', (e) => {
+    if (grab?.id === e.pointerId) spot = put([e.clientX - grab.dx, e.clientY - grab.dy]);
+  });
+  bar.addEventListener('lostpointercapture', () => {
+    grab = undefined;
+    bar.classList.remove('held');
+  });
+  addEventListener('resize', () => put([ed.offsetLeft, ed.offsetTop]), { signal: on.signal });
   el.classList.add('peeled');
 
   h.addEventListener('input', () => {
@@ -228,27 +275,27 @@ export function edit(el: HTMLElement) {
     el.replaceChildren(frag);
     el.dataset.peeled = h.value;
   });
-  let set: string[] = [];
-  const unset = () => set.splice(0).forEach((p) => el.style.removeProperty(p));
+  const parse = (css: string) => {
+    const probe = document.createElement('i').style;
+    probe.cssText = css;
+    return probe;
+  };
+  const was = parse(o.css);
+  const unset = () => o.set.splice(0).forEach((p) => el.style.removeProperty(p));
   c.addEventListener('input', () => {
     unset();
-    const probe = document.createElement('i').style;
-    probe.cssText = c.value;
-    for (const p of probe) {
-      // these are how a dropped tile moves
-      if (/^(transform|translate|rotate|scale|transition|position|visibility)/.test(p)) continue;
-      el.style.setProperty(p, probe.getPropertyValue(p), 'important');
-      set.push(p);
+    const now = parse(c.value);
+    for (const p of now) {
+      // only what's been changed, so the rest keeps its hover and theme colours.
+      // and these are how a dropped tile moves
+      if (now.getPropertyValue(p) === was.getPropertyValue(p) || /^(transform|translate|rotate|scale|transition|position|visibility)/.test(p)) continue;
+      el.style.setProperty(p, now.getPropertyValue(p), 'important');
+      o.set.push(p);
     }
     el.dataset.peeledCss = c.value;
   });
   const undo = () => {
     if (el.dataset.peeled !== undefined) el.replaceChildren(...o.nodes);
-    if (el.dataset.peeledCss !== undefined) {
-      const probe = document.createElement('i').style;
-      probe.cssText = el.dataset.peeledCss;
-      for (const p of probe) if (!/^(transform|transition|visibility)/.test(p)) el.style.removeProperty(p);
-    }
     unset();
     delete el.dataset.peeled;
     delete el.dataset.peeledCss;
@@ -257,6 +304,7 @@ export function edit(el: HTMLElement) {
   };
   const back = document.activeElement;
   const shut = () => {
+    on.abort();
     ed.remove();
     el.classList.remove('peeled');
     removeEventListener('keydown', key, true);
