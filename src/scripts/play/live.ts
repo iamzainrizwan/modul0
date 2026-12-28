@@ -1,4 +1,5 @@
-// other people's cursors, and the last visitor's when you're alone. a
+// other people's cursors; when you're alone, the last visitor's, then a couple
+// of made-up ones (outlines, so they don't pass for people). a
 // websocket to the worker (api/src/live.js), one per page while the tab's
 // showing. positions are [tile, x, y] in thousandths of the tile, so a phone
 // and a desktop agree on where things are. only the pointer's path is sent:
@@ -60,11 +61,15 @@ const unmark = (id: string) => {
   marks.get(id)?.el.remove();
   marks.delete(id);
 };
-function put(m: { el: HTMLElement; at: Pt }) {
-  const r = tiles()[m.at[0]]?.getBoundingClientRect();
-  m.el.hidden = !r;
-  if (r) m.el.style.transform = `translate(${Math.round(r.left + (m.at[1] / 1000) * r.width)}px, ${Math.round(r.top + (m.at[2] / 1000) * r.height)}px)`;
+function spot(at: Pt): [x: number, y: number] | null {
+  const r = tiles()[at[0]]?.getBoundingClientRect();
+  return r ? [r.left + (at[1] / 1000) * r.width, r.top + (at[2] / 1000) * r.height] : null;
 }
+function move(el: HTMLElement, to: [number, number] | null) {
+  el.hidden = !to;
+  if (to) el.style.transform = `translate(${Math.round(to[0])}px, ${Math.round(to[1])}px)`;
+}
+const put = (m: { el: HTMLElement; at: Pt }) => move(m.el, spot(m.at));
 
 // the last visitor's path, once, at the speed they moved
 function haunt(trail: Step[]) {
@@ -81,6 +86,74 @@ function haunt(trail: Step[]) {
   const over = () => {
     clearInterval(timer);
     unmark('ghost');
+    alone();
+  };
+  timers.push(timer);
+}
+
+// nobody else and nothing to replay: made-up cursors read around the tiles on
+// screen, stopping at each. they leave after STOPS, or when someone turns up
+const DEMOS = 2;
+const STOPS = 8;
+let demoed = false;
+let waiting: number | undefined;
+function alone() {
+  if (peers || demoed || waiting) return;
+  waiting = window.setTimeout(() => {
+    waiting = undefined;
+    if (peers || demoed || marks.has('ghost')) return;
+    demoed = true;
+    for (let i = 0; i < DEMOS; i++) timers.push(window.setTimeout(() => wander(`demo${i}`), i * 2600));
+  }, 1500);
+  timers.push(waiting);
+}
+const rand = (a: number, b: number) => a + Math.random() * (b - a);
+function somewhere(not?: number): Pt | null {
+  const seen = [...tiles()].flatMap((t, i) => {
+    const r = t.getBoundingClientRect();
+    const top = Math.max(r.top, 0);
+    const end = Math.min(r.bottom, innerHeight);
+    return r.width && end - top > 40 ? [{ i, a: (top - r.top) / r.height, b: (end - r.top) / r.height }] : [];
+  });
+  const others = seen.filter((s) => s.i !== not);
+  const s = (others.length ? others : seen)[Math.floor(Math.random() * (others.length || seen.length))];
+  return s ? [s.i, rand(100, 850), 1000 * rand(s.a + (s.b - s.a) * 0.15, s.b - (s.b - s.a) * 0.15)] : null;
+}
+function wander(id: string) {
+  let from = somewhere();
+  if (peers || !from) return;
+  const m = mark(id, 'ghost');
+  let to = from;
+  let stops = 0;
+  let i = 0;
+  let steps = 0; // ticks to get there
+  let rest = 10; // then ticks to stay
+  let bow = 0;
+  const timer = window.setInterval(() => {
+    if (peers) return over();
+    if (i >= steps + rest) {
+      if (++stops > STOPS) return over();
+      from = to;
+      to = somewhere(from[0]) ?? from;
+      const a = spot(from);
+      const b = spot(to);
+      steps = Math.round(8 + (a && b ? Math.hypot(b[0] - a[0], b[1] - a[1]) : 0) / 40);
+      rest = Math.round(rand(12, 50));
+      bow = rand(-0.15, 0.15);
+      i = 0;
+    }
+    i++;
+    const a = spot(from!);
+    const b = spot(to);
+    if (!a || !b) return over();
+    // off quickly, slow to land, along a slight curve like a hand's
+    const k = steps ? 1 - (1 - Math.min(1, i / steps)) ** 3 : 1;
+    const side = Math.sin(k * Math.PI) * bow;
+    move(m.el, [a[0] + (b[0] - a[0]) * k - (b[1] - a[1]) * side, a[1] + (b[1] - a[1]) * k + (b[0] - a[0]) * side]);
+  }, TICK);
+  const over = () => {
+    clearInterval(timer);
+    unmark(id);
   };
   timers.push(timer);
 }
@@ -141,7 +214,11 @@ function join() {
   sock.onmessage = ({ data }) => {
     const m = JSON.parse(data) as { n?: number; id?: string; p?: Pt[]; t?: Pt; gone?: string; ghost?: Step[] };
     fails = 0;
-    if (m.n !== undefined) peers = m.n;
+    if (m.n !== undefined) {
+      peers = m.n;
+      if (peers) demoed = false;
+      else if (!m.ghost) alone();
+    }
     if (m.gone) unmark(m.gone);
     if (m.id && m.p) {
       const k = mark(m.id, '');
@@ -156,7 +233,7 @@ function join() {
       put({ el: b, at: m.t });
       setTimeout(() => b.remove(), 500);
     }
-    if (m.ghost && !peers) timers.push(window.setTimeout(() => peers || haunt(m.ghost!), 1500));
+    if (m.ghost && !peers) timers.push(window.setTimeout(() => (peers ? undefined : haunt(m.ghost!)), 1500));
   };
   sock.onclose = () => {
     unwire.abort();
@@ -174,6 +251,8 @@ function leave() {
   sock?.close();
   timers.forEach((t) => (clearInterval(t), clearTimeout(t)));
   timers = [];
+  waiting = undefined;
+  demoed = false;
   marks.clear();
   peers = 0;
   layer?.remove();

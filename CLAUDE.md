@@ -152,8 +152,9 @@ export `cv-master.tex` (it's a bullet store); the master is a source for facts o
   and css, this tab only, which opens beside the tile and drags by its title
   bar. Html typed there always goes through `clean.ts` (the admin shares this
   origin). `lx` is a lighting desk (lx.ts). `live.ts`:
-  other visitors' cursors, or a replay of the last one's when alone, over a
-  websocket to `api/src/live.js` (a Durable Object, on the api worker and on
+  other visitors' cursors, or when alone a replay of the last one's and then
+  two made-up ones (outlines, so they never pass for people; they stop after a
+  few tiles), over a websocket to `api/src/live.js` (a Durable Object, on the api worker and on
   the test site's own, `deploy/test/worker.js`); positions only, no
   identity stored, off for DNT/GPC and reduced motion, and from the ? list.
 - Page keys (Site.astro): `j`/`k` jump between headings, `gg`/`G`, and `/`

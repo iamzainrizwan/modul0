@@ -69,7 +69,8 @@ html[data-lx][data-theme='light'] .lx { outline: 2px solid var(--void); }
 .lx-keys button:hover, .lx-keys [aria-pressed='true'] { background: var(--white); color: var(--void); }
 .lx-keys button:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
 
-/* other people's cursors: a square pointer; the last visitor's is an outline */
+/* other people's cursors: a square pointer; the last visitor's and the
+   made-up ones are outlines */
 .live-layer { position: fixed; inset: 0; z-index: 55; overflow: hidden; pointer-events: none; }
 .live { position: absolute; left: 0; top: 0; width: 12px; height: 12px; background: var(--purple); box-shadow: 0 0 0 2px var(--void), 0 0 0 4px var(--white); }
 .live[hidden] { display: none; }
