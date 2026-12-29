@@ -332,15 +332,15 @@ const proj = (slug: string) => `${base}projects/${slug}/`;
   .half-ul { grid-row: span 3; display: grid; grid-template-rows: subgrid; row-gap: 0; }
   .half { padding: 1.5rem 1.25rem; }
   .half .section-head { padding: 0 0 1rem; }
-  .half-l { margin: 0 0 1.5rem; font-size: 1rem; line-height: 1.5; color: var(--soft); }
+  .half-l { margin: 0 0 1.5rem; font-size: 0.875rem; line-height: 1.5; color: var(--soft); }
   .half-ul { margin: 0; padding: 0; list-style: none; }
   .half-ul li { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.25rem 0; border-top: 1px solid var(--line); }
   .li-m { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
-  .li-h { font-family: var(--serif); font-size: 1.5rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
-  .li-s { font-family: var(--mono); font-size: 0.75rem; color: var(--soft); }
-  .li-a { align-self: flex-start; font-family: var(--serif); font-size: 1.5rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-decoration: none; }
+  .li-h { font-family: var(--serif); font-size: 1.125rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+  .li-a { align-self: flex-start; font-family: var(--serif); font-size: 1.125rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-decoration: none; }
   .li-a:hover, .li-a:focus-visible { background: var(--purple); color: var(--void); }
-  .li-d { font-size: 1rem; line-height: 1.4; color: var(--soft); }
+  /* both lists share one third line, so the halves keep the same baselines */
+  .li-s, .li-d { font-family: var(--mono); font-size: 0.875rem; line-height: 1.4; color: var(--soft); }
   .half > .more-l { align-self: end; justify-self: start; margin-top: 0.5rem; }
 
   /* guestbook: one row, the ask and the button; the ticker runs under it */
