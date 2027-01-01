@@ -12,6 +12,7 @@ npm install                              # wrangler, pinned in package.json
 npx wrangler login                       # opens the browser
 npx wrangler d1 create modul0            # copy the database_id into wrangler.toml
 npx wrangler d1 execute modul0 --remote --file=schema.sql   # safe to re-run
+npx wrangler r2 bucket create modul0-photos   # the stuff-i-saw photos (turn R2 on in the dashboard first)
 npx wrangler secret put ADMIN_TOKEN      # a long random string: `openssl rand -hex 32`
 npx wrangler secret put IP_SALT          # another one
 npx wrangler secret put DISCORD_WEBHOOK  # optional: a discord webhook url, pinged on each new message

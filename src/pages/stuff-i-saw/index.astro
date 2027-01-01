@@ -1,0 +1,94 @@
+---
+// photos off zain's phone (src/data/photos.ts), shuffled into drifting rows by
+// src/scripts/photos.ts. without js they're a plain grid of links.
+import Site from '../../layouts/Site.astro';
+import PageHead from '../../components/PageHead.astro';
+import CmdLine from '../../components/CmdLine.astro';
+import { person } from '../../data/profile';
+import { photos, thumb, full, month } from '../../data/photos';
+---
+
+<Site title={`Stuff i saw - ${person.name}`} description="Photos off my phone, in no particular order.">
+  <div class="poster saw" data-saw>
+    <PageHead title="Stuff i saw" cmd="shuf stuff-i-saw/" meta={`${photos.length} photos`}>
+      Shot on my phone, in no particular order. It's different every time you load it.
+    </PageHead>
+    <div class="saw-bar full js-only">
+      <button type="button" data-shuffle>shuffle</button>
+      <button type="button" data-pause>pause</button>
+      <p>scroll, drag a row, or click a photo</p>
+    </div>
+    <div class="belts full js-only"></div>
+    <noscript>
+      <ul class="saw-grid">
+        {photos.map((p) => (
+          <li><a href={full(p)}><img src={thumb(p)} alt={`photo, ${month(p)}`} width={p.w} height={p.h} loading="lazy" /></a></li>
+        ))}
+      </ul>
+    </noscript>
+    <dialog class="big" aria-label="Photo">
+      <div class="big-bar">
+        <p class="big-m" aria-live="polite"></p>
+        <button type="button" data-prev aria-label="Previous">&lt;</button>
+        <button type="button" data-next aria-label="Next">&gt;</button>
+        <button type="button" data-close aria-label="Close">×</button>
+      </div>
+      <img alt="" />
+    </dialog>
+    <CmdLine path="~/stuff-i-saw" />
+  </div>
+</Site>
+
+<script>
+  import { mount } from '../../scripts/photos';
+  // the router swaps pages in without reloading: wire each page once
+  function setup() {
+    const root = document.querySelector<HTMLElement>('[data-saw]');
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = '1';
+    mount(root);
+  }
+  setup();
+  document.addEventListener('astro:page-load', setup);
+</script>
+
+<style is:global>
+  .saw-bar { display: flex; background: var(--void); font: 600 0.875rem/1 var(--mono); }
+  .saw-bar button { min-height: 44px; padding: 0 1.25rem; border: 0; border-right: var(--rule); background: none; color: var(--text); font: inherit; cursor: pointer; }
+  .saw-bar button:focus-visible { background: var(--purple); color: var(--void); outline: none; }
+  .saw-bar p { margin: 0 0 0 auto; padding: 0 1.25rem; align-self: center; color: var(--muted); font-size: 0.75rem; font-weight: 400; }
+
+  .belts { display: grid; gap: 2px; }
+  .belt { --h: clamp(150px, 27dvh, 300px); position: relative; height: var(--h); overflow: clip; background: var(--white); touch-action: pan-y; cursor: grab; }
+  .belt:nth-child(4n + 2) { --h: clamp(120px, 20dvh, 220px); }
+  .belt:nth-child(4n + 3) { --h: clamp(180px, 36dvh, 400px); }
+  .belt.is-drag { cursor: grabbing; }
+  .belt.is-drag .ph { pointer-events: none; }
+  .track { position: absolute; inset: 0 auto 0 0; will-change: transform; }
+  .ph { position: absolute; top: 0; height: 100%; padding: 0; border: 0; background: var(--line); overflow: hidden; cursor: pointer; }
+  .ph img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+  .ph::after { content: attr(data-m); position: absolute; left: 0; bottom: 0; padding: 4px 8px; background: var(--purple); color: var(--void); font: 700 0.75rem/1rem var(--mono); visibility: hidden; }
+  .ph:focus-visible::after { visibility: visible; }
+  .ph:focus-visible { outline: 4px solid var(--purple); outline-offset: -4px; z-index: 1; }
+
+  .saw noscript { grid-column: 1 / -1; }
+  .saw-grid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(11rem, 40%), 1fr)); gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .saw-grid li { background: var(--void); }
+  .saw-grid a { display: block; aspect-ratio: 1; }
+  .saw-grid img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  .big { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--void); color: var(--text); }
+  .big[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+  .big::backdrop { background: var(--void); }
+  .big-bar { display: flex; align-items: center; border-bottom: var(--rule); font: 600 0.875rem/1 var(--mono); }
+  .big-m { margin: 0 auto 0 0; padding: 0 1.25rem; }
+  .big-bar button { min-width: 48px; min-height: 48px; border: 0; border-left: var(--rule); background: none; color: var(--text); font: inherit; cursor: pointer; }
+  .big-bar button:focus-visible { background: var(--purple); color: var(--void); outline: none; }
+  .big img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+
+  @media (hover: hover) {
+    .saw-bar button:hover, .big-bar button:hover { background: var(--purple); color: var(--void); }
+    .ph:hover::after { visibility: visible; }
+  }
+  @media (max-width: 560px) { .saw-bar p { display: none; } }
+</style>

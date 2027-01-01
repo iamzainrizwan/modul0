@@ -19,6 +19,12 @@ database_name = "modul0"
 # from `npx wrangler d1 create modul0`
 database_id = "6b1a9a38-cfad-41b4-a68e-b13992bf7ab0"
 
+# the stuff-i-saw photos (src/photos.js). they live here and not in the repo,
+# which is public and would keep a deleted photo in its history
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "modul0-photos"
+
 # live cursors (src/live.js)
 [[durable_objects.bindings]]
 name = "LIVE"

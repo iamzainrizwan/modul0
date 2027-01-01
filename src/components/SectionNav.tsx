@@ -163,21 +163,21 @@ export default function SectionNav({ items, base, path: initial }: { items: NavI
             return (
               <li key={i.id} className={`tree-group${isOpen ? ' is-open' : ''}${i === here ? ' is-here' : ''}`}>
                 <a className="tree-dir" href={i.href} aria-current={path === i.href ? 'page' : undefined}>
-                  <span className="tree-tw" aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
+                  <span className="tree-tw" aria-hidden="true">{!i.children.length ? '·' : isOpen ? '▾' : '▸'}</span>
                   {label(i.label)}
                 </a>
-                <button
+                {i.children.length > 0 && <button
                   type="button"
                   className="tree-toggle js-only"
                   aria-expanded={isOpen}
                   aria-controls={`tree-${i.id}`}
                   aria-label={`${i.label.replace(/\/$/, '')} ${pages ? 'posts' : 'sections'}`}
                   onClick={() => toggle(i.id)}
-                />
-                <ul id={`tree-${i.id}`}>
+                />}
+                {i.children.length > 0 && <ul id={`tree-${i.id}`}>
                   {i.children.map((c) => child(c, pages))}
                   {extra.map((c) => child(c, true))}
-                </ul>
+                </ul>}
               </li>
             );
           })}

@@ -11,6 +11,7 @@
 //   GET    /views                  the count
 //   POST   /views                  count this visit (once per visitor per day)
 //   POST   /hit                    log a page load: {path, ref} (kept HITS_DAYS)
+//   GET    /photos/(web|thumb)/:id.webp  the stuff-i-saw photos (photos.js)
 //   GET    /live?path=             live cursors, a websocket (live.js)
 //   GET    /fl4g                   how many people have found the fl4g page
 //   GET    /admin/stats?days=n     visits by day, top pages, referrers,     } admin
@@ -52,6 +53,7 @@
 
 import { isDraft, imageTime } from './draft.js';
 import { Live, connect } from './live.js';
+import { photo } from './photos.js';
 export { Live };
 
 const NAME_MAX = 40;
@@ -107,6 +109,8 @@ export default {
     }
 
     try {
+      // images straight from the bucket: no cors needed, and their own headers
+      if (new URL(request.url).pathname.startsWith('/photos/')) return await photo(request, env, ctx);
       const res = await route(request, env, new URL(request.url), ctx);
       for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
       res.headers.set('x-content-type-options', 'nosniff');

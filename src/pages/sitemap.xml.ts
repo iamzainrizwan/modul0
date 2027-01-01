@@ -5,7 +5,7 @@ import type { APIRoute } from 'astro';
 import { getPosts } from '../data/buildFs';
 import { featured, archive } from '../data/profile';
 
-const PAGES = ['', 'projects/', 'homelab/', 'cv/', 'productions/', 'blog/', 'guestbook/', 'terminal/'];
+const PAGES = ['', 'projects/', 'homelab/', 'cv/', 'productions/', 'blog/', 'guestbook/', 'stuff-i-saw/', 'terminal/'];
 
 export const GET: APIRoute = async ({ site }) => {
   const base = import.meta.env.BASE_URL;

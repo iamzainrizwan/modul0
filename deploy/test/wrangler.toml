@@ -11,7 +11,12 @@ directory = "../../dist"
 not_found_handling = "404-page"
 html_handling = "auto-trailing-slash"
 binding = "ASSETS"
-run_worker_first = ["/live"]
+run_worker_first = ["/live", "/photos/*"]
+
+# the same photos as the real site (api/src/photos.js)
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "modul0-photos"
 
 [[durable_objects.bindings]]
 name = "LIVE"

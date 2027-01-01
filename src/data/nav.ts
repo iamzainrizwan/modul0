@@ -67,5 +67,7 @@ export async function navTree(base: string): Promise<NavItem[]> {
       href: `${base}guestbook/`,
       children: on('guestbook/', [['sign', 'sign'], ['wall', 'the wall'], ['messages', 'messages']]),
     },
+    // no sections: nothing to unfold
+    { id: 'stuff-i-saw', label: 'stuff-i-saw/', href: `${base}stuff-i-saw/`, children: [] },
   ];
 }

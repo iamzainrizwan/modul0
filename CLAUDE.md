@@ -182,7 +182,7 @@ export `cv-master.tex` (it's a bullet store); the master is a source for facts o
   the ? list and the footer), and never fire in inputs, the wall canvas or
   `[role=application]`. Purple bars get ink focus rings. Nothing loops
   forever on its own (the homelab diagrams play a pass, then on hover/focus;
-  home's ticker and headline are the exceptions).
+  home's ticker and headline, and the rows on stuff-i-saw/, which have a pause button, are the exceptions).
 - `src/scripts/uptime.ts` - the uptime maths, shared by the rail's `Uptime`
   island (a `<details>` that opens into the remainders) and the terminal.
 - The % motif: `ModMark.astro` (two squares + slash; squares use `--mark-sq`,
@@ -199,6 +199,16 @@ export `cv-master.tex` (it's a bullet store); the master is a source for facts o
   shows only, smaller events make up the rest of "about 14"), rendered by
   `Productions.astro` as a 3-item teaser on home and in full on
   `src/pages/productions/`. Terminal copy is `productions.log` in fs.ts.
+- Stuff i saw: `src/pages/stuff-i-saw/`, photos off Zain's phone, shuffled on each load into
+  rows that drift sideways and get pushed along by scrolling (`src/scripts/photos.ts`; drag
+  throws a row, hover holds it, pause button, reduced motion starts paused; a plain grid of
+  links without js). Linked from the rail and the terminal (`shuf stuff-i-saw/`) only, not
+  home. `src/data/photos.json` lists them (content hash, month, size: never file names or
+  exact dates, `test/photos.test.mjs` checks). The images are in the R2 bucket
+  `modul0-photos`, never in the repo, whose public history would keep a deleted one; served
+  at `/photos/` by the api worker and the test site's (`api/src/photos.js`, cached a day).
+  Zain approves every photo first. The picking rules, the privacy checks and the tool that
+  strips metadata and uploads (`phone-photos`) are in `priv/photos/README.md`.
 - Guestbook + view counter: `api/` is a Cloudflare Worker + D1 (setup,
   moderation and local dev in `api/README.md`), deployed by
   `.github/workflows/api.yml`. The site reads its url from `PUBLIC_API` at
@@ -341,7 +351,7 @@ and uses `trailingSlash: 'always'`, so internal links end in `/`.
 - Publishing and safety: never publish his K-number or student ID. Experiment on the
   test site first, then he picks. No features that
   invite pentesting (no public CTF), and nothing on alexandria is publicly reachable.
-- Terminal and site design: animations never dissolve page text (boot outros excepted) and nothing loops forever (home's ticker and headline excepted).
+- Terminal and site design: animations never dissolve page text (boot outros excepted) and nothing loops forever (home's ticker and headline, and stuff-i-saw's rows, excepted).
   Square corners, serif and mono only, hard edges, no blur or glow.
 - Secrets: `ADMIN_TOKEN`, `IP_SALT`, `DISCORD_WEBHOOK` and `GITHUB_TOKEN` are set with
   `wrangler secret put`; `CLOUDFLARE_API_TOKEN` and `ACCOUNT_ID` are GitHub repo secrets.

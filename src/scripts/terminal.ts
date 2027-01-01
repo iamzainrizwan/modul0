@@ -44,6 +44,7 @@ const MORE: [string, string, string?][] = [
   ['neofetch', 'system info, sort of'],
   ['git log', 'what changed on the site lately'],
   ['curl -L modul0.dev/cv.txt', 'the cv as plain text (works from your own terminal too)', 'curl -L modul0.dev/cv.txt'],
+  ['shuf stuff-i-saw/', 'photos off my phone, in no particular order'],
   ['theme [light|dark]', 'switch the colours', 'theme'],
   ['history', 'commands you\'ve run'],
 ];
@@ -437,6 +438,12 @@ export function boot(terminal: HTMLElement, fs: Fs, opts: Options = {}) {
         } else out = error(`open: ${escape(args[0] ?? '')}: no such post`);
         break;
       }
+      case 'shuf':
+        if (/^(~\/|\.\/)?stuff-i-saw(\/|\.txt)?$/.test(args[0] ?? '')) {
+          location.href = `${fs.base}stuff-i-saw/`;
+          out = 'shuffling...';
+        } else out = error('shuf: try <a class="run" href="#" data-cmd="shuf stuff-i-saw/">shuf stuff-i-saw/</a>');
+        break;
       case 'tail':
         out = cat('~/status.log');
         break;
